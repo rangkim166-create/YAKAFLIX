@@ -139,7 +139,15 @@ module.exports = async function handler(req, res) {
       const contentType = upstream.headers.get("content-type") || "";
       const contentRange = upstream.headers.get("content-range") || "";
       const acceptRanges = upstream.headers.get("accept-ranges") || "";
-      await upstream.body?.cancel();
+      let upstreamErrorCode = "";
+      let upstreamErrorMessage = "";
+      if (!upstream.ok && /xml|text/i.test(contentType)) {
+        const errorXml = (await upstream.text()).slice(0, 2000);
+        upstreamErrorCode = (errorXml.match(/<Code>([^<]+)<\\/Code>/i) || [])[1] || "";
+        upstreamErrorMessage = (errorXml.match(/<Message>([^<]+)<\\/Message>/i) || [])[1] || "";
+      } else {
+        await upstream.body?.cancel();
+      }
       return res.status(200).json({
         provider: "PearlPlay",
         probe: "provider-published homepage featured link",
@@ -148,6 +156,8 @@ module.exports = async function handler(req, res) {
         contentType,
         acceptRanges,
         contentRange,
+        upstreamErrorCode,
+        upstreamErrorMessage,
         totalBytes: (contentRange.match(/\/(\d+)$/) || [])[1] ? Number(contentRange.match(/\/(\d+)$/)[1]) : null,
         finalHost: finalUrl.hostname,
         rangeSupported: upstream.status === 206 && /^video\/(mp4|x-m4v)/i.test(contentType),
