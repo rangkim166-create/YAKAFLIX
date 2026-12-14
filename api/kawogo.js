@@ -135,6 +135,14 @@ function parseDetail(html, path) {
     vj, genres: genreLine.split(/[·,]/).map(x => x.trim()).filter(Boolean).slice(0, 8),
     cast: castLine.trim().slice(0, 500), duration, seasonEpisode,
     episodes: episodes.slice(0, 100),
+    playerSurface: {
+      iframeCount: (html.match(/<iframe\b/gi) || []).length,
+      videoElementCount: (html.match(/<video\b/gi) || []).length,
+      sourceElementCount: (html.match(/<source\b/gi) || []).length,
+      hlsReferencePresent: /\.m3u8/i.test(html),
+      dashReferencePresent: /\.mpd/i.test(html),
+      mp4ReferencePresent: /\.mp4/i.test(html)
+    },
     // No media URLs are returned; playback requires a separately authorised provider integration.
     media: null
   };
