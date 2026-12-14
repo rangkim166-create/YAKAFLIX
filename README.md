@@ -28,3 +28,17 @@ Never place Supabase service-role keys, payment secrets or provider credentials 
 
 ## Content rights
 The current catalogue entries and artwork are demo/sample content. There are no licensed films, channels, VJ narration tracks or playable streams in this initial build. Only publish content you own, have licensed, or are otherwise authorized to distribute. Do not bypass another service's access controls.
+
+
+## Production foundation added
+- A dedicated player shell now supports authorised stream URLs and optional download URLs when supplied in title data.
+- The player deliberately refuses to pretend sample catalogue entries are playable.
+- `supabase-schema.sql` defines the first production tables for profiles, titles, video assets, watchlists, viewing progress, entitlements and payment transactions.
+- Row-level security protects personal records. Video assets are not exposed through public read policies; a server-side entitlement check must issue playback/download access.
+- Payment status must be verified server-side with the payment provider before an entitlement is activated.
+
+## Next connection steps
+1. Create/connect the dedicated YAKAFLIX Supabase project and run `supabase-schema.sql`.
+2. Configure Supabase Auth and a server-side admin role.
+3. Add licensed content assets and implement signed playback/download delivery.
+4. Connect a supported payment provider and verify callbacks/webhooks server-side.
