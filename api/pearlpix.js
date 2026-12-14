@@ -94,7 +94,7 @@ module.exports=async function handler(req,res){
     const page=await get(ORIGIN+"/");
     const anchors=page.html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi)||[];
     const samples=anchors.slice(0,40).map(a=>({href:attr(a,"href").slice(0,220),text:clean(a).slice(0,100),images:(a.match(/<img\b[^>]*>/gi)||[]).length,alt:attr((a.match(/<img\b[^>]*>/i)||[""])[0],"alt").slice(0,100)}));
-    return res.status(200).json({provider:"PearlPix",wpRest:wp,htmlLength:page.html.length,pageTitle:clean((page.html.match(/<title[^>]*>[\\s\\S]*?<\\/title>/i)||[""])[0]),pageText:clean(page.html).slice(0,500),anchorCount:anchors.length,samples});
+    return res.status(200).json({provider:"PearlPix",wpRest:wp,htmlLength:page.html.length,pageTitle:clean((page.html.match(/<title[^>]*>[\s\S]*?<\/title>/i)||[""])[0]),pageText:clean(page.html).slice(0,500),anchorCount:anchors.length,samples});
    }catch(error){return res.status(200).json({provider:"PearlPix",diagnosticsError:String(error.message||error).slice(0,180)});}
   }
   const path=String(req.query.path||"");
