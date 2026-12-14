@@ -37,7 +37,7 @@ async function openDetails(item){
    if(item.sourceUrl){
      const a=document.createElement("a");
      a.href=item.sourceUrl;a.target="_blank";a.rel="noopener noreferrer";
-     a.textContent="View title on Kawogo";
+     a.textContent="View title on "+(item.source||"source");
      sourceLink.appendChild(a);
    }
  }
@@ -49,8 +49,12 @@ async function openDetails(item){
  if(episodeList)episodeList.textContent=item.type==="Series"?"Loading seasons and episodes…":"";
  if(item.sourceUrl){
    try{
+     const provider=(item.source||"").toLowerCase().includes("muno")?"munowatch":"kawogo";
      const path=new URL(item.sourceUrl).pathname;
-     const response=await fetch("/api/kawogo?path="+encodeURIComponent(path),{headers:{Accept:"application/json"}});
+     const detailUrl=provider==="munowatch"
+       ?"/api/munowatch?path="+encodeURIComponent(item.sourceUrl)
+       :"/api/kawogo?path="+encodeURIComponent(path);
+     const response=await fetch(detailUrl,{headers:{Accept:"application/json"}});
      const payload=await response.json();
      if(!response.ok)throw new Error(payload.error||"Could not load title details");
      const d=payload.detail||{};
@@ -76,7 +80,7 @@ async function openDetails(item){
        }
      }
    }catch(error){
-     console.warn("Kawogo title details:",error);
+     console.warn((item.source||"Source")+" title details:",error);
      if(episodeList)episodeList.textContent="Episode information is temporarily unavailable.";
    }
  }
