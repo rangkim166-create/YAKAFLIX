@@ -232,25 +232,42 @@ async function loadPublishedTitles(){
 
 async function loadKawogoCatalogue(){
   const status=document.querySelector(".disclaimer");
+  const genres=["Action","Adventure","Animation","Comedy","Crime","Documentary","Drama","Family","Fantasy","History","Horror","Music","Mystery","Romance","Science Fiction","Thriller","TV Movie","War","Western"];
   try{
-    if(status)status.textContent="Loading public movie and series listings…";
-    const response=await fetch("/api/kawogo?section=all&limit=100",{headers:{Accept:"application/json"}});
-    const payload=await response.json();
-    if(!response.ok)throw new Error(payload.error||"Catalogue request failed");
-    const remote=(payload.titles||[]).map(row=>({
+    if(status)status.textContent="Loading Kawogo movies, classics and series…";
+    const paths=["/api/kawogo?section=all&limit=100",...genres.map(g=>"/api/kawogo?genre="+encodeURIComponent(g)+"&limit=100")];
+    const payloads=[];
+    for(let i=0;i<paths.length;i+=5){
+      const batch=await Promise.all(paths.slice(i,i+5).map(async path=>{
+        try{
+          const response=await fetch(path,{headers:{Accept:"application/json"}});
+          if(!response.ok)throw new Error("HTTP "+response.status);
+          return await response.json();
+        }catch(error){
+          console.warn("Kawogo category skipped:",path,error.message);
+          return null;
+        }
+      }));
+      payloads.push(...batch.filter(Boolean));
+    }
+    const rows=payloads.flatMap(p=>p.titles||[]);
+    if(!rows.length)throw new Error("No public title cards were returned by Kawogo");
+    const remote=rows.map(row=>({
       id:row.id,title:row.title,year:String(row.year||""),genre:"",
       type:row.type||"Movie",desc:"Public listing from Kawogo Movies.",
       img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
       group:row.type==="Series"?["trending","series"]:["trending","movies","africa"],
       cast:row.vj||"",duration:"",sourceUrl:row.sourceUrl,source:"Kawogo Movies"
     }));
+    const merged=new Map();
+    for(const item of remote)if(item.sourceUrl)merged.set(item.sourceUrl.toLowerCase(),item);
     const known=new Set(catalogue.map(x=>(x.sourceUrl||x.title).toLowerCase()));
-    remote.reverse().forEach(item=>{if(!known.has((item.sourceUrl||item.title).toLowerCase()))catalogue.unshift(item)});
+    [...merged.values()].reverse().forEach(item=>{if(!known.has((item.sourceUrl||item.title).toLowerCase()))catalogue.unshift(item)});
     renderRows();
-    if(status)status.textContent=remote.length+" public titles loaded from Kawogo · playback is not included";
+    if(status)status.textContent=merged.size+" unique public Kawogo titles loaded from "+payloads.length+" listing pages · playback uses authorised source pages";
   }catch(error){
     console.warn("Kawogo catalogue connector:",error);
-    if(status)status.textContent="Kawogo catalogue is temporarily unavailable · try refreshing";
+    if(status)status.textContent="Kawogo catalogue is temporarily unavailable · "+error.message;
   }
 }
 
