@@ -3,6 +3,13 @@
 // bypasses access controls, fetches media files, or extracts protected stream URLs.
 const ORIGIN = "https://kawogomovies.com";
 const PAGES = { movies: "/movies", series: "/series" };
+const GENRES = {
+  "Action":"action","Adventure":"adventure","Animation":"animation","Comedy":"comedy",
+  "Crime":"crime","Documentary":"documentary","Drama":"drama","Family":"family",
+  "Fantasy":"fantasy","History":"history","Horror":"horror","Music":"music",
+  "Mystery":"mystery","Romance":"romance","Science Fiction":"science-fiction",
+  "Thriller":"thriller","TV Movie":"tv-movie","War":"war","Western":"western"
+};
 const HEADERS = {
   "User-Agent": "Mozilla/5.0 (compatible; YAKAFLIX-Catalogue/1.1)",
   "Accept": "text/html,application/xhtml+xml"
@@ -162,10 +169,16 @@ module.exports = async function handler(req, res) {
   }
 
   const requested = String(req.query.section || "all").toLowerCase();
-  const sections = requested === "all" ? ["movies", "series"] : [requested];
+  const requestedGenre = String(req.query.genre || "").trim();
+  if (requestedGenre && !Object.prototype.hasOwnProperty.call(GENRES, requestedGenre))
+    return res.status(400).json({ error: "Unsupported Kawogo genre" });
+  const sections = requestedGenre ? ["movies"] : requested === "all" ? ["movies", "series"] : [requested];
   if (sections.some(section => !PAGES[section])) return res.status(400).json({ error: "section must be movies, series, or all" });
   try {
-    const lists = await Promise.all(sections.map(async section => parseListing(await fetchPage(PAGES[section]), section)));
+    const lists = await Promise.all(sections.map(async section => {
+      const pagePath = requestedGenre ? "/movies/genre/" + GENRES[requestedGenre] : PAGES[section];
+      return parseListing(await fetchPage(pagePath), section);
+    }));
     const q = String(req.query.q || "").trim().toLowerCase().slice(0, 100);
     const limit = Math.max(1, Math.min(100, Number(req.query.limit) || 100));
     let titles = lists.flat();
@@ -173,7 +186,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       provider: "Kawogo Movies", source: ORIGIN, fetchedAt: new Date().toISOString(),
       count: titles.length, titles: titles.slice(0, limit),
-      note: "Public catalogue metadata only. No protected video or download URLs are collected."
+      note: "Public catalogue metadata from the selected listing page only. No protected video or download URLs are collected."
     });
   } catch (error) {
     return res.status(502).json({ error: "Could not read Kawogo's public catalogue right now.", detail: String(error.message || error).slice(0, 240) });
