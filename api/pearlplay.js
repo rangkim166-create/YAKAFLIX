@@ -119,16 +119,16 @@ module.exports = async function handler(req, res) {
   if (req.query.probe === "featured") {
     try {
       const page = await get("/");
-      const anchors = page.html.match(/<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi) || [];
+      const anchors = page.html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) || [];
       const anchor = anchors.find(a => /Watch Movie Now/i.test(clean(a)));
       if (!anchor) return res.status(404).json({ provider: "PearlPlay", probe: "featured", error: "No public featured movie link found." });
       const raw = attr(anchor, "href");
       const mediaUrl = new URL(decode(raw));
-      if (mediaUrl.protocol !== "https:" || !/\\.s3[.-][a-z0-9-]+\\.amazonaws\\.com$/i.test(mediaUrl.hostname) || !/\\.mp4$/i.test(mediaUrl.pathname)) {
+      if (mediaUrl.protocol !== "https:" || !/\.s3[.-][a-z0-9-]+\.amazonaws\.com$/i.test(mediaUrl.hostname) || !/\.mp4$/i.test(mediaUrl.pathname)) {
         return res.status(403).json({ provider: "PearlPlay", probe: "featured", error: "Featured link is not an expected public S3 MP4 URL." });
       }
       const excerpt = page.html.slice(Math.max(0, page.html.indexOf(anchor) - 2500), page.html.indexOf(anchor));
-      const headings = [...excerpt.matchAll(/<h[1-4]\\b[^>]*>([\\s\\S]*?)<\\/h[1-4]>/gi)];
+      const headings = [...excerpt.matchAll(/<h[1-4]\b[^>]*>([\s\S]*?)<\/h[1-4]>/gi)];
       const title = headings.length ? clean(headings[headings.length - 1][1]) : clean(anchor);
       const upstream = await fetch(mediaUrl.href, {
         headers: { Range: "bytes=0-0", "User-Agent": "Mozilla/5.0 (compatible; YAKAFLIX/1.0)" },
@@ -148,9 +148,9 @@ module.exports = async function handler(req, res) {
         contentType,
         acceptRanges,
         contentRange,
-        totalBytes: (contentRange.match(/\\/(\\d+)$/) || [])[1] ? Number(contentRange.match(/\\/(\\d+)$/)[1]) : null,
+        totalBytes: (contentRange.match(/\/(\d+)$/) || [])[1] ? Number(contentRange.match(/\/(\d+)$/)[1]) : null,
         finalHost: finalUrl.hostname,
-        rangeSupported: upstream.status === 206 && /^video\\/(mp4|x-m4v)/i.test(contentType),
+        rangeSupported: upstream.status === 206 && /^video\/(mp4|x-m4v)/i.test(contentType),
         note: "One-byte range request only; no movie file was downloaded."
       });
     } catch (error) {
