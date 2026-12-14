@@ -55,3 +55,135 @@ $("genreChips").querySelectorAll("[data-genre]").forEach(b=>b.onclick=()=>{activ
 $("clearGenre").onclick=()=>{$("searchInput").value="";activeGenre="All";$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x.dataset.genre==="All"));renderRows()};
 window.addEventListener("scroll",()=> $("topNav").classList.toggle("solid",window.scrollY>35));
 $("year").textContent=new Date().getFullYear();$("profileBtn").textContent=activeProfile[0];renderProfiles();renderRows();
+
+/* YAKAFLIX live Supabase connection */
+const YAKA_SUPABASE_URL = "https://mfihnxdnhurwiicobiti.supabase.co";
+const YAKA_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xqcxdApyHOrFt9hBhG7_ww_oSqywE9H";
+let yakaSupabase = null;
+let yakaUser = null;
+
+function buildAuthDialog(){
+  if($("yakaAuthDialog")) return;
+  const wrap=document.createElement("div");
+  wrap.id="yakaAuthDialog";
+  wrap.className="auth-backdrop";
+  wrap.hidden=true;
+  wrap.innerHTML=`
+    <section class="auth-panel" role="dialog" aria-modal="true" aria-labelledby="authHeading">
+      <button type="button" class="auth-close" id="authClose" aria-label="Close">✕</button>
+      <div class="brand auth-brand">YAKA<span>FLIX</span></div>
+      <h2 id="authHeading">Welcome back</h2>
+      <p id="authDescription">Sign in to keep your watchlist and profiles with you.</p>
+      <form id="yakaAuthForm">
+        <label for="yakaEmail">Email address</label>
+        <input id="yakaEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+        <label for="yakaPassword">Password</label>
+        <input id="yakaPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters">
+        <button class="auth-submit" id="yakaAuthSubmit" type="submit">Sign in</button>
+      </form>
+      <button type="button" class="auth-switch" id="yakaAuthSwitch">New to YAKAFLIX? Create an account</button>
+      <button type="button" class="auth-switch signout-action" id="yakaSignOut" hidden>Sign out</button>
+      <p class="auth-feedback" id="yakaAuthFeedback" role="status"></p>
+    </section>`;
+  document.body.appendChild(wrap);
+  let mode="signin";
+  const feedback=$("yakaAuthFeedback");
+  $("authClose").onclick=()=>{wrap.hidden=true;document.body.style.overflow=""};
+  wrap.addEventListener("click",e=>{if(e.target===wrap){wrap.hidden=true;document.body.style.overflow=""}});
+  $("yakaAuthSwitch").onclick=()=>{
+    mode=mode==="signin"?"signup":"signin";
+    $("authHeading").textContent=mode==="signin"?"Welcome back":"Create your account";
+    $("authDescription").textContent=mode==="signin"?"Sign in to keep your watchlist and profiles with you.":"Create a free YAKAFLIX account to get started.";
+    $("yakaAuthSubmit").textContent=mode==="signin"?"Sign in":"Create account";
+    $("yakaAuthSwitch").textContent=mode==="signin"?"New to YAKAFLIX? Create an account":"Already have an account? Sign in";
+    $("yakaPassword").autocomplete=mode==="signin"?"current-password":"new-password";
+    feedback.textContent="";
+  };
+  $("yakaSignOut").onclick=async()=>{
+    if(!yakaSupabase)return;
+    const {error}=await yakaSupabase.auth.signOut();
+    feedback.textContent=error?error.message:"You have signed out.";
+    if(!error){yakaUser=null;updateAuthUI();$("yakaAuthDialog").hidden=true;document.body.style.overflow="";toast("Signed out");}
+  };
+  $("yakaAuthForm").onsubmit=async e=>{
+    e.preventDefault();
+    if(!yakaSupabase){feedback.textContent="The sign-in service is still loading. Please try again.";return;}
+    const email=$("yakaEmail").value.trim();
+    const password=$("yakaPassword").value;
+    const submit=$("yakaAuthSubmit");
+    submit.disabled=true;feedback.textContent=mode==="signin"?"Signing in…":"Creating your account…";
+    let result;
+    if(mode==="signup"){
+      result=await yakaSupabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
+      if(!result.error&&!result.data.session) feedback.textContent="Check your email for the confirmation link, then sign in.";
+    }else{
+      result=await yakaSupabase.auth.signInWithPassword({email,password});
+    }
+    submit.disabled=false;
+    if(result.error){feedback.textContent=result.error.message;return;}
+    if(mode==="signup"&&!result.data.session)return;
+    yakaUser=result.data.user||null;
+    await ensureYakaProfile();
+    updateAuthUI();
+    wrap.hidden=true;document.body.style.overflow="";
+    toast(mode==="signup"?"YAKAFLIX account created":"Welcome back");
+  };
+}
+async function ensureYakaProfile(){
+  if(!yakaSupabase||!yakaUser)return;
+  const {error}=await yakaSupabase.from("profiles").upsert(
+    {user_id:yakaUser.id,display_name:activeProfile||"Ash",avatar_key:"default",is_kids:false},
+    {onConflict:"user_id,display_name",ignoreDuplicates:true}
+  );
+  if(error)console.warn("YAKAFLIX profile setup:",error.message);
+}
+function updateAuthUI(){
+  const signedIn=!!yakaUser;
+  $("loginBtn").textContent=signedIn?"Account":"Sign In";
+  $("loginBtn").classList.toggle("signed-in",signedIn);
+  $("profileBtn").textContent=signedIn?(yakaUser.email||"Y").slice(0,1).toUpperCase():activeProfile[0];
+  $("yakaAuthSwitch").hidden=signedIn;
+  $("yakaAuthForm").hidden=signedIn;
+  $("yakaSignOut").hidden=!signedIn;
+  $("authHeading").textContent=signedIn?"Your YAKAFLIX account":"Welcome back";
+  $("authDescription").textContent=signedIn?(yakaUser.email||"You are signed in."):"Sign in to keep your watchlist and profiles with you.";
+}
+async function loadPublishedTitles(){
+  if(!yakaSupabase)return;
+  const {data,error}=await yakaSupabase.from("titles").select("id,slug,title,synopsis,poster_url,backdrop_url,release_year,content_type,genres,language,vj_name,duration_seconds").eq("is_published",true).order("created_at",{ascending:false});
+  if(error){console.warn("YAKAFLIX catalogue:",error.message);return;}
+  if(!data||!data.length)return;
+  const remote=data.map(row=>({
+    id:row.id,title:row.title,year:String(row.release_year||""),genre:(row.genres||[]).join(" · ")||"YAKAFLIX",type:row.content_type==="series"?"Series":"Movie",
+    desc:row.synopsis||"",img:row.poster_url||row.backdrop_url||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
+    group:["trending",row.content_type==="series"?"series":"movies"],cast:row.vj_name||"",duration:row.duration_seconds?Math.round(row.duration_seconds/60)+" min":""
+  }));
+  const existing=new Set(catalogue.map(x=>x.title.toLowerCase()));
+  remote.reverse().forEach(item=>{if(!existing.has(item.title.toLowerCase()))catalogue.unshift(item)});
+  renderRows();
+}
+async function initYakaSupabase(){
+  buildAuthDialog();
+  if(!window.supabase||!window.supabase.createClient){
+    $("loginBtn").onclick=()=>toast("Could not load the secure sign-in service. Refresh and try again.");
+    return;
+  }
+  yakaSupabase=window.supabase.createClient(YAKA_SUPABASE_URL,YAKA_SUPABASE_PUBLISHABLE_KEY);
+  const {data,error}=await yakaSupabase.auth.getSession();
+  if(error)console.warn("YAKAFLIX session:",error.message);
+  yakaUser=data?.session?.user||null;
+  updateAuthUI();
+  if(yakaUser)await ensureYakaProfile();
+  await loadPublishedTitles();
+  yakaSupabase.auth.onAuthStateChange((_event,session)=>{
+    yakaUser=session?.user||null;
+    updateAuthUI();
+  });
+  $("loginBtn").onclick=()=>{
+    $("yakaAuthDialog").hidden=false;
+    document.body.style.overflow="hidden";
+    $("yakaAuthFeedback").textContent="";
+    $("yakaAuthDialog").querySelector("input").focus();
+  };
+}
+initYakaSupabase();
