@@ -4,6 +4,7 @@
 const ORIGIN = "https://pearlpix.net";
 const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; YAKAFLIX/1.0)", "Accept": "text/html,application/xhtml+xml" };
 const BLOCKED = /\/(?:wp-admin|wp-login|watchlist|account|login|register|checkout|payment|subscribe)(?:\/|$)/i;
+let lastDiagnostics = {};
 function decode(s=""){return String(s).replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&nbsp;/g," ").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(+n)).replace(/&#x([\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16)));}
 function clean(s=""){return decode(String(s).replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi," ").replace(/<[^>]+>/g," ")).replace(/[\s\u00a0]+/g," ").trim();}
 function attr(tag,name){const m=tag.match(new RegExp("\\b"+name+"\\s*=\\s*([\"'])(.*?)\\1","i"));return decode(m?.[2]||"");}
@@ -36,6 +37,7 @@ function parseWpRecord(post,restBase){
 }
 async function loadWpCatalogue(){
  const types=await getJson(ORIGIN+"/wp-json/wp/v2/types");
+ lastDiagnostics={typesCount:Object.keys(types||{}).length,typeNames:Object.keys(types||{}).slice(0,30)};
  const candidates=Object.entries(types||{}).filter(([slug,t])=>t?.viewable&&t?.rest_base&&/movie|series|film|tv/i.test(slug+" "+t.rest_base)).slice(0,8);
  // Some WordPress installations hide the public types index while still exposing
  // individual public custom-post-type collections. Probe only conventional read-only routes.
@@ -48,6 +50,7 @@ async function loadWpCatalogue(){
    if(Array.isArray(sample))candidates.push([base,{rest_base:base}]);
   }catch{}
  }
+ lastDiagnostics.restBases=candidates.map(([slug,t])=>({slug,base:t.rest_base}));
  const all=[];
  for(let i=0;i<candidates.length;i+=3){
   const batch=await Promise.all(candidates.slice(i,i+3).map(async([slug,t])=>{
@@ -60,6 +63,7 @@ async function loadWpCatalogue(){
   }));
   all.push(...batch.flat());
  }
+ lastDiagnostics.restRecords=all.length;
  const unique=new Map();for(const x of all)if(x?.sourceUrl&&!unique.has(x.sourceUrl))unique.set(x.sourceUrl,x);
  return [...unique.values()];
 }
@@ -106,8 +110,11 @@ module.exports=async function handler(req,res){
  if(!titles.length){
   try{
    const home=await get(ORIGIN+"/");
+   lastDiagnostics.homeHtmlLength=home.html.length;
    const refs=new Map();
-   for(const a of home.html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi)||[]){
+   const homeAnchors=home.html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi)||[];
+   lastDiagnostics.homeAnchorCount=homeAnchors.length;
+   for(const a of homeAnchors){
     const rawHref=attr(a,"href");let u;
     try{u=new URL(decode(rawHref),ORIGIN)}catch{continue}
     if(u.origin!==ORIGIN||u.pathname!=="/watchlist/add")continue;
@@ -115,7 +122,9 @@ module.exports=async function handler(req,res){
     if(!/^\d+$/.test(id||"")||! /^(movies|series|movie|film|tv_series|tv-series)$/.test(kind))continue;
     if(!refs.has(kind))refs.set(kind,new Set());refs.get(kind).add(id);
    }
-   lastDiagnostics.watchlistRefGroups=[...refs].map(([kind,ids])=>({kind,count:ids.size}));\n   for(const [kind,ids] of refs){
+   lastDiagnostics.watchlistRefGroups=[...refs].map(([kind,ids])=>({kind,count:ids.size}));
+   lastDiagnostics.watchlistRefGroups=[...refs].map(([kind,ids])=>({kind,count:ids.size}));
+   for(const [kind,ids] of refs){
     const base=kind==="movie"?"movies":kind==="film"?"films":kind;
     try{
      const posts=await getJson(ORIGIN+"/wp-json/wp/v2/"+base+"?include="+[...ids].slice(0,100).join(",")+"&per_page=100&_embed=1");
