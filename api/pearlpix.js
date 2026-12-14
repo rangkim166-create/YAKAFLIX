@@ -37,6 +37,17 @@ function parseWpRecord(post,restBase){
 async function loadWpCatalogue(){
  const types=await getJson(ORIGIN+"/wp-json/wp/v2/types");
  const candidates=Object.entries(types||{}).filter(([slug,t])=>t?.viewable&&t?.rest_base&&/movie|series|film|tv/i.test(slug+" "+t.rest_base)).slice(0,8);
+ // Some WordPress installations hide the public types index while still exposing
+ // individual public custom-post-type collections. Probe only conventional read-only routes.
+ const knownBases=["movies","series","films","tv-series","tv_series"];
+ const known= new Set(candidates.map(([slug,t])=>String(t.rest_base).toLowerCase()));
+ for(const base of knownBases){
+  if(known.has(base))continue;
+  try{
+   const sample=await getJson(ORIGIN+"/wp-json/wp/v2/"+base+"?per_page=1&_fields=id,link,title,date");
+   if(Array.isArray(sample))candidates.push([base,{rest_base:base}]);
+  }catch{}
+ }
  const all=[];
  for(let i=0;i<candidates.length;i+=3){
   const batch=await Promise.all(candidates.slice(i,i+3).map(async([slug,t])=>{
@@ -90,7 +101,30 @@ module.exports=async function handler(req,res){
   const path=String(req.query.path||"");
   if(path){const url=safeUrl(path);if(!url||new URL(url).pathname==="/"||BLOCKED.test(new URL(url).pathname))return res.status(400).json({error:"Only public PearlPix title pages are supported"});const page=await get(url);return res.status(200).json({provider:"PearlPix",detail:parseDetail(page.html,page.url)});}
   let titles=[];try{titles=await loadWpCatalogue();}catch{}if(!titles.length){const page=await get(ORIGIN+"/");titles=parseCards(page.html);}
-  const q=String(req.query.q||"").trim().toLowerCase().slice(0,100);if(q)titles=titles.filter(x=>(x.title+" "+x.vj+" "+x.year).toLowerCase().includes(q));
+  // Fallback for card links that expose only a WordPress watchlist action:
+ // use its public post_type and post_id as lookup keys, never call the watchlist action.
+ if(!titles.length){
+  try{
+   const home=await get(ORIGIN+"/");
+   const refs=new Map();
+   for(const a of home.html.match(/<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi)||[]){
+    const rawHref=attr(a,"href");let u;
+    try{u=new URL(decode(rawHref),ORIGIN)}catch{continue}
+    if(u.origin!==ORIGIN||u.pathname!=="/watchlist/add")continue;
+    const id=u.searchParams.get("post_id"),kind=(u.searchParams.get("post_type")||"").toLowerCase();
+    if(!/^\\d+$/.test(id||"")||! /^(movies|series|movie|film|tv_series|tv-series)$/.test(kind))continue;
+    if(!refs.has(kind))refs.set(kind,new Set());refs.get(kind).add(id);
+   }
+   for(const [kind,ids] of refs){
+    const base=kind==="movie"?"movies":kind==="film"?"films":kind;
+    try{
+     const posts=await getJson(ORIGIN+"/wp-json/wp/v2/"+base+"?include="+[...ids].slice(0,100).join(",")+"&per_page=100&_embed=1");
+     if(Array.isArray(posts))titles.push(...posts.map(p=>parseWpRecord(p,base)).filter(Boolean));
+    }catch{}
+   }
+  }catch{}
+ }
+ const q=String(req.query.q||"").trim().toLowerCase().slice(0,100);if(q)titles=titles.filter(x=>(x.title+" "+x.vj+" "+x.year).toLowerCase().includes(q));
   const limit=Math.max(1,Math.min(150,Number(req.query.limit)||100));
   return res.status(200).json({provider:"PearlPix",source:ORIGIN,fetchedAt:new Date().toISOString(),count:titles.length,titles:titles.slice(0,limit),note:"Public catalogue metadata only. Authorised provider playback access is required for video."});
  }catch(error){return res.status(502).json({provider:"PearlPix",titles:[],error:"Could not read PearlPix's public catalogue.",detail:String(error.message||error).slice(0,180)});}
