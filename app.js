@@ -234,18 +234,29 @@ async function loadKawogoCatalogue(){
 async function loadMunoWatchCatalogue(){
   const status=$("munoStatus");
   try{
+    if(status)status.textContent="Searching MunoWatch public catalogue…";
     const response=await fetch("/api/munowatch",{headers:{Accept:"application/json"}});
     const payload=await response.json();
-    if(!response.ok)throw new Error(payload.error||"MunoWatch check failed");
+    if(!response.ok)throw new Error(payload.error||"MunoWatch catalogue check failed");
+    const remote=(payload.titles||[]).map(row=>({
+      id:row.id,title:row.title,year:String(row.year||""),genre:"",
+      type:row.type||"Movie",desc:row.description||"Public listing from MunoWatch.",
+      img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
+      group:row.type==="Series"?["trending","series"]:["trending","movies","africa"],
+      cast:row.vj||"",duration:"",sourceUrl:row.sourceUrl,source:"MunoWatch"
+    }));
+    const known=new Set(catalogue.map(x=>(x.sourceUrl||x.title).toLowerCase()));
+    remote.reverse().forEach(item=>{if(!known.has((item.sourceUrl||item.title).toLowerCase()))catalogue.unshift(item)});
+    if(remote.length)renderRows();
     if(status){
-      status.textContent=payload.catalogueAvailable
-        ? "MunoWatch public catalogue detected · feed still needs verification"
-        : "MunoWatch catalogue requires sign-in or an official partner feed";
+      status.textContent=remote.length
+        ? remote.length+" MunoWatch public titles found · playback not connected"
+        : "MunoWatch: no public titles found; authorised feed needed";
       status.title=payload.status||"";
     }
   }catch(error){
     console.warn("MunoWatch catalogue connector:",error);
-    if(status)status.textContent="MunoWatch public catalogue check is temporarily unavailable";
+    if(status)status.textContent="MunoWatch catalogue check is temporarily unavailable";
   }
 }
 
