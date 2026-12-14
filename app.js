@@ -15,7 +15,15 @@ function renderContinue(){const entries=Object.entries(watched).filter(([title])
 function renderProfiles(){const el=$("profileChoices");el.innerHTML=profiles.map((p,i)=>'<button class="profile-choice '+(p===activeProfile?'selected':'')+'" data-profile="'+p+'"><span class="profile-icon">'+(p==="Kids"?"★":p[0])+'</span>'+p+(p===activeProfile?" ✓":"")+'</button>').join("");el.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>{activeProfile=b.dataset.profile;localStorage.setItem("yaka-profile",activeProfile);$("profileMenu").hidden=true;$("profileBtn").textContent=activeProfile[0];toast("Switched to "+activeProfile+" profile");renderProfiles()})}
 function playTitle(item){
  if(!item)return;
- if(!item.streamUrl){toast("This title is not online yet. An authorised movie source must be added by the YAKAFLIX admin.");return}
+ if(!item.streamUrl){
+   if(item.sourceUrl){
+     window.open(item.sourceUrl,"_blank","noopener,noreferrer");
+     toast("Opening the authorised title page on "+(item.source||"the provider"));
+   }else{
+     toast("This title has no authorised playback source yet.");
+   }
+   return;
+ }
  const video=$("videoPlayer"),download=$("downloadMovie");
  $("playerTitle").textContent=item.title;
  $("playerMessage").textContent="If playback does not start, check your connection or try again.";
@@ -29,6 +37,14 @@ async function openDetails(item){
  selected=item;
  $("modalTitle").textContent=item.title;
  $("modalYear").textContent=item.year+" · "+item.duration;
+ const playLabel=$("modalPlay").querySelector("span");
+ if(playLabel)playLabel.textContent=item.streamUrl?"Play":item.sourceUrl?"Watch on source":"Unavailable";
+ const playbackNote=$("modalPlaybackNote");
+ if(playbackNote)playbackNote.textContent=item.streamUrl
+   ?"This authorised stream plays inside YAKAFLIX."
+   :item.sourceUrl
+   ?"The provider currently hosts playback. This opens the official title page; in-app playback needs an authorised stream link."
+   :"No authorised playback source is connected for this title.";
  $("modalDescription").textContent=(item.desc||"Loading title information…")+(item.cast?" VJ: "+item.cast+".":"");
  const sourceLink=$("modalSource");
  if(sourceLink){
