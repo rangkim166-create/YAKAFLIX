@@ -371,7 +371,7 @@ async function loadPearlPixCatalogue(){
     if(remote.length)renderRows();
     if(status)status.textContent=remote.length
       ?remote.length+" public PearlPix titles loaded · playback requires authorised access"
-      :"PearlPix responded but no public title cards were parsed";
+      :(payload.status||"PearlPix responded but no public title cards were parsed");
   }catch(error){
     console.warn("PearlPix catalogue connector:",error);
     if(status)status.textContent="PearlPix catalogue unavailable · "+error.message;
