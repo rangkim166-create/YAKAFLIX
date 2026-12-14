@@ -87,16 +87,6 @@ module.exports=async function handler(req,res){
  res.setHeader("Access-Control-Allow-Origin","*");res.setHeader("Access-Control-Allow-Methods","GET, OPTIONS");res.setHeader("Cache-Control","s-maxage=300, stale-while-revalidate=900");
  if(req.method==="OPTIONS")return res.status(204).end();if(req.method!=="GET")return res.status(405).json({error:"Method not allowed"});
  try{
-  if(String(req.query.diagnostics||"")==="1"){
-   try{
-    let wp={available:false,detail:"not checked"};
-    try{const types=await getJson(ORIGIN+"/wp-json/wp/v2/types");wp={available:true,publicTypes:Object.entries(types||{}).map(([slug,t])=>({slug,rest_base:t?.rest_base||"",viewable:!!t?.viewable})).filter(x=>x.viewable)};}catch(error){wp={available:false,detail:String(error.message||error).slice(0,120)};}
-    const page=await get(ORIGIN+"/");
-    const anchors=page.html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi)||[];
-    const samples=anchors.slice(0,40).map(a=>({href:attr(a,"href").slice(0,220),text:clean(a).slice(0,100),images:(a.match(/<img\b[^>]*>/gi)||[]).length,alt:attr((a.match(/<img\b[^>]*>/i)||[""])[0],"alt").slice(0,100)}));
-    return res.status(200).json({provider:"PearlPix",wpRest:wp,htmlLength:page.html.length,pageTitle:clean((page.html.match(/<title[^>]*>[\s\S]*?<\/title>/i)||[""])[0]),pageText:clean(page.html).slice(0,500),anchorCount:anchors.length,samples});
-   }catch(error){return res.status(200).json({provider:"PearlPix",diagnosticsError:String(error.message||error).slice(0,180)});}
-  }
   const path=String(req.query.path||"");
   if(path){const url=safeUrl(path);if(!url||new URL(url).pathname==="/"||BLOCKED.test(new URL(url).pathname))return res.status(400).json({error:"Only public PearlPix title pages are supported"});const page=await get(url);return res.status(200).json({provider:"PearlPix",detail:parseDetail(page.html,page.url)});}
   let titles=[];try{titles=await loadWpCatalogue();}catch{}if(!titles.length){const page=await get(ORIGIN+"/");titles=parseCards(page.html);}
