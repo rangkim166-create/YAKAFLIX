@@ -111,13 +111,19 @@ module.exports = async function handler(req, res) {
       const item = parsePage(page.html, page.url);
       return res.status(200).json({ provider: "MunoWatch", detail: item });
     }
-    const candidates = await discover();
+    const discovered = await discover();
+    // Only inspect actual title-shaped routes; homepage and legal pages are not catalogue entries.
+    const candidates = discovered.filter(url => {
+      const path = new URL(url).pathname;
+      return /^\/(?:movies|movie|series|tv|watch)\/[a-z0-9][a-z0-9/_-]*\/?$/i.test(path);
+    });
     const q = String(req.query.q || "").trim().toLowerCase().slice(0, 80);
     const pages = await mapLimit(candidates, 5, async url => {
       const page = await get(url);
       if (/sign in to continue|create a free account|password\s*:/i.test(textOf(page.html).slice(0, 900))) return null;
       const item = parsePage(page.html, page.url);
       if (!item.title || item.title.length < 2) return null;
+      if (/\$\{[^}]+\}|watch translated movies online|premier.*streaming app/i.test(item.title)) return null;
       if (!/(?:movie|series|season|episode|watch|film|vj)/i.test(page.url + " " + item.title + " " + item.description)) return null;
       if (q && !(item.title + " " + item.description + " " + item.vj).toLowerCase().includes(q)) return null;
       return item;
