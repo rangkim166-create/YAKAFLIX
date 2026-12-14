@@ -13,7 +13,7 @@
 <a class="brand" href="#home" aria-label="YAKAFLIX home">YAKA<span>FLIX</span></a>
 <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
 <nav id="mainNav"><a class="active" href="#home">Home</a><a href="#trending">TV Shows</a><a href="#movies">Movies</a><a href="#africa">East Africa</a><a href="#mylist">My List</a></nav>
-<div class="nav-right"><button class="search-icon" id="searchToggle" aria-label="Search">⌕</button><span class="kids-label">KIDS</span><button class="signin" id="loginBtn">Sign In</button><button class="avatar" id="profileBtn" aria-label="Profile">Y</button></div>
+<div class="nav-right"><button class="search-icon" id="searchToggle" aria-label="Search">⌕</button><span class="kids-label">KIDS</span><button class="signin" id="loginBtn">Sign In</button><button class="avatar" id="profileBtn" aria-label="Choose profile">Y</button><div class="profile-menu" id="profileMenu" hidden><p>Who is watching?</p><div id="profileChoices"></div><button id="manageProfiles">Manage profiles</button><button id="kidsToggle">Kids experience: Off</button></div></div>
 </header>
 <section class="search-bar" id="searchBar" hidden><input id="searchInput" type="search" placeholder="Titles, people, genres" autocomplete="off"><button id="clearSearch">✕</button></section>
 <main id="home">
@@ -26,6 +26,8 @@
 </div><div class="hero-rating">YAKAFLIX FEATURE</div>
 </section>
 <div class="catalogue">
+<section class="row-section" id="continueSection" hidden><div class="row-title"><h2>Continue Watching</h2><span class="row-hint">Pick up where you left off</span></div><div class="poster-row" id="continueRow"></div></section>
+<section class="genre-tools"><div class="genre-heading"><h2>Browse by genre</h2><button id="clearGenre">Clear filter</button></div><div class="genre-chips" id="genreChips"><button class="genre-chip active" data-genre="All">All</button><button class="genre-chip" data-genre="Action">Action</button><button class="genre-chip" data-genre="Drama">Drama</button><button class="genre-chip" data-genre="Adventure">Adventure</button><button class="genre-chip" data-genre="Sci-Fi">Sci-Fi</button><button class="genre-chip" data-genre="Crime">Crime</button><button class="genre-chip" data-genre="Romance">Romance</button><button class="genre-chip" data-genre="Documentary">Documentary</button></div></section>
 <section class="row-section" id="trending"><div class="row-title"><h2>Trending Now</h2><span class="row-hint">Explore all ›</span></div><div class="poster-row" id="trendingRow"></div></section>
 <section class="row-section" id="movies"><div class="row-title"><h2>Popular Movies</h2><span class="row-hint">Explore all ›</span></div><div class="poster-row" id="moviesRow"></div></section>
 <section class="row-section" id="africa"><div class="row-title"><h2>East African Stories</h2><span class="row-hint">Explore all ›</span></div><div class="poster-row" id="africaRow"></div></section>
@@ -34,7 +36,7 @@
 </div>
 </main>
 <footer><a class="brand" href="#home">YAKA<span>FLIX</span></a><p>Stories without borders.</p><small>© <span id="year"></span> YAKAFLIX. All rights reserved.</small><small class="disclaimer">Catalogue preview · Sample artwork and titles · Licensed playback not connected</small></footer>
-<div class="modal-backdrop" id="detailModal" hidden><section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeModal" aria-label="Close">✕</button><div class="modal-image" id="modalImage"></div><div class="modal-content"><div class="modal-actions"><button class="play-btn" id="modalPlay">▶ <span>Play</span></button><button class="round-btn" id="addList" aria-label="Add to My List">＋</button></div><p class="modal-match">98% Match <span id="modalYear"></span> <span class="age">16+</span></p><h2 id="modalTitle"></h2><p id="modalDescription"></p><p class="rights-note">Playback becomes available when an authorized video source is connected.</p></div></section></div>
+<div class="modal-backdrop" id="detailModal" hidden><section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeModal" aria-label="Close">✕</button><div class="modal-image" id="modalImage"></div><div class="modal-content"><div class="modal-actions"><button class="play-btn" id="modalPlay">▶ <span>Play</span></button><button class="round-btn" id="addList" aria-label="Add to My List">＋</button></div><p class="modal-match">98% Match <span id="modalYear"></span> <span class="age">16+</span></p><h2 id="modalTitle"></h2><p id="modalDescription"></p><p class="rights-note">Playback becomes available when an authorized video source is connected.</p><div class="episode-tools" id="episodeTools" hidden><h3>Episodes & seasons</h3><select id="seasonSelect" aria-label="Choose season"><option>Season 1</option></select><p>Episode list will appear when series metadata is connected.</p></div></div></section></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 </body></html>
