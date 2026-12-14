@@ -80,6 +80,11 @@ async function openDetails(item){
      const d=payload.detail||{};
      if(selected!==item)return;
      if(d.description)$("modalDescription").textContent=d.description;
+     if(d.requiresPaidUnlock&&playbackNote){
+       playbackNote.textContent=d.unlockPriceUGX
+         ?"PearlPlay lists a paid title unlock of UGX "+Number(d.unlockPriceUGX).toLocaleString("en-UG")+" on its own site. YAKAFLIX does not bypass that payment; partner playback access must be authorised."
+         :"PearlPlay marks this title as requiring a paid unlock. Partner playback access must be authorised.";
+     }
      const metaBits=[d.year||item.year,d.duration,d.seasonEpisode].filter(Boolean);
      $("modalYear").textContent=metaBits.join(" · ");
      if(d.vj||d.cast){
