@@ -17,6 +17,17 @@ The modified build's native `Java_id_getApiUrl__` returns `https://rev-eng-ug.wo
 
 The PCAPdroid CSV shows TLS connections to `munoapi.com`, but it does not expose the HTTPS request path. Do not assume `https://munoapi.com/api/` until the app owner confirms it. Use `MUNO_API_BASE_URL` as a server-side setting rather than hard-coding a guess.
 
+## Additional static-resource findings (second extraction pass)
+
+The compiled resource table was inspected independently of DEX and PCAP:
+
+- `res/hacked7e.xml` is a compiled Firebase Remote Config defaults resource. It directly contains `and_api_endpoint` = `https://munowatch.org/api/`, `app_redirect` = `https://munowatch.org/app.php`, `app_version` = `3.0`, and `download_expiry` = `7`.
+- The DEX contains both `and_api_endpoint` and `and_api_v2_endpoint` as Remote Config keys. The static defaults resource only exposed the first key/value pair; no static value for `and_api_v2_endpoint` was recovered in that resource.
+- `resources.arsc` contains the Firebase database URL `https://munowatch-8bf83.firebaseio.com` and storage host `munowatch-8bf83.appspot.com`. These establish the Firebase project identifiers embedded in this build, not permission to read private Firebase data.
+- `resources.arsc` also contains public site links for `munowatch.com` terms, privacy, DMCA and plans pages. The `.com` site links do not establish that its API is the same as the `.org` default.
+
+This is a second, independent source for the compiled API default. Runtime Firebase Remote Config can still override it. The PCAP's observed `munoapi.com` TLS traffic remains unresolved because the connection-summary CSV contains no HTTPS path or body.
+
 ## Recovered API interface routes
 
 The path strings and parameter names below are recovered from DEX method annotations. HTTP verbs are mapped from obfuscated annotation families (GET-like `Lp11`, POST-like `Lwa2`, DELETE-like `Lx70`); route names and parameters are direct findings.
