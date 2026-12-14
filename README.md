@@ -42,3 +42,16 @@ The current catalogue entries and artwork are demo/sample content. There are no 
 2. Configure Supabase Auth and a server-side admin role.
 3. Add licensed content assets and implement signed playback/download delivery.
 4. Connect a supported payment provider and verify callbacks/webhooks server-side.
+
+
+## Live Supabase connection
+The browser app is configured to use the dedicated YAKAFLIX Supabase project:
+- Project ref: `mfihnxdnhurwiicobiti`
+- Authentication: email/password signup and sign-in via Supabase Auth
+- Publishable key: embedded in the frontend as intended; never use a service-role key in browser code
+- Published catalogue rows are loaded from `public.titles`
+- A viewer profile is created for the signed-in user in `public.profiles`
+
+For production, configure the Supabase Auth email confirmation and redirect URL for the deployed YAKAFLIX domain in Supabase Dashboard → Authentication → URL Configuration. Add the final custom domain there when it is ready.
+
+The catalogue currently contains demo entries until licensed titles are inserted and published. The website does not provide movie streams until authorized media assets and secure playback delivery are configured.
