@@ -231,6 +231,24 @@ async function loadKawogoCatalogue(){
   }
 }
 
+async function loadMunoWatchCatalogue(){
+  const status=$("munoStatus");
+  try{
+    const response=await fetch("/api/munowatch",{headers:{Accept:"application/json"}});
+    const payload=await response.json();
+    if(!response.ok)throw new Error(payload.error||"MunoWatch check failed");
+    if(status){
+      status.textContent=payload.catalogueAvailable
+        ? "MunoWatch public catalogue detected · feed still needs verification"
+        : "MunoWatch catalogue requires sign-in or an official partner feed";
+      status.title=payload.status||"";
+    }
+  }catch(error){
+    console.warn("MunoWatch catalogue connector:",error);
+    if(status)status.textContent="MunoWatch public catalogue check is temporarily unavailable";
+  }
+}
+
 async function initYakaSupabase(){
   buildAuthDialog();
   if(!window.supabase||!window.supabase.createClient){
@@ -257,3 +275,4 @@ async function initYakaSupabase(){
 }
 initYakaSupabase();
 loadKawogoCatalogue();
+loadMunoWatchCatalogue();
