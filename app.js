@@ -15,20 +15,63 @@ function renderSaved(){const el=$("myListRow");el.innerHTML=saved.map(n=>catalog
 function renderContinue(){const entries=Object.entries(watched).filter(([title])=>catalogue.some(x=>x.title===title));$("continueSection").hidden=!entries.length;const el=$("continueRow");el.innerHTML=entries.map(([title,p],i)=>cardMarkup(catalogue.find(x=>x.title===title),i,p)).join("");bindCards(el)}
 function renderProfiles(){const el=$("profileChoices");el.innerHTML=profiles.map((p,i)=>'<button class="profile-choice '+(p===activeProfile?'selected':'')+'" data-profile="'+p+'"><span class="profile-icon">'+(p==="Kids"?"★":p[0])+'</span>'+p+(p===activeProfile?" ✓":"")+'</button>').join("");el.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>{activeProfile=b.dataset.profile;localStorage.setItem("yaka-profile",activeProfile);$("profileMenu").hidden=true;$("profileBtn").textContent=activeProfile[0];toast("Switched to "+activeProfile+" profile");renderProfiles()})}
 let yakaHlsInstance=null;
-function resetYakaVideo(){
+let yakaShakaPlayer=null;
+async function resetYakaVideo(){
  const video=$("videoPlayer");
+ if(yakaShakaPlayer){
+   const oldPlayer=yakaShakaPlayer;
+   yakaShakaPlayer=null;
+   try{await oldPlayer.destroy();}catch(error){console.warn("YAKAFLIX DRM player cleanup:",error);}
+ }
  if(yakaHlsInstance){yakaHlsInstance.destroy();yakaHlsInstance=null;}
  video.pause();video.removeAttribute("src");video.load();
 }
-function playTitle(item){
+function getWidevineLicenseUrl(item){
+ const drm=item&&item.drm;
+ if(!drm)return null;
+ if(drm.keySystem!=="com.widevine.alpha")throw new Error("This title uses a DRM system that is not configured in YAKAFLIX.");
+ if(typeof drm.licenseServerUrl!=="string"||!drm.licenseServerUrl.trim())throw new Error("The authorised Widevine license-server URL is missing.");
+ const url=new URL(drm.licenseServerUrl,window.location.origin);
+ if(url.protocol!=="https:"||url.username||url.password)throw new Error("The DRM license server must use a secure HTTPS URL.");
+ return url.href;
+}
+async function playWidevineStream(item,video,message){
+ if(!window.shaka||!window.shaka.Player)throw new Error("The protected-playback engine did not load. Refresh and try again.");
+ const licenseServerUrl=getWidevineLicenseUrl(item);
+ window.shaka.polyfill.installAll();
+ if(!window.shaka.Player.isBrowserSupported())throw new Error("This browser does not support the required protected playback system.");
+ const player=new window.shaka.Player();
+ yakaShakaPlayer=player;
+ player.addEventListener("error",event=>{
+   console.warn("YAKAFLIX protected playback error:",event.detail);
+   message.textContent="Protected playback was refused. Check browser DRM support and the provider's playback entitlement.";
+ });
+ await player.attach(video);
+ player.configure({drm:{servers:{"com.widevine.alpha":licenseServerUrl}}});
+ await player.load(String(item.streamUrl));
+ message.textContent="Protected stream ready. Press Play if it does not start.";
+ try{await video.play();}catch(error){message.textContent="Protected stream ready. Tap Play to start.";}
+}
+async function playTitle(item){
  if(!item)return;
  const video=$("videoPlayer"),download=$("downloadMovie"),message=$("playerMessage");
  $("playerTitle").textContent=item.title;
- resetYakaVideo();
+ await resetYakaVideo();
  video.hidden=!item.streamUrl;
  message.style.cssText="";
  message.parentElement.style.cssText="";
  if(item.streamUrl){
+   if(item.drm){
+     download.removeAttribute("href");download.hidden=true;
+     message.textContent="Preparing protected playback…";
+     try{
+       await playWidevineStream(item,video,message);
+     }catch(error){
+       console.warn("YAKAFLIX protected playback:",error);
+       video.hidden=true;
+       message.textContent=error.message||"Protected playback is not available for this title.";
+     }
+   }else{
    message.textContent="Loading authorised stream…";
    const stream=String(item.streamUrl);
    const isHls=/\.m3u8(?:$|[?#])/i.test(stream);
@@ -52,6 +95,7 @@ function playTitle(item){
      video.src=stream;video.load();
    }
    if(item.downloadUrl){download.href=item.downloadUrl;download.hidden=false}else{download.removeAttribute("href");download.hidden=true}
+   }
  }else{
    download.removeAttribute("href");download.hidden=true;
    message.textContent="This title is in the YAKAFLIX catalogue, but its authorised video stream has not been connected yet. It will play here once the provider supplies YAKAFLIX playback access.";
@@ -60,9 +104,9 @@ function playTitle(item){
    toast("Opened in YAKAFLIX. Playback access is not connected yet.");
  }
  $("playerModal").hidden=false;document.body.style.overflow="hidden";
- if(item.streamUrl && !/\.m3u8(?:$|[?#])/i.test(String(item.streamUrl))){
+ if(item.streamUrl && !item.drm && !/\.m3u8(?:$|[?#])/i.test(String(item.streamUrl))){
    const playPromise=video.play();if(playPromise&&playPromise.catch)playPromise.catch(()=>{message.textContent="Tap Play to start the authorised stream.";});
- }else if(item.streamUrl && video.canPlayType("application/vnd.apple.mpegurl")){
+ }else if(item.streamUrl && !item.drm && video.canPlayType("application/vnd.apple.mpegurl")){
    video.play().catch(()=>{message.textContent="Tap Play to start the authorised stream.";});
  }
 }
