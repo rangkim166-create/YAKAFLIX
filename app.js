@@ -277,13 +277,19 @@ async function loadPearlPlayCatalogue(){
     const payloads=[];
     for(let i=0;i<paths.length;i+=5){
       const batch=await Promise.all(paths.slice(i,i+5).map(async path=>{
-        const response=await fetch(path,{headers:{Accept:"application/json"}});
-        if(!response.ok)throw new Error("PearlPlay catalogue request failed ("+response.status+")");
-        return response.json();
+        try{
+          const response=await fetch(path,{headers:{Accept:"application/json"}});
+          if(!response.ok)throw new Error("HTTP "+response.status);
+          return await response.json();
+        }catch(error){
+          console.warn("PearlPlay page skipped:",path,error.message);
+          return null;
+        }
       }));
-      payloads.push(...batch);
+      payloads.push(...batch.filter(Boolean));
     }
     const rows=payloads.flatMap(p=>p.titles||[]);
+    if(!rows.length)throw new Error("No public title cards were returned by PearlPlay");
     const remote=rows.map(row=>({
       id:row.id,title:row.title,year:String(row.year||""),genre:row.genre||"",
       type:row.type||"Movie",desc:"Public catalogue listing from PearlPlay.",
@@ -298,7 +304,7 @@ async function loadPearlPlayCatalogue(){
     renderRows();
     const loaded=merged.size;
     if(status)status.textContent=loaded
-      ?loaded+" PearlPlay public catalogue entries loaded across genres and series · playback still needs authorised stream access"
+      ?loaded+" unique PearlPlay public titles loaded from "+payloads.length+" catalogue pages · playback still needs authorised stream access"
       :"PearlPlay pages responded, but no title cards were parsed";
   }catch(error){
     console.warn("PearlPlay catalogue connector:",error);
