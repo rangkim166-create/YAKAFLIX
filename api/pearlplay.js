@@ -47,22 +47,52 @@ async function get(path) {
 }
 function parseCards(html) {
   const out=new Map();
-  const anchors=html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi)||[];
+  const anchors=html.match(/<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi)||[];
   for(const a of anchors) {
     const href=safeUrl(attr(a,"href"));
     if(!href) continue;
     const u=new URL(href);
-    if(!/^\/(?:movie|series)\/\d+\/?$/i.test(u.pathname)) continue;
+    if(!/^\\/(?:movie|series)\\/\\d+\\/?$/i.test(u.pathname)) continue;
+
     const raw=clean(a);
-    const titleTag=(a.match(/<img\b[^>]*>/i)||[])[0]||"";
-    const title=attr(titleTag,"alt")||raw.replace(/VJ\s+[A-Za-z0-9 .'-]+/i,"").replace(/UGX\s*[\d,]+/i,"").trim();
-    if(!title) continue;
-    const vj=(raw.match(/\bVJ\s+[A-Za-z0-9 .'-]{2,30}/i)||[""])[0].trim();
-    const year=(raw.match(/\b(?:19|20)\d{2}\b/)||[""])[0];
-    const duration=(raw.match(/\b\d{1,2}h\s*\d{1,2}m\b/i)||raw.match(/\b\d{1,3}m\b/i)||[""])[0];
-    const genre=(raw.match(/(?:•|·)\s*([A-Za-z /-]{2,40})$/)||[])[1]||"";
-    const poster=imageUrl(attr(titleTag,"data-src")||attr(titleTag,"src")||attr(titleTag,"data-lazy-src"));
-    const type=/series/i.test(raw)||u.pathname.startsWith("/series/")?"Series":"Movie";
+    const imageTags=a.match(/<img\\b[^>]*>/gi)||[];
+    const usefulAlt=imageTags.map(tag=>attr(tag,"alt").trim())
+      .find(value=>value && !/^(?:pearl\\s*play\\s*)?logo$|^logo$/i.test(value));
+    const titleFromText=raw
+      .replace(/\\bVJ\\s+[A-Za-z0-9 .'-]{2,35}/gi," ")
+      .replace(/\\bUGX\\s*[\\d,]+/gi," ")
+      .replace(/\\b\\d{1,2}h\\s*\\d{1,2}m\\b/gi," ")
+      .replace(/\\b\\d{1,3}m\\b/gi," ")
+      .replace(/\\b(?:19|20)\\d{2}\\b/g," ")
+      .replace(/\\bS\\d+\\s*:\\s*E\\d+(?:\\s*[-–]\\s*E?\\d+)?/gi," ")
+      .replace(/[•·|]/g," ")
+      .replace(/\\s+/g," ").trim();
+    const candidate=usefulAlt||titleFromText;
+    const title=candidate
+      .replace(/^(?:movie|series)\\s*[:|-]?\\s*/i,"")
+      .replace(/\\bPearlPlay\\b/gi,"")
+      .trim();
+    if(!title || /^(?:logo|watch series|home|pearl play)$/i.test(title)) continue;
+
+    const vj=(raw.match(/\\bVJ\\s+[A-Za-z0-9 .'-]{2,30}/i)||[""])[0].trim();
+    const year=(raw.match(/\\b(?:19|20)\\d{2}\\b/)||[""])[0];
+    const duration=(raw.match(/\\b\\d{1,2}h\\s*\\d{1,2}m\\b/i)||raw.match(/\\b\\d{1,3}m\\b/i)||[""])[0];
+    const genre=(raw.match(/(?:•|·)\\s*([A-Za-z /-]{2,40})$/)||[])[1]||"";
+    let poster="";
+    for(const tag of imageTags) {
+      const alt=attr(tag,"alt");
+      const candidates=[
+        attr(tag,"data-src"),attr(tag,"data-lazy-src"),attr(tag,"data-original"),
+        attr(tag,"data-image"),attr(tag,"src"),
+        attr(tag,"srcset").split(",")[0].trim().split(/\\s+/)[0]
+      ];
+      for(const value of candidates) {
+        const image=imageUrl(value);
+        if(image && !/logo/i.test(alt+" "+image)) { poster=image; break; }
+      }
+      if(poster) break;
+    }
+    const type=u.pathname.startsWith("/series/")||/\\bSERIES\\b/i.test(raw)?"Series":"Movie";
     out.set(u.pathname,{id:u.pathname,title:title.slice(0,180),year,vj,duration,genre,type,poster,sourceUrl:href,source:"PearlPlay"});
   }
   return [...out.values()];
