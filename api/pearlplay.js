@@ -94,17 +94,20 @@ module.exports=async function handler(req,res) {
       const page=await get(url);
       return res.status(200).json({provider:"PearlPlay",detail:parseDetail(page.html,page.url)});
     }
-    const page=await get("/");
+    const allowedGenres=["Action","Adventure","Animation / Kids","Christian","Comedy","Drama","Fantasy","Horror","Indian","Martial Arts","Romance","Sci-Fi","Thriller","TV Series","TV-PROGRAM K-DRAMA/C-DRAMA"];
+    const requestedGenre=String(req.query.genre||"").trim();
+    if(requestedGenre&&!allowedGenres.includes(requestedGenre)) return res.status(400).json({error:"Unsupported PearlPlay genre"});
+    const page=await get(requestedGenre?"/?genre="+encodeURIComponent(requestedGenre):"/");
     let titles=parseCards(page.html);
     const section=String(req.query.section||"all").toLowerCase();
-    if(section==="series") titles=titles.filter(x=>x.type==="Series");
+    if(section==="series"||requestedGenre==="TV Series") titles=titles.filter(x=>x.type==="Series");
     if(section==="movies") titles=titles.filter(x=>x.type==="Movie");
     const q=String(req.query.q||"").trim().toLowerCase().slice(0,100);
     if(q) titles=titles.filter(x=>(x.title+" "+x.vj+" "+x.genre+" "+x.year).toLowerCase().includes(q));
     const limit=Math.max(1,Math.min(150,Number(req.query.limit)||150));
     return res.status(200).json({provider:"PearlPlay",source:ORIGIN,fetchedAt:new Date().toISOString(),
       count:titles.length,titles:titles.slice(0,limit),
-      note:"Public catalogue metadata only. Paid streaming, downloads and Telegram stream links are not copied or unlocked."});
+      note:"Public catalogue metadata only. Results are limited to titles exposed on the selected public page; paid streaming, downloads and Telegram stream links are not copied or unlocked."});
   } catch(error) {
     return res.status(502).json({provider:"PearlPlay",titles:[],error:"Could not read PearlPlay's public catalogue.",detail:String(error.message||error).slice(0,180)});
   }
