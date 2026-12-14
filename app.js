@@ -24,10 +24,22 @@ function renderRows(){["trending","movies","africa","series"].forEach(group=>{co
 function renderSaved(){const el=$("myListRow");el.innerHTML=saved.map(n=>catalogue.find(x=>x.title===n)).filter(Boolean).map((x,i)=>cardMarkup(x,i)).join("");$("emptyList").hidden=saved.length>0;bindCards(el)}
 function renderContinue(){const entries=Object.entries(watched).filter(([title])=>catalogue.some(x=>x.title===title));$("continueSection").hidden=!entries.length;const el=$("continueRow");el.innerHTML=entries.map(([title,p],i)=>cardMarkup(catalogue.find(x=>x.title===title),i,p)).join("");bindCards(el)}
 function renderProfiles(){const el=$("profileChoices");el.innerHTML=profiles.map((p,i)=>'<button class="profile-choice '+(p===activeProfile?'selected':'')+'" data-profile="'+p+'"><span class="profile-icon">'+(p==="Kids"?"★":p[0])+'</span>'+p+(p===activeProfile?" ✓":"")+'</button>').join("");el.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>{activeProfile=b.dataset.profile;localStorage.setItem("yaka-profile",activeProfile);$("profileMenu").hidden=true;$("profileBtn").textContent=activeProfile[0];toast("Switched to "+activeProfile+" profile");renderProfiles()})}
+function playTitle(item){
+ if(!item)return;
+ if(!item.streamUrl){toast("This title is not online yet. An authorised movie source must be added by the YAKAFLIX admin.");return}
+ const video=$("videoPlayer"),download=$("downloadMovie");
+ $("playerTitle").textContent=item.title;
+ $("playerMessage").textContent="If playback does not start, check your connection or try again.";
+ video.pause();video.removeAttribute("src");video.load();video.src=item.streamUrl;video.load();
+ if(item.downloadUrl){download.href=item.downloadUrl;download.hidden=false}else{download.removeAttribute("href");download.hidden=true}
+ $("playerModal").hidden=false;document.body.style.overflow="hidden";
+ const playPromise=video.play();if(playPromise&&playPromise.catch)playPromise.catch(()=>{$("playerMessage").textContent="Tap Play to start the authorised stream."});
+}
+function closePlayer(){const video=$("videoPlayer");video.pause();video.removeAttribute("src");video.load();$("playerModal").hidden=true;document.body.style.overflow=""}
 function openDetails(item){selected=item;$("modalTitle").textContent=item.title;$("modalYear").textContent=item.year+" · "+item.duration;$("modalDescription").textContent=item.desc+" Cast: "+item.cast+"."; $("modalImage").style.backgroundImage='url("'+item.img+'")';$("detailModal").hidden=false;document.body.style.overflow="hidden";$("addList").textContent=saved.includes(item.title)?"✓":"＋";$("episodeTools").hidden=item.type!=="Series"}
 function closeDetails(){$("detailModal").hidden=true;document.body.style.overflow=""}
 function search(){const q=$("searchInput").value.trim().toLowerCase();if(!q){renderRows();return}["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");el.innerHTML=catalogue.filter(x=>x.group.includes(group)&&(x.title+" "+x.genre+" "+x.type+" "+x.cast).toLowerCase().includes(q)).map((x,i)=>cardMarkup(x,i)).join("");bindCards(el)});$("continueSection").hidden=true}
-$("closeModal").onclick=closeDetails;$("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))closeDetails()});document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDetails();$("profileMenu").hidden=true;$("searchBar").hidden=true}});
+$("closeModal").onclick=closeDetails;$("closePlayer").onclick=closePlayer;$("playerModal").addEventListener("click",e=>{if(e.target===$("playerModal"))closePlayer()});$("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))closeDetails()});document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePlayer();closeDetails();$("profileMenu").hidden=true;$("searchBar").hidden=true}});
 $("addList").onclick=()=>{if(!selected)return;if(saved.includes(selected.title)){saved=saved.filter(x=>x!==selected.title);toast("Removed from My List")}else{saved.push(selected.title);toast("Added to My List")}localStorage.setItem("yakaflix-list",JSON.stringify(saved));$("addList").textContent=saved.includes(selected.title)?"✓":"＋";renderSaved()};
 $("searchToggle").onclick=()=>{$("searchBar").hidden=!$("searchBar").hidden;if(!$("searchBar").hidden)$("searchInput").focus()};
 $("clearSearch").onclick=()=>{$("searchInput").value="";search()};$("searchInput").addEventListener("input",search);
@@ -36,8 +48,8 @@ $("profileBtn").onclick=()=>{$("profileMenu").hidden=!$("profileMenu").hidden;re
 $("manageProfiles").onclick=()=>toast("Profile management will be connected to secure user accounts.");
 $("kidsToggle").onclick=()=>{if(activeProfile!=="Kids"){activeProfile="Kids";localStorage.setItem("yaka-profile","Kids");$("profileBtn").textContent="K";renderProfiles();toast("Kids profile selected")}else toast("Kids profile is active")};
 $("loginBtn").onclick=()=>toast("Sign-in and account creation will be connected with Supabase.");
-$("heroPlay").onclick=()=>{watched["The Last Horizon"]=35;localStorage.setItem("yaka-progress",JSON.stringify(watched));renderContinue();toast("Demo progress saved. Connect a licensed video source to play.")};
-$("modalPlay").onclick=()=>{if(!selected)return;watched[selected.title]=Math.min((watched[selected.title]||0)+15,95);localStorage.setItem("yaka-progress",JSON.stringify(watched));renderContinue();toast("Demo progress saved. Video playback is not connected yet.")};
+$("heroPlay").onclick=()=>playTitle(catalogue[0]);
+$("modalPlay").onclick=()=>playTitle(selected);
 $("heroInfo").onclick=()=>openDetails(catalogue[0]);
 $("genreChips").querySelectorAll("[data-genre]").forEach(b=>b.onclick=()=>{activeGenre=b.dataset.genre;$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x===b));renderRows()});
 $("clearGenre").onclick=()=>{$("searchInput").value="";activeGenre="All";$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x.dataset.genre==="All"));renderRows()};
