@@ -133,7 +133,7 @@ module.exports = async function handler(req, res) {
     if (section === "movies") titles = titles.filter(x => x.type === "Movie");
     const q = String(req.query.q || "").trim().toLowerCase().slice(0, 100);
     if (q) titles = titles.filter(x => (x.title + " " + x.vj + " " + x.year).toLowerCase().includes(q));
-    const limit = Math.max(1, Math.min(150, Number(req.query.limit) || 150));
+    const limit = Math.max(1, Math.min(250, Number(req.query.limit) || 250));
     return res.status(200).json({ provider: "PearlPlay", source: ORIGIN, fetchedAt: new Date().toISOString(),
       count: titles.length, titles: titles.slice(0, limit),
       note: "Public catalogue metadata only. Paid streaming, downloads and protected links are not copied or unlocked." });
