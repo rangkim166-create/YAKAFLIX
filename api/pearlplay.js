@@ -75,7 +75,7 @@ function parseCards(html) {
       if (poster) break;
     }
     const year = (raw.match(/\b(?:19|20)\d{2}\b/) || [""])[0];
-    const vj = (raw.match(/\bVJ\s+[A-Za-z]+(?:\s+[A-Za-z]+)?/i) || [""])[0].trim();
+    const vj = (raw.match(/\bVJ\s+[A-Za-z]+(?:\s+[A-Za-z]+)?/i) || [""])[0].trim().replace(/\s+SERIES$/i, "");
     const duration = (raw.match(/\b\d{1,2}h\s*\d{1,2}m\b/i) || raw.match(/\b\d{1,3}m\b/i) || [""])[0];
     const type = u.pathname.startsWith("/series/") || /\bSERIES\b/i.test(raw) ? "Series" : "Movie";
     out.set(u.pathname, { id: u.pathname, title: title.slice(0, 180), year, vj, duration, type, poster, sourceUrl: href, source: "PearlPlay" });
@@ -87,10 +87,10 @@ function parseDetail(html, url) {
   const title = clean(h1) || meta(html, "og:title");
   const body = clean(html);
   return {
-    title, description: (meta(html, "og:description") || meta(html, "description")).slice(0, 1500),
+    title, description: (/premier\s+luganda\s+dubbed\s+streaming\s+app/i.test(meta(html, "og:description") || meta(html, "description")) ? "" : (meta(html, "og:description") || meta(html, "description"))).slice(0, 1500),
     poster: imageUrl(meta(html, "og:image") || meta(html, "twitter:image"), url),
     year: (body.match(/\b(?:19|20)\d{2}\b/) || [""])[0],
-    vj: (body.match(/Translated by\s+(VJ\s+[A-Za-z0-9 .'-]{2,30})/i) || ["", ""])[1] || "",
+    vj: ((body.match(/\bVJ\s+[A-Za-z]+(?:\s+[A-Za-z]+)?/i) || [""])[0] || "").trim().replace(/\s+SERIES$/i, ""),
     duration: (body.match(/\b\d{1,2}h\s*\d{1,2}m\b/i) || [""])[0],
     sourceUrl: url, media: null
   };
