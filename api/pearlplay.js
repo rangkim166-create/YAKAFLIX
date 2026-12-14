@@ -83,17 +83,17 @@ function parseCards(html) {
   return [...out.values()];
 }
 function parseDetail(html, url) {
-  const h1 = (html.match(/<h1\\b[^>]*>[\\s\\S]*?<\\/h1>/i) || [""])[0];
+  const h1 = (html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/i) || [""])[0];
   const title = clean(h1) || meta(html, "og:title");
   const body = clean(html);
-  const unlockPrice = body.match(/Unlock\\s+Access\\s*\\(\\s*UGX\\s*([\\d,]+)\\s*\\)/i);
-  const requiresPaidUnlock = /Unlock\\s+to\\s+Watch|Unlock\\s+Access/i.test(body);
+  const unlockPrice = body.match(/Unlock\s+Access\s*\(\s*UGX\s*([\d,]+)\s*\)/i);
+  const requiresPaidUnlock = /Unlock\s+to\s+Watch|Unlock\s+Access/i.test(body);
   return {
-    title, description: (/premier\\s+luganda\\s+dubbed\\s+streaming\\s+app/i.test(meta(html, "og:description") || meta(html, "description")) ? "" : (meta(html, "og:description") || meta(html, "description"))).slice(0, 1500),
+    title, description: (/premier\s+luganda\s+dubbed\s+streaming\s+app/i.test(meta(html, "og:description") || meta(html, "description")) ? "" : (meta(html, "og:description") || meta(html, "description"))).slice(0, 1500),
     poster: imageUrl(meta(html, "og:image") || meta(html, "twitter:image"), url),
-    year: (body.match(/\\b(?:19|20)\\d{2}\\b/) || [""])[0],
-    vj: ((body.match(/\\bVJ\\s+[A-Za-z]+(?:\\s+[A-Za-z]+)?/i) || [""])[0] || "").trim().replace(/\\s+SERIES$/i, ""),
-    duration: (body.match(/\\b\\d{1,2}h\\s*\\d{1,2}m\\b/i) || [""])[0],
+    year: (body.match(/\b(?:19|20)\d{2}\b/) || [""])[0],
+    vj: ((body.match(/\bVJ\s+[A-Za-z]+(?:\s+[A-Za-z]+)?/i) || [""])[0] || "").trim().replace(/\s+SERIES$/i, ""),
+    duration: (body.match(/\b\d{1,2}h\s*\d{1,2}m\b/i) || [""])[0],
     requiresPaidUnlock,
     unlockPriceUGX: unlockPrice ? Number(unlockPrice[1].replace(/,/g, "")) : null,
     sourceUrl: url, media: null
