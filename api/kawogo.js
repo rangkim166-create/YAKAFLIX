@@ -192,7 +192,7 @@ module.exports = async function handler(req, res) {
       return parseListing(await fetchPage(pagePath), section);
     }));
     const q = String(req.query.q || "").trim().toLowerCase().slice(0, 100);
-    const limit = Math.max(1, Math.min(100, Number(req.query.limit) || 100));
+    const limit = Math.max(1, Math.min(250, Number(req.query.limit) || 250));
     let titles = lists.flat();
     if (q) titles = titles.filter(x => (x.title + " " + x.vj + " " + x.year).toLowerCase().includes(q));
     return res.status(200).json({
