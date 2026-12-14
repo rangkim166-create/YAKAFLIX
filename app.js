@@ -25,11 +25,11 @@ function playTitle(item){
  const playPromise=video.play();if(playPromise&&playPromise.catch)playPromise.catch(()=>{$("playerMessage").textContent="Tap Play to start the authorised stream."});
 }
 function closePlayer(){const video=$("videoPlayer");video.pause();video.removeAttribute("src");video.load();$("playerModal").hidden=true;document.body.style.overflow=""}
-function openDetails(item){
+async function openDetails(item){
  selected=item;
  $("modalTitle").textContent=item.title;
  $("modalYear").textContent=item.year+" · "+item.duration;
- $("modalDescription").textContent=(item.desc||"")+(item.cast?" VJ: "+item.cast+".":"");
+ $("modalDescription").textContent=(item.desc||"Loading title information…")+(item.cast?" VJ: "+item.cast+".":"");
  const sourceLink=$("modalSource");
  if(sourceLink){
    sourceLink.hidden=!item.sourceUrl;
@@ -45,6 +45,41 @@ function openDetails(item){
  $("detailModal").hidden=false;document.body.style.overflow="hidden";
  $("addList").textContent=saved.includes(item.title)?"✓":"＋";
  $("episodeTools").hidden=item.type!=="Series";
+ const episodeList=$("episodeList");
+ if(episodeList)episodeList.textContent=item.type==="Series"?"Loading seasons and episodes…":"";
+ if(item.sourceUrl){
+   try{
+     const path=new URL(item.sourceUrl).pathname;
+     const response=await fetch("/api/kawogo?path="+encodeURIComponent(path),{headers:{Accept:"application/json"}});
+     const payload=await response.json();
+     if(!response.ok)throw new Error(payload.error||"Could not load title details");
+     const d=payload.detail||{};
+     if(selected!==item)return;
+     if(d.description)$("modalDescription").textContent=d.description;
+     const metaBits=[d.year||item.year,d.duration,d.seasonEpisode].filter(Boolean);
+     $("modalYear").textContent=metaBits.join(" · ");
+     if(d.vj||d.cast){
+       $("modalDescription").textContent+=(d.vj?" Translated by "+d.vj+".":"")+(d.cast?" Cast: "+d.cast+".":"");
+     }
+     if(d.poster){$("modalImage").style.backgroundImage='url("'+d.poster.replace(/"/g,"%22")+'")';}
+     if(d.genres?.length){$("modalDescription").textContent+=" Genres: "+d.genres.join(", ")+".";
+     }
+     if(episodeList){
+       episodeList.replaceChildren();
+       if(d.episodes?.length){
+         d.episodes.forEach((ep,i)=>{
+           const a=document.createElement("a");a.href=ep.url;a.target="_blank";a.rel="noopener noreferrer";
+           a.textContent=ep.title||("Episode "+(i+1));episodeList.appendChild(a);
+         });
+       }else{
+         episodeList.textContent=d.seasonEpisode||"Episode listings are not exposed on this public page.";
+       }
+     }
+   }catch(error){
+     console.warn("Kawogo title details:",error);
+     if(episodeList)episodeList.textContent="Episode information is temporarily unavailable.";
+   }
+ }
 }
 function closeDetails(){$("detailModal").hidden=true;document.body.style.overflow=""}
 function search(){const q=$("searchInput").value.trim().toLowerCase();if(!q){renderRows();return}["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");el.innerHTML=catalogue.filter(x=>x.group.includes(group)&&(x.title+" "+x.genre+" "+x.type+" "+x.cast).toLowerCase().includes(q)).map((x,i)=>cardMarkup(x,i)).join("");bindCards(el)});$("continueSection").hidden=true}
