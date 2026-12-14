@@ -98,6 +98,7 @@ function parseDetail(html, url) {
     unlockPriceUGX: unlockPrice ? Number(unlockPrice[1].replace(/,/g, "")) : null,
     playerSurface: {
       iframeCount: (html.match(/<iframe\b/gi) || []).length,
+      iframeHosts: [...new Set((html.match(/<iframe\b[^>]*>/gi) || []).map(tag => { try { return new URL(attr(tag, "src"), ORIGIN).hostname; } catch { return ""; } }).filter(Boolean))],
       videoElementCount: (html.match(/<video\b/gi) || []).length,
       sourceElementCount: (html.match(/<source\b/gi) || []).length,
       hlsReferencePresent: /\.m3u8/i.test(html),
