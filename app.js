@@ -8,7 +8,7 @@ let watched=JSON.parse(localStorage.getItem("yaka-progress")||"{}");
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2500)}
 function cardMarkup(item,index,progress){return '<article tabindex="0" role="button" class="poster-card '+(index%3===0?'vertical':'')+'" data-title="'+item.title.replace(/"/g,"&quot;")+'"><img class="poster-image" src="'+item.img+'" alt="'+item.title+'" loading="lazy"><button class="poster-play" aria-label="More about '+item.title+'">▶</button><div class="poster-name">'+item.title+'</div><p class="poster-sub">'+item.year+' · '+item.type+' · '+item.duration+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+progress+'%"></span></div>':'')+'</article>'}
 function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const open=()=>openDetails(catalogue.find(x=>x.title===card.dataset.title));card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
-function filtered(items){return items.filter(x=>activeGenre==="All"||x.genre.toLowerCase().includes(activeGenre.toLowerCase()))}
+function filtered(items){return items.filter(x=>activeGenre==="All"||!x.genre||x.genre.toLowerCase().includes(activeGenre.toLowerCase()))}
 function renderRows(){["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");const items=filtered(catalogue.filter(x=>x.group.includes(group)));el.innerHTML=items.length?items.map((x,i)=>cardMarkup(x,i)).join(""):"<p class=\"catalogue-empty\">New titles will appear here when an authorised catalogue source is connected.</p>";bindCards(el)});renderSaved();renderContinue()}
 function renderSaved(){const el=$("myListRow");el.innerHTML=saved.map(n=>catalogue.find(x=>x.title===n)).filter(Boolean).map((x,i)=>cardMarkup(x,i)).join("");$("emptyList").hidden=saved.length>0;bindCards(el)}
 function renderContinue(){const entries=Object.entries(watched).filter(([title])=>catalogue.some(x=>x.title===title));$("continueSection").hidden=!entries.length;const el=$("continueRow");el.innerHTML=entries.map(([title,p],i)=>cardMarkup(catalogue.find(x=>x.title===title),i,p)).join("");bindCards(el)}
@@ -25,7 +25,27 @@ function playTitle(item){
  const playPromise=video.play();if(playPromise&&playPromise.catch)playPromise.catch(()=>{$("playerMessage").textContent="Tap Play to start the authorised stream."});
 }
 function closePlayer(){const video=$("videoPlayer");video.pause();video.removeAttribute("src");video.load();$("playerModal").hidden=true;document.body.style.overflow=""}
-function openDetails(item){selected=item;$("modalTitle").textContent=item.title;$("modalYear").textContent=item.year+" · "+item.duration;$("modalDescription").textContent=item.desc+" Cast: "+item.cast+"."; $("modalImage").style.backgroundImage='url("'+item.img+'")';$("detailModal").hidden=false;document.body.style.overflow="hidden";$("addList").textContent=saved.includes(item.title)?"✓":"＋";$("episodeTools").hidden=item.type!=="Series"}
+function openDetails(item){
+ selected=item;
+ $("modalTitle").textContent=item.title;
+ $("modalYear").textContent=item.year+" · "+item.duration;
+ $("modalDescription").textContent=(item.desc||"")+(item.cast?" VJ: "+item.cast+".":"");
+ const sourceLink=$("modalSource");
+ if(sourceLink){
+   sourceLink.hidden=!item.sourceUrl;
+   sourceLink.replaceChildren();
+   if(item.sourceUrl){
+     const a=document.createElement("a");
+     a.href=item.sourceUrl;a.target="_blank";a.rel="noopener noreferrer";
+     a.textContent="View title on Kawogo";
+     sourceLink.appendChild(a);
+   }
+ }
+ $("modalImage").style.backgroundImage=item.img?'url("'+item.img+'")':"none";
+ $("detailModal").hidden=false;document.body.style.overflow="hidden";
+ $("addList").textContent=saved.includes(item.title)?"✓":"＋";
+ $("episodeTools").hidden=item.type!=="Series";
+}
 function closeDetails(){$("detailModal").hidden=true;document.body.style.overflow=""}
 function search(){const q=$("searchInput").value.trim().toLowerCase();if(!q){renderRows();return}["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");el.innerHTML=catalogue.filter(x=>x.group.includes(group)&&(x.title+" "+x.genre+" "+x.type+" "+x.cast).toLowerCase().includes(q)).map((x,i)=>cardMarkup(x,i)).join("");bindCards(el)});$("continueSection").hidden=true}
 $("closeModal").onclick=closeDetails;$("closePlayer").onclick=closePlayer;$("playerModal").addEventListener("click",e=>{if(e.target===$("playerModal"))closePlayer()});$("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))closeDetails()});document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePlayer();closeDetails();$("profileMenu").hidden=true;$("searchBar").hidden=true}});
@@ -151,6 +171,31 @@ async function loadPublishedTitles(){
   remote.reverse().forEach(item=>{if(!existing.has(item.title.toLowerCase()))catalogue.unshift(item)});
   renderRows();
 }
+
+async function loadKawogoCatalogue(){
+  const status=document.querySelector(".disclaimer");
+  try{
+    if(status)status.textContent="Loading public movie and series listings…";
+    const response=await fetch("/api/kawogo?section=all&limit=100",{headers:{Accept:"application/json"}});
+    const payload=await response.json();
+    if(!response.ok)throw new Error(payload.error||"Catalogue request failed");
+    const remote=(payload.titles||[]).map(row=>({
+      id:row.id,title:row.title,year:String(row.year||""),genre:"",
+      type:row.type||"Movie",desc:"Public listing from Kawogo Movies.",
+      img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
+      group:row.type==="Series"?["trending","series"]:["trending","movies","africa"],
+      cast:row.vj||"",duration:"",sourceUrl:row.sourceUrl,source:"Kawogo Movies"
+    }));
+    const known=new Set(catalogue.map(x=>(x.sourceUrl||x.title).toLowerCase()));
+    remote.reverse().forEach(item=>{if(!known.has((item.sourceUrl||item.title).toLowerCase()))catalogue.unshift(item)});
+    renderRows();
+    if(status)status.textContent=remote.length+" public titles loaded from Kawogo · playback is not included";
+  }catch(error){
+    console.warn("Kawogo catalogue connector:",error);
+    if(status)status.textContent="Kawogo catalogue is temporarily unavailable · try refreshing";
+  }
+}
+
 async function initYakaSupabase(){
   buildAuthDialog();
   if(!window.supabase||!window.supabase.createClient){
@@ -176,3 +221,4 @@ async function initYakaSupabase(){
   };
 }
 initYakaSupabase();
+loadKawogoCatalogue();
