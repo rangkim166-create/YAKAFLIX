@@ -23,6 +23,7 @@ function safePage(raw) {
   } catch { return ""; }
 }
 function imageUrl(raw, base = ORIGIN) {
+  if (!String(raw || "").trim()) return "";
   try {
     const u = new URL(decode(raw), base);
     return ["https:", "http:"].includes(u.protocol) ? u.href : "";
@@ -74,7 +75,7 @@ function parseCards(html) {
       if (poster) break;
     }
     const year = (raw.match(/\b(?:19|20)\d{2}\b/) || [""])[0];
-    const vj = (raw.match(/\bVJ\s+[A-Za-z0-9 .'-]{2,30}/i) || [""])[0].trim();
+    const vj = (raw.match(/\bVJ\s+[A-Za-z]+(?:\s+[A-Za-z]+)?/i) || [""])[0].trim();
     const duration = (raw.match(/\b\d{1,2}h\s*\d{1,2}m\b/i) || raw.match(/\b\d{1,3}m\b/i) || [""])[0];
     const type = u.pathname.startsWith("/series/") || /\bSERIES\b/i.test(raw) ? "Series" : "Movie";
     out.set(u.pathname, { id: u.pathname, title: title.slice(0, 180), year, vj, duration, type, poster, sourceUrl: href, source: "PearlPlay" });
