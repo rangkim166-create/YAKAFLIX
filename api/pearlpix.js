@@ -110,7 +110,9 @@ module.exports=async function handler(req,res){
  if(!titles.length){
   try{
    const home=await get(ORIGIN+"/");
-   lastDiagnostics.homeHtmlLength=home.html.length;\n   lastDiagnostics.homePreview=clean(home.html).slice(0,350);\n   lastDiagnostics.challengeDetected=/cloudflare|captcha|verify you are human|access denied|checking your browser/i.test(home.html);
+   lastDiagnostics.homeHtmlLength=home.html.length;
+   lastDiagnostics.homePreview=clean(home.html).slice(0,350);
+   lastDiagnostics.challengeDetected=/cloudflare|captcha|verify you are human|access denied|checking your browser/i.test(home.html);
    const refs=new Map();
    const homeAnchors=home.html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi)||[];
    lastDiagnostics.homeAnchorCount=homeAnchors.length;
