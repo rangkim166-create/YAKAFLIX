@@ -87,6 +87,13 @@ module.exports=async function handler(req,res){
  res.setHeader("Access-Control-Allow-Origin","*");res.setHeader("Access-Control-Allow-Methods","GET, OPTIONS");res.setHeader("Cache-Control","s-maxage=300, stale-while-revalidate=900");
  if(req.method==="OPTIONS")return res.status(204).end();if(req.method!=="GET")return res.status(405).json({error:"Method not allowed"});
  try{
+  if(String(req.query.diagnostics||"")==="1"){
+   try{
+    const types=await getJson(ORIGIN+"/wp-json/wp/v2/types");
+    const available=Object.entries(types||{}).map(([slug,t])=>({slug,rest_base:t?.rest_base||"",viewable:!!t?.viewable})).filter(x=>x.viewable);
+    return res.status(200).json({provider:"PearlPix",wpRestAvailable:true,publicTypes:available});
+   }catch(error){return res.status(200).json({provider:"PearlPix",wpRestAvailable:false,detail:String(error.message||error).slice(0,180)});}
+  }
   const path=String(req.query.path||"");
   if(path){const url=safeUrl(path);if(!url||new URL(url).pathname==="/"||BLOCKED.test(new URL(url).pathname))return res.status(400).json({error:"Only public PearlPix title pages are supported"});const page=await get(url);return res.status(200).json({provider:"PearlPix",detail:parseDetail(page.html,page.url)});}
   let titles=[];try{titles=await loadWpCatalogue();}catch{}if(!titles.length){const page=await get(ORIGIN+"/");titles=parseCards(page.html);}
