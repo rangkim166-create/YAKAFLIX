@@ -26,6 +26,11 @@ When the new Supabase project is connected, add:
 
 Never place Supabase service-role keys, payment secrets or provider credentials in browser code. Use server-side functions for privileged operations.
 
+## Protected playback
+- The in-app player includes an optional Widevine/EME playback path through Shaka Player.
+- It requires provider-authorised stream and license-server details plus a valid entitlement; it does not bypass DRM or subscriptions.
+- See [the Widevine setup guide](docs/YAKAFLIX_WIDEVINE_SETUP.md).
+
 ## Content rights
 The current catalogue entries and artwork are demo/sample content. There are no licensed films, channels, VJ narration tracks or playable streams in this initial build. Only publish content you own, have licensed, or are otherwise authorized to distribute. Do not bypass another service's access controls.
 
