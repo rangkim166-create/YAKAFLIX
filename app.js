@@ -64,10 +64,12 @@ async function openDetails(item){
  if(item.sourceUrl){
    try{
      const sourceName=(item.source||"").toLowerCase();
-     const provider=sourceName.includes("muno")?"munowatch":sourceName.includes("pearlplay")?"pearlplay":"kawogo";
+     const provider=sourceName.includes("muno")?"munowatch":sourceName.includes("pearlpix")?"pearlpix":sourceName.includes("pearlplay")?"pearlplay":"kawogo";
      const path=new URL(item.sourceUrl).pathname;
      const detailUrl=provider==="munowatch"
        ?"/api/munowatch?path="+encodeURIComponent(item.sourceUrl)
+       :provider==="pearlpix"
+       ?"/api/pearlpix?path="+encodeURIComponent(item.sourceUrl)
        :provider==="pearlplay"
        ?"/api/pearlplay?path="+encodeURIComponent(item.sourceUrl)
        :"/api/kawogo?path="+encodeURIComponent(path);
@@ -350,6 +352,32 @@ async function loadPearlPlayCatalogue(){
   }
 }
 
+async function loadPearlPixCatalogue(){
+  const status=$("pearlPixStatus");
+  try{
+    if(status)status.textContent="Checking PearlPix public catalogue…";
+    const response=await fetch("/api/pearlpix?limit=100",{headers:{Accept:"application/json"}});
+    const payload=await response.json();
+    if(!response.ok)throw new Error(payload.error||"PearlPix catalogue check failed");
+    const remote=(payload.titles||[]).map(row=>({
+      id:row.id,title:row.title,year:String(row.year||""),genre:(row.genres||[]).join(" · "),
+      type:row.type||"Movie",desc:row.description||"Public catalogue listing from PearlPix.",
+      img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
+      group:row.type==="Series"?["trending","series"]:["trending","movies","africa"],
+      cast:row.vj||"",duration:row.duration||"",sourceUrl:row.sourceUrl,source:"PearlPix"
+    }));
+    const known=new Set(catalogue.map(x=>(x.sourceUrl||x.title).toLowerCase()));
+    remote.reverse().forEach(item=>{if(item.sourceUrl&&!known.has(item.sourceUrl.toLowerCase()))catalogue.unshift(item)});
+    if(remote.length)renderRows();
+    if(status)status.textContent=remote.length
+      ?remote.length+" public PearlPix titles loaded · playback requires authorised access"
+      :"PearlPix responded but no public title cards were parsed";
+  }catch(error){
+    console.warn("PearlPix catalogue connector:",error);
+    if(status)status.textContent="PearlPix catalogue unavailable · "+error.message;
+  }
+}
+
 async function initYakaSupabase(){
   buildAuthDialog();
   if(!window.supabase||!window.supabase.createClient){
@@ -378,3 +406,4 @@ initYakaSupabase();
 loadKawogoCatalogue();
 loadMunoWatchCatalogue();
 loadPearlPlayCatalogue();
+loadPearlPixCatalogue();
