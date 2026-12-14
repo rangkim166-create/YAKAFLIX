@@ -1,88 +1,40 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090b12" />
-  <meta name="description" content="YAKAFLIX — movies, series and entertainment in one place." />
-  <title>YAKAFLIX — Your screen, your stories</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141414">
+<meta name="description" content="YAKAFLIX — discover movies, series and East African stories.">
+<title>YAKAFLIX — Watch your world</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="YAKAFLIX home"><span class="brand-mark">Y</span><span>YAKA<span>FLIX</span></span></a>
-      <nav class="desktop-nav" aria-label="Main navigation">
-        <a class="active" href="#home">Home</a><a href="#movies">Movies</a><a href="#series">Series</a><a href="#uganda">VJ & East Africa</a>
-      </nav>
-      <div class="top-actions">
-        <button class="icon-btn" id="searchToggle" aria-label="Search">⌕</button>
-        <button class="login-btn" id="loginBtn">Sign in</button>
-        <button class="menu-btn" id="menuToggle" aria-label="Open menu">☰</button>
-      </div>
-    </header>
-
-    <section class="search-panel" id="searchPanel" hidden>
-      <input id="searchInput" type="search" placeholder="Search movies, series, actors..." autocomplete="off" />
-      <button id="clearSearch" class="text-btn">Clear</button>
-    </section>
-
-    <main id="home">
-      <section class="hero">
-        <div class="hero-shade"></div>
-        <div class="hero-content">
-          <div class="eyebrow"><span class="live-dot"></span> YOUR ENTERTAINMENT HUB</div>
-          <p class="hero-kicker">A WORLD OF STORIES</p>
-          <h1>Press play.<br><span>Feel everything.</span></h1>
-          <p class="hero-copy">Discover movies, series and stories worth staying up for.</p>
-          <div class="hero-buttons"><button class="primary-btn" id="exploreBtn">Explore library <span>→</span></button><a class="secondary-btn" href="#movies">Browse titles</a></div>
-          <div class="hero-note">A fresh home for your next favourite story.</div>
-        </div>
-        <div class="hero-side-label">YAKAFLIX ORIGINAL EXPERIENCE</div>
-      </section>
-
-      <section class="quick-strip" aria-label="Browse categories">
-        <button class="chip selected" data-filter="All">For you</button><button class="chip" data-filter="Movie">Movies</button><button class="chip" data-filter="Series">Series</button><button class="chip" data-filter="Ugandan">Ugandan</button><button class="chip" data-filter="Action">Action</button><button class="chip" data-filter="Drama">Drama</button>
-      </section>
-
-      <section class="content-section" id="movies">
-        <div class="section-heading"><div><p class="section-overline">PICK YOUR NEXT WATCH</p><h2>Explore the library</h2></div><span class="section-count" id="resultCount">06 TITLES</span></div>
-        <div class="movie-grid" id="movieGrid">
-          <article class="movie-card" data-title="The Last Horizon" data-type="Movie" data-tags="Action Sci-Fi" data-description="A small crew sets out beyond the known frontier. This is sample catalogue content; replace it with a licensed title." data-image="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=900&q=85">
-            <button class="poster" aria-label="Open The Last Horizon"><img src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=900&q=85" alt="Starry horizon" loading="lazy"><span class="poster-tag">FEATURED</span><span class="play-overlay">▶</span></button><div class="card-meta"><div><h3>The Last Horizon</h3><p>Movie <i>•</i> Sci-Fi</p></div><span class="rating">★ 8.6</span></div>
-          </article>
-          <article class="movie-card" data-title="City of Shadows" data-type="Series" data-tags="Drama Crime" data-description="In a city full of secrets, every choice has a price. Sample title for the first catalogue build." data-image="https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=900&q=85">
-            <button class="poster" aria-label="Open City of Shadows"><img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=900&q=85" alt="City skyline at night" loading="lazy"><span class="poster-tag">NEW SERIES</span><span class="play-overlay">▶</span></button><div class="card-meta"><div><h3>City of Shadows</h3><p>Series <i>•</i> Crime</p></div><span class="rating">★ 9.1</span></div>
-          </article>
-          <article class="movie-card" data-title="Wild Roads" data-type="Movie" data-tags="Adventure Drama" data-description="An unforgettable journey across wild landscapes. Sample catalogue entry." data-image="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=85">
-            <button class="poster" aria-label="Open Wild Roads"><img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=85" alt="Mountain landscape" loading="lazy"><span class="play-overlay">▶</span></button><div class="card-meta"><div><h3>Wild Roads</h3><p>Movie <i>•</i> Adventure</p></div><span class="rating">★ 8.2</span></div>
-          </article>
-          <article class="movie-card" data-title="The Deep Blue" data-type="Movie" data-tags="Adventure" data-description="A story beneath the waves. Sample catalogue entry." data-image="https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=900&q=85">
-            <button class="poster" aria-label="Open The Deep Blue"><img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=900&q=85" alt="Ocean waves" loading="lazy"><span class="play-overlay">▶</span></button><div class="card-meta"><div><h3>The Deep Blue</h3><p>Movie <i>•</i> Adventure</p></div><span class="rating">★ 8.4</span></div>
-          </article>
-          <article class="movie-card" data-title="Golden Hour" data-type="Series" data-tags="Drama Romance" data-description="Two lives cross paths at the right time. Sample catalogue entry." data-image="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=85">
-            <button class="poster" aria-label="Open Golden Hour"><img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=85" alt="Golden sunset" loading="lazy"><span class="poster-tag">TRENDING</span><span class="play-overlay">▶</span></button><div class="card-meta"><div><h3>Golden Hour</h3><p>Series <i>•</i> Drama</p></div><span class="rating">★ 8.8</span></div>
-          </article>
-          <article class="movie-card" data-title="Kampala Nights" data-type="Movie" data-tags="Ugandan Drama" data-description="A fictional Kampala story. Placeholder only: no film is supplied or licensed with this demo." data-image="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=900&q=85">
-            <button class="poster" aria-label="Open Kampala Nights"><img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=900&q=85" alt="City lights at night" loading="lazy"><span class="poster-tag">EAST AFRICA</span><span class="play-overlay">▶</span></button><div class="card-meta"><div><h3>Kampala Nights</h3><p>Movie <i>•</i> Ugandan</p></div><span class="rating">★ 8.9</span></div>
-          </article>
-        </div>
-        <p class="empty-state" id="emptyState" hidden>No titles match that search yet.</p>
-      </section>
-
-      <section class="feature-band" id="uganda"><div><p class="section-overline">LOCAL STORIES, BIG SCREEN ENERGY</p><h2>East African stories<br><span>belong on the big screen.</span></h2><p>Discover Ugandan films, VJ-narrated titles and stories from across the region as licensed content becomes available.</p><a href="#movies" class="band-link">Explore the collection <span>↗</span></a></div><div class="band-art"><div class="band-circle"></div><div class="band-word">YA<span>KA</span></div><div class="band-caption">MADE FOR EVERY STORY</div></div></section>
-
-      <section class="content-section lower-section" id="series"><div class="section-heading"><div><p class="section-overline">KEEP DISCOVERING</p><h2>More is coming</h2></div></div><div class="coming-card"><div class="coming-icon">✦</div><div><h3>Your watchlist starts here</h3><p>Sign in and save the titles you want to watch when accounts are connected.</p></div><button class="outline-btn" id="watchlistBtn">My watchlist</button></div></section>
-    </main>
-
-    <footer><a class="brand footer-brand" href="#"><span class="brand-mark">Y</span><span>YAKA<span>FLIX</span></span></a><p>Stories bring us together.</p><small>© <span id="year"></span> YAKAFLIX. All rights reserved.</small><small class="demo-note">Demo catalogue · sample artwork · no licensed streams connected yet</small></footer>
-  </div>
-
-  <div class="modal-backdrop" id="detailModal" hidden><section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close-btn" data-close aria-label="Close">×</button><img id="modalImage" src="" alt=""><div class="modal-body"><p class="section-overline" id="modalType">MOVIE</p><h2 id="modalTitle"></h2><p id="modalDescription"></p><p class="access-note">This is a catalogue demo. Playback will be enabled when an authorized video source is connected.</p><button class="primary-btn" id="modalPlay" disabled>▶ Play unavailable</button></div></section></div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
-</body>
-</html>
+<header class="nav" id="topNav">
+<a class="brand" href="#home" aria-label="YAKAFLIX home">YAKA<span>FLIX</span></a>
+<button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
+<nav id="mainNav"><a class="active" href="#home">Home</a><a href="#trending">TV Shows</a><a href="#movies">Movies</a><a href="#africa">East Africa</a><a href="#mylist">My List</a></nav>
+<div class="nav-right"><button class="search-icon" id="searchToggle" aria-label="Search">⌕</button><span class="kids-label">KIDS</span><button class="signin" id="loginBtn">Sign In</button><button class="avatar" id="profileBtn" aria-label="Profile">Y</button></div>
+</header>
+<section class="search-bar" id="searchBar" hidden><input id="searchInput" type="search" placeholder="Titles, people, genres" autocomplete="off"><button id="clearSearch">✕</button></section>
+<main id="home">
+<section class="hero">
+<div class="hero-backdrop"></div><div class="hero-vignette"></div>
+<div class="hero-copy"><p class="top-ten"><span>Y</span> YAKAFLIX TOP PICKS</p><p class="series-label">FEATURED STORY</p>
+<h1>THE LAST<br>HORIZON</h1><div class="hero-meta"><span class="match">98% Match</span><span>2026</span><span class="age">16+</span><span>Adventure · Sci-Fi</span></div>
+<p class="hero-description">Beyond the edge of the known world, one crew discovers that the greatest journey is the one that changes everything.</p>
+<div class="hero-actions"><button class="play-btn" id="heroPlay">▶ <span>Play</span></button><button class="info-btn" id="heroInfo">ⓘ <span>More Info</span></button></div>
+</div><div class="hero-rating">YAKAFLIX FEATURE</div>
+</section>
+<div class="catalogue">
+<section class="row-section" id="trending"><div class="row-title"><h2>Trending Now</h2><span class="row-hint">Explore all ›</span></div><div class="poster-row" id="trendingRow"></div></section>
+<section class="row-section" id="movies"><div class="row-title"><h2>Popular Movies</h2><span class="row-hint">Explore all ›</span></div><div class="poster-row" id="moviesRow"></div></section>
+<section class="row-section" id="africa"><div class="row-title"><h2>East African Stories</h2><span class="row-hint">Explore all ›</span></div><div class="poster-row" id="africaRow"></div></section>
+<section class="row-section"><div class="row-title"><h2>Binge-worthy Series</h2><span class="row-hint">Explore all ›</span></div><div class="poster-row" id="seriesRow"></div></section>
+<section class="row-section" id="mylist"><div class="row-title"><h2>My List</h2></div><div class="empty-list" id="emptyList">Your saved titles will appear here when you sign in.</div><div class="poster-row" id="myListRow"></div></section>
+</div>
+</main>
+<footer><a class="brand" href="#home">YAKA<span>FLIX</span></a><p>Stories without borders.</p><small>© <span id="year"></span> YAKAFLIX. All rights reserved.</small><small class="disclaimer">Catalogue preview · Sample artwork and titles · Licensed playback not connected</small></footer>
+<div class="modal-backdrop" id="detailModal" hidden><section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeModal" aria-label="Close">✕</button><div class="modal-image" id="modalImage"></div><div class="modal-content"><div class="modal-actions"><button class="play-btn" id="modalPlay">▶ <span>Play</span></button><button class="round-btn" id="addList" aria-label="Add to My List">＋</button></div><p class="modal-match">98% Match <span id="modalYear"></span> <span class="age">16+</span></p><h2 id="modalTitle"></h2><p id="modalDescription"></p><p class="rights-note">Playback becomes available when an authorized video source is connected.</p></div></section></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body></html>
