@@ -14,17 +14,43 @@ function renderRows(){["trending","movies","africa","series"].forEach(group=>{co
 function renderSaved(){const el=$("myListRow");el.innerHTML=saved.map(n=>catalogue.find(x=>itemKey(x)===n)||catalogue.find(x=>x.title===n)).filter(Boolean).map((x,i)=>cardMarkup(x,i)).join("");$("emptyList").hidden=saved.length>0;bindCards(el)}
 function renderContinue(){const entries=Object.entries(watched).filter(([title])=>catalogue.some(x=>x.title===title));$("continueSection").hidden=!entries.length;const el=$("continueRow");el.innerHTML=entries.map(([title,p],i)=>cardMarkup(catalogue.find(x=>x.title===title),i,p)).join("");bindCards(el)}
 function renderProfiles(){const el=$("profileChoices");el.innerHTML=profiles.map((p,i)=>'<button class="profile-choice '+(p===activeProfile?'selected':'')+'" data-profile="'+p+'"><span class="profile-icon">'+(p==="Kids"?"★":p[0])+'</span>'+p+(p===activeProfile?" ✓":"")+'</button>').join("");el.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>{activeProfile=b.dataset.profile;localStorage.setItem("yaka-profile",activeProfile);$("profileMenu").hidden=true;$("profileBtn").textContent=activeProfile[0];toast("Switched to "+activeProfile+" profile");renderProfiles()})}
+let yakaHlsInstance=null;
+function resetYakaVideo(){
+ const video=$("videoPlayer");
+ if(yakaHlsInstance){yakaHlsInstance.destroy();yakaHlsInstance=null;}
+ video.pause();video.removeAttribute("src");video.load();
+}
 function playTitle(item){
  if(!item)return;
  const video=$("videoPlayer"),download=$("downloadMovie"),message=$("playerMessage");
  $("playerTitle").textContent=item.title;
- video.pause();video.removeAttribute("src");video.load();
+ resetYakaVideo();
  video.hidden=!item.streamUrl;
  message.style.cssText="";
  message.parentElement.style.cssText="";
  if(item.streamUrl){
-   message.textContent="If playback does not start, check your connection or try again.";
-   video.src=item.streamUrl;video.load();
+   message.textContent="Loading authorised stream…";
+   const stream=String(item.streamUrl);
+   const isHls=/\.m3u8(?:$|[?#])/i.test(stream);
+   if(isHls && window.Hls && window.Hls.isSupported()){
+     yakaHlsInstance=new window.Hls({enableWorker:true,lowLatencyMode:false});
+     yakaHlsInstance.loadSource(stream);
+     yakaHlsInstance.attachMedia(video);
+     yakaHlsInstance.on(window.Hls.Events.MANIFEST_PARSED,()=>{
+       message.textContent="If playback does not start, press Play.";
+       video.play().catch(()=>{message.textContent="Tap Play to start the authorised stream.";});
+     });
+     yakaHlsInstance.on(window.Hls.Events.ERROR,(_event,data)=>{
+       if(data&&data.fatal){message.textContent="This authorised stream could not be played. Please try again later.";resetYakaVideo();}
+     });
+   }else if(isHls && video.canPlayType("application/vnd.apple.mpegurl")){
+     video.src=stream;video.load();
+   }else if(isHls){
+     video.hidden=true;
+     message.textContent="This device cannot play this HLS stream. Please update the browser and try again.";
+   }else{
+     video.src=stream;video.load();
+   }
    if(item.downloadUrl){download.href=item.downloadUrl;download.hidden=false}else{download.removeAttribute("href");download.hidden=true}
  }else{
    download.removeAttribute("href");download.hidden=true;
@@ -34,9 +60,13 @@ function playTitle(item){
    toast("Opened in YAKAFLIX. Playback access is not connected yet.");
  }
  $("playerModal").hidden=false;document.body.style.overflow="hidden";
- if(item.streamUrl){const playPromise=video.play();if(playPromise&&playPromise.catch)playPromise.catch(()=>{message.textContent="Tap Play to start the authorised stream.";});}
+ if(item.streamUrl && !/\.m3u8(?:$|[?#])/i.test(String(item.streamUrl))){
+   const playPromise=video.play();if(playPromise&&playPromise.catch)playPromise.catch(()=>{message.textContent="Tap Play to start the authorised stream.";});
+ }else if(item.streamUrl && video.canPlayType("application/vnd.apple.mpegurl")){
+   video.play().catch(()=>{message.textContent="Tap Play to start the authorised stream.";});
+ }
 }
-function closePlayer(){const video=$("videoPlayer");video.pause();video.removeAttribute("src");video.load();$("playerModal").hidden=true;document.body.style.overflow=""}
+function closePlayer(){resetYakaVideo();$("playerModal").hidden=true;document.body.style.overflow=""}
 async function openDetails(item){
  selected=item;
  $("modalTitle").textContent=item.title;
