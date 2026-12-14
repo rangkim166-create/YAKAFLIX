@@ -6,11 +6,12 @@ let selected=null,activeGenre="All";
 let saved=JSON.parse(localStorage.getItem("yakaflix-list")||"[]");
 let watched=JSON.parse(localStorage.getItem("yaka-progress")||"{}");
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2500)}
-function cardMarkup(item,index,progress){return '<article tabindex="0" role="button" class="poster-card '+(index%3===0?'vertical':'')+'" data-title="'+item.title.replace(/"/g,"&quot;")+'"><img class="poster-image" src="'+item.img+'" alt="'+item.title+'" loading="lazy"><button class="poster-play" aria-label="More about '+item.title+'">▶</button><div class="poster-name">'+item.title+'</div><p class="poster-sub">'+item.year+' · '+item.type+' · '+item.duration+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+progress+'%"></span></div>':'')+'</article>'}
-function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const open=()=>openDetails(catalogue.find(x=>x.title===card.dataset.title));card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
+function itemKey(item){return String(item.sourceUrl||item.id||item.title)}
+function cardMarkup(item,index,progress){return '<article tabindex="0" role="button" class="poster-card '+(index%3===0?'vertical':'')+'" data-key="'+encodeURIComponent(itemKey(item))+'"><img class="poster-image" src="'+item.img+'" alt="'+item.title.replace(/"/g,"&quot;")+'" loading="lazy"><button class="poster-play" aria-label="More about '+item.title.replace(/"/g,"&quot;")+'">▶</button><div class="poster-name">'+item.title+'</div><p class="poster-sub">'+item.year+' · '+item.type+' · '+item.duration+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+progress+'%"></span></div>':'')+'</article>'}
+function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};openDetails(catalogue.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key))};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
 function filtered(items){return items.filter(x=>activeGenre==="All"||!x.genre||x.genre.toLowerCase().includes(activeGenre.toLowerCase()))}
 function renderRows(){["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");const items=filtered(catalogue.filter(x=>x.group.includes(group)));el.innerHTML=items.length?items.map((x,i)=>cardMarkup(x,i)).join(""):"<p class=\"catalogue-empty\">New titles will appear here when an authorised catalogue source is connected.</p>";bindCards(el)});renderSaved();renderContinue()}
-function renderSaved(){const el=$("myListRow");el.innerHTML=saved.map(n=>catalogue.find(x=>x.title===n)).filter(Boolean).map((x,i)=>cardMarkup(x,i)).join("");$("emptyList").hidden=saved.length>0;bindCards(el)}
+function renderSaved(){const el=$("myListRow");el.innerHTML=saved.map(n=>catalogue.find(x=>itemKey(x)===n)||catalogue.find(x=>x.title===n)).filter(Boolean).map((x,i)=>cardMarkup(x,i)).join("");$("emptyList").hidden=saved.length>0;bindCards(el)}
 function renderContinue(){const entries=Object.entries(watched).filter(([title])=>catalogue.some(x=>x.title===title));$("continueSection").hidden=!entries.length;const el=$("continueRow");el.innerHTML=entries.map(([title,p],i)=>cardMarkup(catalogue.find(x=>x.title===title),i,p)).join("");bindCards(el)}
 function renderProfiles(){const el=$("profileChoices");el.innerHTML=profiles.map((p,i)=>'<button class="profile-choice '+(p===activeProfile?'selected':'')+'" data-profile="'+p+'"><span class="profile-icon">'+(p==="Kids"?"★":p[0])+'</span>'+p+(p===activeProfile?" ✓":"")+'</button>').join("");el.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>{activeProfile=b.dataset.profile;localStorage.setItem("yaka-profile",activeProfile);$("profileMenu").hidden=true;$("profileBtn").textContent=activeProfile[0];toast("Switched to "+activeProfile+" profile");renderProfiles()})}
 function playTitle(item){
@@ -59,7 +60,7 @@ async function openDetails(item){
  }
  $("modalImage").style.backgroundImage=item.img?'url("'+item.img+'")':"none";
  $("detailModal").hidden=false;document.body.style.overflow="hidden";
- $("addList").textContent=saved.includes(item.title)?"✓":"＋";
+ $("addList").textContent=saved.includes(itemKey(item))||saved.includes(item.title)?"✓":"＋";
  $("episodeTools").hidden=item.type!=="Series";
  const episodeList=$("episodeList");
  if(episodeList)episodeList.textContent=item.type==="Series"?"Loading seasons and episodes…":"";
@@ -107,7 +108,7 @@ async function openDetails(item){
 function closeDetails(){$("detailModal").hidden=true;document.body.style.overflow=""}
 function search(){const q=$("searchInput").value.trim().toLowerCase();if(!q){renderRows();return}["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");el.innerHTML=catalogue.filter(x=>x.group.includes(group)&&(x.title+" "+x.genre+" "+x.type+" "+x.cast).toLowerCase().includes(q)).map((x,i)=>cardMarkup(x,i)).join("");bindCards(el)});$("continueSection").hidden=true}
 $("closeModal").onclick=closeDetails;$("closePlayer").onclick=closePlayer;$("playerModal").addEventListener("click",e=>{if(e.target===$("playerModal"))closePlayer()});$("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))closeDetails()});document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePlayer();closeDetails();$("profileMenu").hidden=true;$("searchBar").hidden=true}});
-$("addList").onclick=()=>{if(!selected)return;if(saved.includes(selected.title)){saved=saved.filter(x=>x!==selected.title);toast("Removed from My List")}else{saved.push(selected.title);toast("Added to My List")}localStorage.setItem("yakaflix-list",JSON.stringify(saved));$("addList").textContent=saved.includes(selected.title)?"✓":"＋";renderSaved()};
+$("addList").onclick=()=>{if(!selected)return;const key=itemKey(selected);if(saved.includes(key)||saved.includes(selected.title)){saved=saved.filter(x=>x!==key&&x!==selected.title);toast("Removed from My List")}else{saved.push(key);toast("Added to My List")}localStorage.setItem("yakaflix-list",JSON.stringify(saved));$("addList").textContent=saved.includes(key)?"✓":"＋";renderSaved()};
 $("searchToggle").onclick=()=>{$("searchBar").hidden=!$("searchBar").hidden;if(!$("searchBar").hidden)$("searchInput").focus()};
 $("clearSearch").onclick=()=>{$("searchInput").value="";search()};$("searchInput").addEventListener("input",search);
 $("mobileMenu").onclick=()=> $("mainNav").classList.toggle("open");
