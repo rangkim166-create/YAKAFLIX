@@ -96,6 +96,14 @@ function parseDetail(html, url) {
     duration: (body.match(/\b\d{1,2}h\s*\d{1,2}m\b/i) || [""])[0],
     requiresPaidUnlock,
     unlockPriceUGX: unlockPrice ? Number(unlockPrice[1].replace(/,/g, "")) : null,
+    playerSurface: {
+      iframeCount: (html.match(/<iframe\b/gi) || []).length,
+      videoElementCount: (html.match(/<video\b/gi) || []).length,
+      sourceElementCount: (html.match(/<source\b/gi) || []).length,
+      hlsReferencePresent: /\.m3u8/i.test(html),
+      dashReferencePresent: /\.mpd/i.test(html),
+      mp4ReferencePresent: /\.mp4/i.test(html)
+    },
     sourceUrl: url, media: null
   };
 }
