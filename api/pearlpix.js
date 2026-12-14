@@ -107,12 +107,12 @@ module.exports=async function handler(req,res){
   try{
    const home=await get(ORIGIN+"/");
    const refs=new Map();
-   for(const a of home.html.match(/<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi)||[]){
+   for(const a of home.html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi)||[]){
     const rawHref=attr(a,"href");let u;
     try{u=new URL(decode(rawHref),ORIGIN)}catch{continue}
     if(u.origin!==ORIGIN||u.pathname!=="/watchlist/add")continue;
     const id=u.searchParams.get("post_id"),kind=(u.searchParams.get("post_type")||"").toLowerCase();
-    if(!/^\\d+$/.test(id||"")||! /^(movies|series|movie|film|tv_series|tv-series)$/.test(kind))continue;
+    if(!/^\d+$/.test(id||"")||! /^(movies|series|movie|film|tv_series|tv-series)$/.test(kind))continue;
     if(!refs.has(kind))refs.set(kind,new Set());refs.get(kind).add(id);
    }
    for(const [kind,ids] of refs){
