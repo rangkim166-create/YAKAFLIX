@@ -28,9 +28,9 @@ function parseWpRecord(post,restBase){
  const content=clean(post?.excerpt?.rendered||post?.content?.rendered||"").slice(0,1500);
  const terms=(embedded["wp:term"]||[]).flat().map(x=>clean(x?.name||"")).filter(Boolean);
  const termText=terms.join(" ");
- if(/midnight desire|adult|18\\+|hentai|porn|xxx/i.test(title+" "+termText))return null;
- const vj=(title+" "+content).match(/\\bVJ\\s+[A-Za-z]+(?:\\s+[A-Za-z]+)?/i)?.[0]||"";
- const year=(String(post.date||"").match(/\\b(?:19|20)\\d{2}\\b/)||[])[0]||"";
+ if(/midnight desire|adult|18\+|hentai|porn|xxx/i.test(title+" "+termText))return null;
+ const vj=(title+" "+content).match(/\bVJ\s+[A-Za-z]+(?:\s+[A-Za-z]+)?/i)?.[0]||"";
+ const year=(String(post.date||"").match(/\b(?:19|20)\d{2}\b/)||[])[0]||"";
  const type=/series|tv/i.test(restBase)?"Series":"Movie";
  return {id:String(post.id),title,year,vj,description:content,type,poster,genres:terms.slice(0,8),sourceUrl:link,source:"PearlPix"};
 }
@@ -40,7 +40,7 @@ async function loadWpCatalogue(){
  const all=[];
  for(let i=0;i<candidates.length;i+=3){
   const batch=await Promise.all(candidates.slice(i,i+3).map(async([slug,t])=>{
-   const base=String(t.rest_base).replace(/^\\/+|\\/+$/g,"");
+   const base=String(t.rest_base).replace(/^\/+|\/+$/g,"");
    if(!/^[a-z0-9_-]+$/i.test(base))return [];
    try{
     const posts=await getJson(ORIGIN+"/wp-json/wp/v2/"+base+"?per_page=100&page=1&_embed=1");
