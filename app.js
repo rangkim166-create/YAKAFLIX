@@ -326,7 +326,7 @@ async function loadKawogoCatalogue(){
   const status=document.querySelector(".disclaimer");
   try{
     if(status)status.textContent="Loading public Kawogo catalogue…";
-    const response=await fetch("/api/kawogo?section=all&limit=100",{headers:{Accept:"application/json"}});
+    const response=await fetch("/api/kawogo?section=all&limit=250",{headers:{Accept:"application/json"}});
     const payload=await response.json();
     if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
     const remote=(payload.titles||[]).map(row=>({
@@ -384,7 +384,7 @@ async function loadPearlPlayCatalogue(){
   const status=$("pearlStatus");
   try{
     if(status)status.textContent="Loading public PearlPlay catalogue…";
-    const response=await fetch("/api/pearlplay?section=all&limit=150",{headers:{Accept:"application/json"}});
+    const response=await fetch("/api/pearlplay?section=all&limit=250",{headers:{Accept:"application/json"}});
     const payload=await response.json();
     if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
     const remote=(payload.titles||[]).map(row=>({
@@ -412,7 +412,7 @@ async function loadPearlPixCatalogue(){
   const status=$("pearlPixStatus");
   try{
     if(status)status.textContent="Checking PearlPix public catalogue…";
-    const response=await fetch("/api/pearlpix?limit=100",{headers:{Accept:"application/json"}});
+    const response=await fetch("/api/pearlpix?limit=250",{headers:{Accept:"application/json"}});
     const payload=await response.json();
     if(!response.ok)throw new Error(payload.error||"PearlPix catalogue check failed");
     const remote=(payload.titles||[]).map(row=>({
