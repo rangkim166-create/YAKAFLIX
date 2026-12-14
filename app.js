@@ -7,7 +7,18 @@ let saved=JSON.parse(localStorage.getItem("yakaflix-list")||"[]");
 let watched=JSON.parse(localStorage.getItem("yaka-progress")||"{}");
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2500)}
 function itemKey(item){return String(item.sourceUrl||item.id||item.title)}
-function cardMarkup(item,index,progress){return '<article tabindex="0" role="button" class="poster-card '+(index%3===0?'vertical':'')+'" data-key="'+encodeURIComponent(itemKey(item))+'"><img class="poster-image" src="'+item.img+'" alt="'+item.title.replace(/"/g,"&quot;")+'" loading="lazy"><button class="poster-play" aria-label="More about '+item.title.replace(/"/g,"&quot;")+'">▶</button><div class="poster-name">'+item.title+'</div><p class="poster-sub">'+item.year+' · '+item.type+' · '+item.duration+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+progress+'%"></span></div>':'')+'</article>'}
+function escapeHTML(value=""){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function safePoster(value){
+ try{const url=new URL(String(value||""),window.location.origin);return ["https:","http:"].includes(url.protocol)?url.href:"";}
+ catch{return "";}
+}
+function cardMarkup(item,index,progress){
+ const title=escapeHTML(item.title||"Untitled");
+ const poster=escapeHTML(safePoster(item.img)||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80");
+ const year=escapeHTML(item.year||"");const type=escapeHTML(item.type||"");const duration=escapeHTML(item.duration||"");
+ const safeProgress=Math.max(0,Math.min(100,Number(progress)||0));
+ return '<article tabindex="0" role="button" class="poster-card '+(index%3===0?'vertical':'')+'" data-key="'+encodeURIComponent(itemKey(item))+'"><img class="poster-image" src="'+poster+'" alt="'+title+'" loading="lazy"><button class="poster-play" aria-label="More about '+title+'">▶</button><div class="poster-name">'+title+'</div><p class="poster-sub">'+year+' · '+type+' · '+duration+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+safeProgress+'%"></span></div>':'')+'</article>';
+}
 function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};openDetails(catalogue.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key))};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
 function filtered(items){return items.filter(x=>activeGenre==="All"||!x.genre||x.genre.toLowerCase().includes(activeGenre.toLowerCase()))}
 function renderRows(){["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");const items=filtered(catalogue.filter(x=>x.group.includes(group)));el.innerHTML=items.length?items.map((x,i)=>cardMarkup(x,i)).join(""):"<p class=\"catalogue-empty\">New titles will appear here when an authorised catalogue source is connected.</p>";bindCards(el)});renderSaved();renderContinue()}
@@ -313,45 +324,32 @@ async function loadPublishedTitles(){
 
 async function loadKawogoCatalogue(){
   const status=document.querySelector(".disclaimer");
-  const genres=["Action","Adventure","Animation","Comedy","Crime","Documentary","Drama","Family","Fantasy","History","Horror","Music","Mystery","Romance","Science Fiction","Thriller","TV Movie","War","Western"];
   try{
-    if(status)status.textContent="Loading Kawogo movies, classics and series…";
-    const paths=["/api/kawogo?section=all&limit=100",...genres.map(g=>"/api/kawogo?genre="+encodeURIComponent(g)+"&limit=100")];
-    const payloads=[];
-    for(let i=0;i<paths.length;i+=5){
-      const batch=await Promise.all(paths.slice(i,i+5).map(async path=>{
-        try{
-          const response=await fetch(path,{headers:{Accept:"application/json"}});
-          if(!response.ok)throw new Error("HTTP "+response.status);
-          return await response.json();
-        }catch(error){
-          console.warn("Kawogo category skipped:",path,error.message);
-          return null;
-        }
-      }));
-      payloads.push(...batch.filter(Boolean));
-    }
-    const rows=payloads.flatMap(p=>p.titles||[]);
-    if(!rows.length)throw new Error("No public title cards were returned by Kawogo");
-    const remote=rows.map(row=>({
-      id:row.id,title:row.title,year:String(row.year||""),genre:"",
-      type:row.type||"Movie",desc:"Public listing from Kawogo Movies.",
+    if(status)status.textContent="Loading public Kawogo catalogue…";
+    const response=await fetch("/api/kawogo?section=all&limit=100",{headers:{Accept:"application/json"}});
+    const payload=await response.json();
+    if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
+    const remote=(payload.titles||[]).map(row=>({
+      id:row.id,title:row.title,year:String(row.year||""),genre:(row.genres||[]).join(" · "),
+      type:row.type||"Movie",desc:row.description||"Public listing from Kawogo Movies.",
       img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
       group:row.type==="Series"?["trending","series"]:["trending","movies","africa"],
-      cast:row.vj||"",duration:"",sourceUrl:row.sourceUrl,source:"Kawogo Movies"
+      cast:row.vj||"",duration:row.duration||"",sourceUrl:row.sourceUrl,source:"Kawogo Movies"
     }));
-    const merged=new Map();
-    for(const item of remote)if(item.sourceUrl)merged.set(item.sourceUrl.toLowerCase(),item);
     const known=new Set(catalogue.map(x=>(x.sourceUrl||x.title).toLowerCase()));
-    [...merged.values()].reverse().forEach(item=>{if(!known.has((item.sourceUrl||item.title).toLowerCase()))catalogue.unshift(item)});
+    remote.reverse().forEach(item=>{
+      const key=(item.sourceUrl||item.title).toLowerCase();
+      if(!known.has(key)){catalogue.unshift(item);known.add(key);}
+    });
     renderRows();
-    if(status)status.textContent=merged.size+" unique public Kawogo titles loaded from "+payloads.length+" listing pages · playback uses authorised source pages";
+    if(status)status.textContent=remote.length
+      ?remote.length+" public Kawogo movies and series loaded"
+      :"Kawogo responded, but no public titles were found";
   }catch(error){
     console.warn("Kawogo catalogue connector:",error);
-    if(status)status.textContent="Kawogo catalogue is temporarily unavailable · "+error.message;
+    if(status)status.textContent="Kawogo catalogue unavailable · "+error.message;
   }
 }
-
 async function loadMunoWatchCatalogue(){
   const status=$("munoStatus");
   try{
@@ -384,48 +382,32 @@ async function loadMunoWatchCatalogue(){
 
 async function loadPearlPlayCatalogue(){
   const status=$("pearlStatus");
-  const genres=["Action","Adventure","Animation / Kids","Christian","Comedy","Drama","Fantasy","Horror","Indian","Martial Arts","Romance","Sci-Fi","Thriller","TV Series","TV-PROGRAM K-DRAMA/C-DRAMA"];
   try{
-    if(status)status.textContent="Loading PearlPlay movies, older releases and series…";
-    const paths=["/api/pearlplay?section=all&limit=150",...genres.map(g=>"/api/pearlplay?genre="+encodeURIComponent(g)+"&limit=150")];
-    const payloads=[];
-    for(let i=0;i<paths.length;i+=5){
-      const batch=await Promise.all(paths.slice(i,i+5).map(async path=>{
-        try{
-          const response=await fetch(path,{headers:{Accept:"application/json"}});
-          if(!response.ok)throw new Error("HTTP "+response.status);
-          return await response.json();
-        }catch(error){
-          console.warn("PearlPlay page skipped:",path,error.message);
-          return null;
-        }
-      }));
-      payloads.push(...batch.filter(Boolean));
-    }
-    const rows=payloads.flatMap(p=>p.titles||[]);
-    if(!rows.length)throw new Error("No public title cards were returned by PearlPlay");
-    const remote=rows.map(row=>({
+    if(status)status.textContent="Loading public PearlPlay catalogue…";
+    const response=await fetch("/api/pearlplay?section=all&limit=150",{headers:{Accept:"application/json"}});
+    const payload=await response.json();
+    if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
+    const remote=(payload.titles||[]).map(row=>({
       id:row.id,title:row.title,year:String(row.year||""),genre:row.genre||"",
-      type:row.type||"Movie",desc:"Public catalogue listing from PearlPlay.",
+      type:row.type||"Movie",desc:row.description||"Public catalogue listing from PearlPlay.",
       img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
       group:row.type==="Series"?["trending","series"]:["trending","movies","africa"],
       cast:row.vj||"",duration:row.duration||"",sourceUrl:row.sourceUrl,source:"PearlPlay"
     }));
-    const merged=new Map();
-    for(const item of remote)if(item.sourceUrl)merged.set(item.sourceUrl.toLowerCase(),item);
     const known=new Set(catalogue.map(x=>(x.sourceUrl||x.title).toLowerCase()));
-    [...merged.values()].reverse().forEach(item=>{if(!known.has((item.sourceUrl||item.title).toLowerCase()))catalogue.unshift(item)});
+    remote.reverse().forEach(item=>{
+      const key=(item.sourceUrl||item.title).toLowerCase();
+      if(!known.has(key)){catalogue.unshift(item);known.add(key);}
+    });
     renderRows();
-    const loaded=merged.size;
-    if(status)status.textContent=loaded
-      ?loaded+" unique PearlPlay public titles loaded from "+payloads.length+" catalogue pages · playback still needs authorised stream access"
-      :"PearlPlay pages responded, but no title cards were parsed";
+    if(status)status.textContent=remote.length
+      ?remote.length+" public PearlPlay movies and series loaded · paid access remains provider-controlled"
+      :"PearlPlay responded, but its public page exposed no title cards";
   }catch(error){
     console.warn("PearlPlay catalogue connector:",error);
-    if(status)status.textContent="PearlPlay catalogue temporarily unavailable · "+error.message;
+    if(status)status.textContent="PearlPlay catalogue unavailable · "+error.message;
   }
 }
-
 async function loadPearlPixCatalogue(){
   const status=$("pearlPixStatus");
   try{
