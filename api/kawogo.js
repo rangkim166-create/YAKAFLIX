@@ -84,7 +84,7 @@ function parseDetail(html, path) {
   const description = meta(html, "description") || meta(html, "og:description");
   const poster = imageFrom(html);
   const bodyText = cleanText(html);
-  const year = (bodyText.match(/\b(?:Released|Release year|Year)\s*:?\s*(19|20)\d{2}\b/i) || bodyText.match(/\b(?:19|20)\d{2}\b/) || [""])[0].replace(/[^\d]/g, "");
+  const year = (bodyText.match(/\b(?:Released|Release year|Year)\s*:?\s*(?:19|20)\d{2}\b/i) || bodyText.match(/\b(?:19|20)\d{2}\b/) || [""])[0].replace(/[^\d]/g, "");
   const vj = (bodyText.match(/Translated\s+by\s+(VJ\s+[A-Z0-9 .'-]{1,28})/i) || bodyText.match(/\b(VJ\s+[A-Z0-9 .'-]{1,28})\b/i) || ["",""])[1] || "";
   const genreLine = (bodyText.match(/(?:Genres?|Genre)\s*:?\s*([A-Za-z0-9 &·,-]{2,100})/i) || [])[1] || "";
   const castLine = (bodyText.match(/Cast\s*:?\s*([\s\S]{2,500}?)(?:\s+(?:Seasons?|Episodes?|Watch|Download)\b|$)/i) || [])[1] || "";
