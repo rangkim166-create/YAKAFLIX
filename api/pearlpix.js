@@ -112,7 +112,7 @@ module.exports=async function handler(req,res){
   }
  const q=String(req.query.q||"").trim().toLowerCase().slice(0,100);
   if(q)titles=titles.filter(x=>(x.title+" "+x.vj+" "+x.year+" "+(x.description||"")).toLowerCase().includes(q));
-  const limit=Math.max(1,Math.min(150,Number(req.query.limit)||100));
+  const limit=Math.max(1,Math.min(250,Number(req.query.limit)||250));
   const selected=titles.slice(0,limit);
   return res.status(200).json({
    provider:"PearlPix",source:ORIGIN,fetchedAt:new Date().toISOString(),
