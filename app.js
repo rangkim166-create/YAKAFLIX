@@ -49,10 +49,13 @@ async function openDetails(item){
  if(episodeList)episodeList.textContent=item.type==="Series"?"Loading seasons and episodes…":"";
  if(item.sourceUrl){
    try{
-     const provider=(item.source||"").toLowerCase().includes("muno")?"munowatch":"kawogo";
+     const sourceName=(item.source||"").toLowerCase();
+     const provider=sourceName.includes("muno")?"munowatch":sourceName.includes("pearlplay")?"pearlplay":"kawogo";
      const path=new URL(item.sourceUrl).pathname;
      const detailUrl=provider==="munowatch"
        ?"/api/munowatch?path="+encodeURIComponent(item.sourceUrl)
+       :provider==="pearlplay"
+       ?"/api/pearlplay?path="+encodeURIComponent(item.sourceUrl)
        :"/api/kawogo?path="+encodeURIComponent(path);
      const response=await fetch(detailUrl,{headers:{Accept:"application/json"}});
      const payload=await response.json();
@@ -264,6 +267,33 @@ async function loadMunoWatchCatalogue(){
   }
 }
 
+
+async function loadPearlPlayCatalogue(){
+  const status=$("pearlStatus");
+  try{
+    if(status)status.textContent="Loading PearlPlay public catalogue…";
+    const response=await fetch("/api/pearlplay?section=all&limit=150",{headers:{Accept:"application/json"}});
+    const payload=await response.json();
+    if(!response.ok)throw new Error(payload.error||"PearlPlay catalogue request failed");
+    const remote=(payload.titles||[]).map(row=>({
+      id:row.id,title:row.title,year:String(row.year||""),genre:row.genre||"",
+      type:row.type||"Movie",desc:"Public catalogue listing from PearlPlay.",
+      img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
+      group:row.type==="Series"?["trending","series"]:["trending","movies","africa"],
+      cast:row.vj||"",duration:row.duration||"",sourceUrl:row.sourceUrl,source:"PearlPlay"
+    }));
+    const known=new Set(catalogue.map(x=>(x.sourceUrl||x.title).toLowerCase()));
+    remote.reverse().forEach(item=>{if(!known.has((item.sourceUrl||item.title).toLowerCase()))catalogue.unshift(item)});
+    if(remote.length)renderRows();
+    if(status)status.textContent=remote.length
+      ?remote.length+" PearlPlay public titles loaded · paid playback remains on PearlPlay"
+      :"PearlPlay page was reached, but no public title cards were parsed";
+  }catch(error){
+    console.warn("PearlPlay catalogue connector:",error);
+    if(status)status.textContent="PearlPlay catalogue temporarily unavailable";
+  }
+}
+
 async function initYakaSupabase(){
   buildAuthDialog();
   if(!window.supabase||!window.supabase.createClient){
@@ -291,3 +321,4 @@ async function initYakaSupabase(){
 initYakaSupabase();
 loadKawogoCatalogue();
 loadMunoWatchCatalogue();
+loadPearlPlayCatalogue();
