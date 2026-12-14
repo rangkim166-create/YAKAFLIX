@@ -16,22 +16,25 @@ function renderContinue(){const entries=Object.entries(watched).filter(([title])
 function renderProfiles(){const el=$("profileChoices");el.innerHTML=profiles.map((p,i)=>'<button class="profile-choice '+(p===activeProfile?'selected':'')+'" data-profile="'+p+'"><span class="profile-icon">'+(p==="Kids"?"★":p[0])+'</span>'+p+(p===activeProfile?" ✓":"")+'</button>').join("");el.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>{activeProfile=b.dataset.profile;localStorage.setItem("yaka-profile",activeProfile);$("profileMenu").hidden=true;$("profileBtn").textContent=activeProfile[0];toast("Switched to "+activeProfile+" profile");renderProfiles()})}
 function playTitle(item){
  if(!item)return;
- if(!item.streamUrl){
-   if(item.sourceUrl){
-     window.open(item.sourceUrl,"_blank","noopener,noreferrer");
-     toast("Opening the authorised title page on "+(item.source||"the provider"));
-   }else{
-     toast("This title has no authorised playback source yet.");
-   }
-   return;
- }
- const video=$("videoPlayer"),download=$("downloadMovie");
+ const video=$("videoPlayer"),download=$("downloadMovie"),message=$("playerMessage");
  $("playerTitle").textContent=item.title;
- $("playerMessage").textContent="If playback does not start, check your connection or try again.";
- video.pause();video.removeAttribute("src");video.load();video.src=item.streamUrl;video.load();
- if(item.downloadUrl){download.href=item.downloadUrl;download.hidden=false}else{download.removeAttribute("href");download.hidden=true}
+ video.pause();video.removeAttribute("src");video.load();
+ video.hidden=!item.streamUrl;
+ message.style.cssText="";
+ message.parentElement.style.cssText="";
+ if(item.streamUrl){
+   message.textContent="If playback does not start, check your connection or try again.";
+   video.src=item.streamUrl;video.load();
+   if(item.downloadUrl){download.href=item.downloadUrl;download.hidden=false}else{download.removeAttribute("href");download.hidden=true}
+ }else{
+   download.removeAttribute("href");download.hidden=true;
+   message.textContent="This title is in the YAKAFLIX catalogue, but its authorised video stream has not been connected yet. It will play here once the provider supplies YAKAFLIX playback access.";
+   message.style.cssText="font-size:16px;line-height:1.7;text-align:center;max-width:620px;padding:70px 24px;color:#eee";
+   message.parentElement.style.cssText="justify-content:center;min-height:260px;background:#080808";
+   toast("Opened in YAKAFLIX. Playback access is not connected yet.");
+ }
  $("playerModal").hidden=false;document.body.style.overflow="hidden";
- const playPromise=video.play();if(playPromise&&playPromise.catch)playPromise.catch(()=>{$("playerMessage").textContent="Tap Play to start the authorised stream."});
+ if(item.streamUrl){const playPromise=video.play();if(playPromise&&playPromise.catch)playPromise.catch(()=>{message.textContent="Tap Play to start the authorised stream.";});}
 }
 function closePlayer(){const video=$("videoPlayer");video.pause();video.removeAttribute("src");video.load();$("playerModal").hidden=true;document.body.style.overflow=""}
 async function openDetails(item){
@@ -39,24 +42,18 @@ async function openDetails(item){
  $("modalTitle").textContent=item.title;
  $("modalYear").textContent=item.year+" · "+item.duration;
  const playLabel=$("modalPlay").querySelector("span");
- if(playLabel)playLabel.textContent=item.streamUrl?"Play":item.sourceUrl?"Watch on source":"Unavailable";
+ if(playLabel)playLabel.textContent="Play";
  const playbackNote=$("modalPlaybackNote");
  if(playbackNote)playbackNote.textContent=item.streamUrl
    ?"This authorised stream plays inside YAKAFLIX."
    :item.sourceUrl
-   ?"The provider currently hosts playback. This opens the official title page; in-app playback needs an authorised stream link."
-   :"No authorised playback source is connected for this title.";
+   ?"This title is listed on YAKAFLIX. In-app playback will start when the provider supplies an authorised YAKAFLIX stream."
+   :"No authorised playback source is connected for this title yet.";
  $("modalDescription").textContent=(item.desc||"Loading title information…")+(item.cast?" VJ: "+item.cast+".":"");
  const sourceLink=$("modalSource");
  if(sourceLink){
-   sourceLink.hidden=!item.sourceUrl;
-   sourceLink.replaceChildren();
-   if(item.sourceUrl){
-     const a=document.createElement("a");
-     a.href=item.sourceUrl;a.target="_blank";a.rel="noopener noreferrer";
-     a.textContent="View title on "+(item.source||"source");
-     sourceLink.appendChild(a);
-   }
+   sourceLink.hidden=!item.source;
+   sourceLink.textContent=item.source?"Catalogue supplied by "+item.source:"";
  }
  $("modalImage").style.backgroundImage=item.img?'url("'+item.img+'")':"none";
  $("detailModal").hidden=false;document.body.style.overflow="hidden";
@@ -97,8 +94,10 @@ async function openDetails(item){
        episodeList.replaceChildren();
        if(d.episodes?.length){
          d.episodes.forEach((ep,i)=>{
-           const a=document.createElement("a");a.href=ep.url;a.target="_blank";a.rel="noopener noreferrer";
-           a.textContent=ep.title||("Episode "+(i+1));episodeList.appendChild(a);
+           const row=document.createElement("div");
+           row.className="episode-entry";
+           row.textContent=ep.title||("Episode "+(i+1));
+           episodeList.appendChild(row);
          });
        }else{
          episodeList.textContent=d.seasonEpisode||"Episode listings are not exposed on this public page.";
