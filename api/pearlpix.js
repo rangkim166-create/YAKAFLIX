@@ -110,7 +110,19 @@ module.exports=async function handler(req,res){
     return res.status(200).json({provider:"PearlPix",source:ORIGIN,fetchedAt:new Date().toISOString(),count:0,titles:[],catalogueAvailable:false,status:"PearlPix is returning a browser-verification page to server requests. YAKAFLIX has not attempted to bypass it. An official catalogue feed or provider integration is needed.",note:"Public catalogue metadata only. Authorised provider playback access is required for video."});
    }
   }
- const q=String(req.query.q||"").trim().toLowerCase().slice(0,100);if(q)titles=titles.filter(x=>(x.title+" "+x.vj+" "+x.year).toLowerCase().includes(q));
+ const q=String(req.query.q||"").trim().toLowerCase().slice(0,100);
+  if(q)titles=titles.filter(x=>(x.title+" "+x.vj+" "+x.year+" "+(x.description||"")).toLowerCase().includes(q));
   const limit=Math.max(1,Math.min(150,Number(req.query.limit)||100));
- }catch(error){return res.status(502).json({provider:"PearlPix",titles:[],error:"Could not read PearlPix's public catalogue.",detail:String(error.message||error).slice(0,180)});}
+  const selected=titles.slice(0,limit);
+  return res.status(200).json({
+   provider:"PearlPix",source:ORIGIN,fetchedAt:new Date().toISOString(),
+   count:selected.length,titles:selected,catalogueAvailable:selected.length>0,
+   status:selected.length
+    ? "Public PearlPix catalogue metadata loaded."
+    : apiUnavailable
+      ? "PearlPix public WordPress catalogue could not be read and no homepage cards were available."
+      : "No public PearlPix title cards were found in the current public catalogue response.",
+   note:"Public catalogue metadata only. Protected playback and paid access remain provider-controlled."
+  });
+ }catch(error){return res.status(502).json({provider:"PearlPix",titles:[],catalogueAvailable:false,error:"Could not read PearlPix's public catalogue.",detail:String(error.message||error).slice(0,180)});}
 };
