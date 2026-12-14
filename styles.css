@@ -2,3 +2,16 @@
 /* Additional streaming-platform interactions */
 .genre-tools{padding:0 4.2% 26px}.genre-heading{display:flex;align-items:center;justify-content:space-between}.genre-heading h2{font:700 19px Outfit;margin:0 0 12px}.genre-heading button{background:none;border:0;color:#aaa;cursor:pointer;font-size:12px}.genre-chips{display:flex;gap:8px;overflow:auto;padding:2px 0 8px}.genre-chip{border:1px solid #555;background:#242424;color:#eee;border-radius:20px;padding:8px 14px;white-space:nowrap;cursor:pointer;font-size:11px}.genre-chip.active,.genre-chip:hover{background:#fff;color:#111;border-color:#fff}.profile-menu{position:absolute;right:4%;top:58px;background:#111;border:1px solid #444;min-width:220px;padding:15px;box-shadow:0 8px 24px #000;z-index:40}.profile-menu p{font-size:12px;color:#bbb;margin:0 0 10px}.profile-menu button{display:block;width:100%;text-align:left;padding:10px;background:transparent;color:#eee;border:0;border-top:1px solid #333;cursor:pointer;font-size:12px}.profile-menu button:hover{background:#292929}.profile-choice{display:flex!important;align-items:center;gap:10px}.profile-icon{width:28px;height:28px;border-radius:4px;display:grid;place-items:center;background:#4267a5;font-weight:800}.profile-choice.selected{color:#54d878!important}.episode-tools{border-top:1px solid #444;margin-top:18px;padding-top:12px}.episode-tools h3{font-size:14px}.episode-tools select{background:#222;color:white;border:1px solid #555;padding:8px;border-radius:4px}.episode-tools p{font-size:11px;color:#aaa}.poster-progress{height:3px;background:#555;margin:8px 2px 0;border-radius:3px;overflow:hidden}.poster-progress span{display:block;height:100%;background:#e50914}.poster-row{scroll-behavior:smooth}.poster-card:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(max-width:760px){.genre-tools{padding:0 4% 22px}.profile-menu{top:55px;right:3%}}
+
+/* Authorised playback layer */
+.player-backdrop{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.94);display:grid;place-items:center;padding:18px}
+.player-shell{width:min(1100px,100%);background:#101010;border:1px solid #333;border-radius:8px;overflow:hidden;box-shadow:0 20px 70px #000}
+.player-top{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;gap:15px}
+.player-kicker{font-size:9px;letter-spacing:2px;color:#e50914;font-weight:800}
+.player-top h2{font:700 19px Outfit;margin:4px 0 0}
+.close-player{width:36px;height:36px;border:0;border-radius:50%;background:#292929;color:#fff;font-size:18px;cursor:pointer}
+#videoPlayer{display:block;width:100%;max-height:68vh;aspect-ratio:16/9;background:#000}
+.player-bottom{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 20px;color:#aaa;font-size:12px}
+.player-bottom p{margin:0;line-height:1.5}
+.download-btn{background:#e50914;color:#fff;text-decoration:none;padding:10px 15px;border-radius:4px;font-weight:700;white-space:nowrap}
+@media(max-width:600px){.player-backdrop{padding:0}.player-shell{border:0;border-radius:0}.player-top{padding:12px}.player-top h2{font-size:16px}.player-bottom{padding:12px;align-items:flex-start;flex-direction:column}#videoPlayer{max-height:55vh}}
