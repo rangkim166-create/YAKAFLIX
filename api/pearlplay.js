@@ -114,59 +114,6 @@ module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=900");
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
-  // Diagnostic for the provider's own public homepage feature link. This probes
-  // only one byte and never downloads or unlocks a paid title.
-  if (req.query.probe === "featured") {
-    try {
-      const page = await get("/");
-      const anchors = page.html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) || [];
-      const anchor = anchors.find(a => /Watch Movie Now/i.test(clean(a)));
-      if (!anchor) return res.status(404).json({ provider: "PearlPlay", probe: "featured", error: "No public featured movie link found." });
-      const raw = attr(anchor, "href");
-      const mediaUrl = new URL(decode(raw));
-      if (mediaUrl.protocol !== "https:" || !/\.s3[.-][a-z0-9-]+\.amazonaws\.com$/i.test(mediaUrl.hostname) || !/\.mp4$/i.test(mediaUrl.pathname)) {
-        return res.status(403).json({ provider: "PearlPlay", probe: "featured", error: "Featured link is not an expected public S3 MP4 URL." });
-      }
-      const excerpt = page.html.slice(Math.max(0, page.html.indexOf(anchor) - 2500), page.html.indexOf(anchor));
-      const headings = [...excerpt.matchAll(/<h[1-4]\b[^>]*>([\s\S]*?)<\/h[1-4]>/gi)];
-      const title = headings.length ? clean(headings[headings.length - 1][1]) : clean(anchor);
-      const upstream = await fetch(mediaUrl.href, {
-        headers: { Range: "bytes=0-0", "User-Agent": "Mozilla/5.0 (compatible; YAKAFLIX/1.0)" },
-        redirect: "follow",
-        signal: AbortSignal.timeout(12000)
-      });
-      const finalUrl = new URL(upstream.url);
-      const contentType = upstream.headers.get("content-type") || "";
-      const contentRange = upstream.headers.get("content-range") || "";
-      const acceptRanges = upstream.headers.get("accept-ranges") || "";
-      let upstreamErrorCode = "";
-      let upstreamErrorMessage = "";
-      if (!upstream.ok && /xml|text/i.test(contentType)) {
-        const errorXml = (await upstream.text()).slice(0, 2000);
-        upstreamErrorCode = (errorXml.match(new RegExp("<Code>([^<]+)</Code>", "i")) || [])[1] || "";
-        upstreamErrorMessage = (errorXml.match(new RegExp("<Message>([^<]+)</Message>", "i")) || [])[1] || "";
-      } else {
-        await upstream.body?.cancel();
-      }
-      return res.status(200).json({
-        provider: "PearlPlay",
-        probe: "provider-published homepage featured link",
-        title,
-        httpStatus: upstream.status,
-        contentType,
-        acceptRanges,
-        contentRange,
-        upstreamErrorCode,
-        upstreamErrorMessage,
-        totalBytes: (contentRange.match(/\/(\d+)$/) || [])[1] ? Number(contentRange.match(/\/(\d+)$/)[1]) : null,
-        finalHost: finalUrl.hostname,
-        rangeSupported: upstream.status === 206 && /^video\/(mp4|x-m4v)/i.test(contentType),
-        note: "One-byte range request only; no movie file was downloaded."
-      });
-    } catch (error) {
-      return res.status(502).json({ provider: "PearlPlay", probe: "featured", error: String(error.message || error).slice(0, 220) });
-    }
-  }
   try {
     const path = String(req.query.path || "");
     if (path) {
