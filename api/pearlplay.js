@@ -143,8 +143,8 @@ module.exports = async function handler(req, res) {
       let upstreamErrorMessage = "";
       if (!upstream.ok && /xml|text/i.test(contentType)) {
         const errorXml = (await upstream.text()).slice(0, 2000);
-        upstreamErrorCode = (errorXml.match(/<Code>([^<]+)<\\/Code>/i) || [])[1] || "";
-        upstreamErrorMessage = (errorXml.match(/<Message>([^<]+)<\\/Message>/i) || [])[1] || "";
+        upstreamErrorCode = (errorXml.match(new RegExp("<Code>([^<]+)</Code>", "i")) || [])[1] || "";
+        upstreamErrorMessage = (errorXml.match(new RegExp("<Message>([^<]+)</Message>", "i")) || [])[1] || "";
       } else {
         await upstream.body?.cancel();
       }
