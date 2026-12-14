@@ -115,7 +115,7 @@ module.exports=async function handler(req,res){
     if(!/^\d+$/.test(id||"")||! /^(movies|series|movie|film|tv_series|tv-series)$/.test(kind))continue;
     if(!refs.has(kind))refs.set(kind,new Set());refs.get(kind).add(id);
    }
-   for(const [kind,ids] of refs){
+   lastDiagnostics.watchlistRefGroups=[...refs].map(([kind,ids])=>({kind,count:ids.size}));\n   for(const [kind,ids] of refs){
     const base=kind==="movie"?"movies":kind==="film"?"films":kind;
     try{
      const posts=await getJson(ORIGIN+"/wp-json/wp/v2/"+base+"?include="+[...ids].slice(0,100).join(",")+"&per_page=100&_embed=1");
@@ -126,6 +126,6 @@ module.exports=async function handler(req,res){
  }
  const q=String(req.query.q||"").trim().toLowerCase().slice(0,100);if(q)titles=titles.filter(x=>(x.title+" "+x.vj+" "+x.year).toLowerCase().includes(q));
   const limit=Math.max(1,Math.min(150,Number(req.query.limit)||100));
-  return res.status(200).json({provider:"PearlPix",source:ORIGIN,fetchedAt:new Date().toISOString(),count:titles.length,titles:titles.slice(0,limit),note:"Public catalogue metadata only. Authorised provider playback access is required for video."});
+  return res.status(200).json({provider:"PearlPix",source:ORIGIN,fetchedAt:new Date().toISOString(),count:titles.length,titles:titles.slice(0,limit),...(req.query.debug==="1"?{diagnostics:lastDiagnostics}:{}),note:"Public catalogue metadata only. Authorised provider playback access is required for video."});
  }catch(error){return res.status(502).json({provider:"PearlPix",titles:[],error:"Could not read PearlPix's public catalogue.",detail:String(error.message||error).slice(0,180)});}
 };
