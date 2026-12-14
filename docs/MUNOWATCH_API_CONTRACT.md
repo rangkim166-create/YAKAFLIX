@@ -103,3 +103,8 @@ The PCAPdroid export is a connection-summary CSV, not a raw capture. It shows la
 6. Do not replace the live connector until the owner confirms the runtime base URL, current API key, auth header/session convention and playback access semantics.
 
 The full extraction, response schemas, local SQLite tables, request sequence and unresolved questions are in the downloadable `MUNOWATCH_API_AUDIT.md` and `munowatch-api-map.json` produced with this investigation.
+
+
+## Owner-authorized runtime capture
+
+For a safe, debug-build-only method to record request paths, status codes and response JSON shapes without exposing credentials or playback URLs, see [`MUNOWATCH_DEBUG_CAPTURE.md`](./MUNOWATCH_DEBUG_CAPTURE.md). This requires the app owner or developer to rebuild the app; it does not bypass authentication, subscriptions or protected playback.
