@@ -72,11 +72,12 @@ function parseListing(html, section) {
     if (!path.startsWith(section === "series" ? "/series/" : "/movies/") || /\/genre\//i.test(path)) continue;
     const text = cleanText(anchor);
     const vj = (text.match(/\bVJ\s*[A-Z0-9 .'-]{1,28}/i) || [""])[0].trim();
-    const year = (text.match(/\b(?:19|20)\d{2}\b/) || [""])[0];
+    const year = (text.match(/\b(?:19|20)\d{2}\b/) || path.match(/\b(?:19|20)\d{2}\b/) || [""])[0];
     let title = text.replace(/\bVJ\s*[A-Z0-9 .'-]{1,28}/i, "").replace(/\b(?:19|20)\d{2}\b/g, "")
       .replace(/[·|–—-]+/g, " ").replace(/\s+/g, " ").trim();
     if (!title) title = decodeURIComponent(path.split("/").filter(Boolean).pop() || "").replace(/-\d+$/, "").replace(/-/g, " ");
-    const poster = imageFrom("", anchor);
+    const posterId = (path.match(/-(\d+)\/?$/) || [])[1];
+    const poster = imageFrom("", anchor) || (posterId ? ORIGIN + "/api/og?type=" + (section === "series" ? "series" : "movies") + "&id=" + posterId : "");
     if (!found.has(path)) found.set(path, {
       id: path, title: title.slice(0, 180), year, vj,
       type: section === "series" ? "Series" : "Movie",
@@ -92,9 +93,11 @@ function parseDetail(html, path) {
   const poster = imageFrom(html);
   const bodyText = cleanText(html);
   const year = (bodyText.match(/\b(?:Released|Release year|Year)\s*:?\s*(?:19|20)\d{2}\b/i) || bodyText.match(/\b(?:19|20)\d{2}\b/) || [""])[0].replace(/[^\d]/g, "");
-  const vj = (bodyText.match(/Translated\s+by\s+(VJ\s+[A-Z0-9 .'-]{1,28})/i) || bodyText.match(/\b(VJ\s+[A-Z0-9 .'-]{1,28})\b/i) || ["",""])[1] || "";
+  const slugVj = (path.match(/-vj-([a-z0-9]+(?:-[a-z0-9]+){0,2})-/i) || [,""])[1];
+  const vj = slugVj ? "VJ " + slugVj.split("-").map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(" ") :
+    ((bodyText.match(/\bVJ\s+[A-Z0-9]+(?:\s+[A-Z0-9]+){0,2}/i) || [""])[0] || "").trim();
   const genreLine = (bodyText.match(/(?:Genres?|Genre)\s*:?\s*([A-Za-z0-9 &·,-]{2,100})/i) || [])[1] || "";
-  const castLine = (bodyText.match(/Cast\s*:?\s*([\s\S]{2,500}?)(?:\s+(?:Seasons?|Episodes?|Watch|Download)\b|$)/i) || [])[1] || "";
+  const castLine = ""; // Avoid mistaking unrelated recommendation cards for the title's cast.
   const duration = (bodyText.match(/\b\d{1,3}\s*(?:min|minutes|hr|hours)\b/i) || [""])[0];
   const seasonEpisode = (bodyText.match(/\b\d+\s+seasons?,?\s*\d+\s+episodes?\b/i) || [""])[0];
 
