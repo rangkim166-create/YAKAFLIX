@@ -4,7 +4,6 @@
 const ORIGIN = "https://pearlpix.net";
 const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; YAKAFLIX/1.0)", "Accept": "text/html,application/xhtml+xml" };
 const BLOCKED = /\/(?:wp-admin|wp-login|watchlist|account|login|register|checkout|payment|subscribe)(?:\/|$)/i;
-let lastDiagnostics = {};
 function decode(s=""){return String(s).replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&nbsp;/g," ").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(+n)).replace(/&#x([\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16)));}
 function clean(s=""){return decode(String(s).replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi," ").replace(/<[^>]+>/g," ")).replace(/[\s\u00a0]+/g," ").trim();}
 function attr(tag,name){const m=tag.match(new RegExp("\\b"+name+"\\s*=\\s*([\"'])(.*?)\\1","i"));return decode(m?.[2]||"");}
@@ -37,7 +36,6 @@ function parseWpRecord(post,restBase){
 }
 async function loadWpCatalogue(){
  const types=await getJson(ORIGIN+"/wp-json/wp/v2/types");
- lastDiagnostics={typesCount:Object.keys(types||{}).length,typeNames:Object.keys(types||{}).slice(0,30)};
  const candidates=Object.entries(types||{}).filter(([slug,t])=>t?.viewable&&t?.rest_base&&/movie|series|film|tv/i.test(slug+" "+t.rest_base)).slice(0,8);
  // Some WordPress installations hide the public types index while still exposing
  // individual public custom-post-type collections. Probe only conventional read-only routes.
@@ -50,7 +48,6 @@ async function loadWpCatalogue(){
    if(Array.isArray(sample))candidates.push([base,{rest_base:base}]);
   }catch{}
  }
- lastDiagnostics.restBases=candidates.map(([slug,t])=>({slug,base:t.rest_base}));
  const all=[];
  for(let i=0;i<candidates.length;i+=3){
   const batch=await Promise.all(candidates.slice(i,i+3).map(async([slug,t])=>{
@@ -63,7 +60,6 @@ async function loadWpCatalogue(){
   }));
   all.push(...batch.flat());
  }
- lastDiagnostics.restRecords=all.length;
  const unique=new Map();for(const x of all)if(x?.sourceUrl&&!unique.has(x.sourceUrl))unique.set(x.sourceUrl,x);
  return [...unique.values()];
 }
@@ -104,39 +100,17 @@ module.exports=async function handler(req,res){
  try{
   const path=String(req.query.path||"");
   if(path){const url=safeUrl(path);if(!url||new URL(url).pathname==="/"||BLOCKED.test(new URL(url).pathname))return res.status(400).json({error:"Only public PearlPix title pages are supported"});const page=await get(url);return res.status(200).json({provider:"PearlPix",detail:parseDetail(page.html,page.url)});}
-  let titles=[];try{titles=await loadWpCatalogue();}catch{}if(!titles.length){const page=await get(ORIGIN+"/");titles=parseCards(page.html);}
-  // Fallback for card links that expose only a WordPress watchlist action:
- // use its public post_type and post_id as lookup keys, never call the watchlist action.
- if(!titles.length){
-  try{
-   const home=await get(ORIGIN+"/");
-   lastDiagnostics.homeHtmlLength=home.html.length;
-   lastDiagnostics.homePreview=clean(home.html).slice(0,350);
-   lastDiagnostics.challengeDetected=/cloudflare|captcha|verify you are human|access denied|checking your browser/i.test(home.html);
-   const refs=new Map();
-   const homeAnchors=home.html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi)||[];
-   lastDiagnostics.homeAnchorCount=homeAnchors.length;
-   for(const a of homeAnchors){
-    const rawHref=attr(a,"href");let u;
-    try{u=new URL(decode(rawHref),ORIGIN)}catch{continue}
-    if(u.origin!==ORIGIN||u.pathname!=="/watchlist/add")continue;
-    const id=u.searchParams.get("post_id"),kind=(u.searchParams.get("post_type")||"").toLowerCase();
-    if(!/^\d+$/.test(id||"")||! /^(movies|series|movie|film|tv_series|tv-series)$/.test(kind))continue;
-    if(!refs.has(kind))refs.set(kind,new Set());refs.get(kind).add(id);
+  let titles=[];let apiUnavailable=false;
+  try{titles=await loadWpCatalogue();}catch{apiUnavailable=true;}
+  if(!titles.length){
+   const page=await get(ORIGIN+"/");
+   titles=parseCards(page.html);
+   const verification=/cloudflare|captcha|verify you are human|access denied|checking your browser/i.test(page.html);
+   if(!titles.length&&verification){
+    return res.status(200).json({provider:"PearlPix",source:ORIGIN,fetchedAt:new Date().toISOString(),count:0,titles:[],catalogueAvailable:false,status:"PearlPix is returning a browser-verification page to server requests. YAKAFLIX has not attempted to bypass it. An official catalogue feed or provider integration is needed.",note:"Public catalogue metadata only. Authorised provider playback access is required for video."});
    }
-   lastDiagnostics.watchlistRefGroups=[...refs].map(([kind,ids])=>({kind,count:ids.size}));
-   lastDiagnostics.watchlistRefGroups=[...refs].map(([kind,ids])=>({kind,count:ids.size}));
-   for(const [kind,ids] of refs){
-    const base=kind==="movie"?"movies":kind==="film"?"films":kind;
-    try{
-     const posts=await getJson(ORIGIN+"/wp-json/wp/v2/"+base+"?include="+[...ids].slice(0,100).join(",")+"&per_page=100&_embed=1");
-     if(Array.isArray(posts))titles.push(...posts.map(p=>parseWpRecord(p,base)).filter(Boolean));
-    }catch{}
-   }
-  }catch{}
- }
+  }
  const q=String(req.query.q||"").trim().toLowerCase().slice(0,100);if(q)titles=titles.filter(x=>(x.title+" "+x.vj+" "+x.year).toLowerCase().includes(q));
   const limit=Math.max(1,Math.min(150,Number(req.query.limit)||100));
-  return res.status(200).json({provider:"PearlPix",source:ORIGIN,fetchedAt:new Date().toISOString(),count:titles.length,titles:titles.slice(0,limit),...(req.query.debug==="1"?{diagnostics:lastDiagnostics}:{}),note:"Public catalogue metadata only. Authorised provider playback access is required for video."});
  }catch(error){return res.status(502).json({provider:"PearlPix",titles:[],error:"Could not read PearlPix's public catalogue.",detail:String(error.message||error).slice(0,180)});}
 };
