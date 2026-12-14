@@ -10,6 +10,48 @@ function attr(tag,name){const m=tag.match(new RegExp("\\b"+name+"\\s*=\\s*([\"']
 function safeUrl(raw,base=ORIGIN){try{const u=new URL(decode(raw),base);return u.protocol==="https:"&&u.hostname==="pearlpix.net"&&!BLOCKED.test(u.pathname)?u.href:"";}catch{return "";}}
 function meta(html,key){for(const tag of html.match(/<meta\b[^>]*>/gi)||[]){if((attr(tag,"property")||attr(tag,"name")).toLowerCase()===key.toLowerCase())return attr(tag,"content");}return "";}
 function image(raw,base=ORIGIN){try{const u=new URL(decode(raw),base);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}}
+async function getJson(url){
+ const r=await fetch(url,{headers:{...HEADERS,Accept:"application/json"},redirect:"follow",signal:AbortSignal.timeout(9000)});
+ if(!r.ok)throw new Error("PearlPix public API HTTP "+r.status);
+ if(!safeUrl(r.url))throw new Error("Unexpected PearlPix API redirect");
+ const type=r.headers.get("content-type")||"";
+ if(!type.includes("json"))throw new Error("PearlPix endpoint did not return JSON");
+ return r.json();
+}
+function parseWpRecord(post,restBase){
+ const title=clean(post?.title?.rendered||post?.title||"");
+ const link=safeUrl(post?.link||"");
+ if(!title||!link)return null;
+ const embedded=post?._embedded||{};
+ const media=embedded["wp:featuredmedia"]?.[0]||{};
+ const poster=image(media.source_url||media.media_details?.sizes?.medium?.source_url||"");
+ const content=clean(post?.excerpt?.rendered||post?.content?.rendered||"").slice(0,1500);
+ const terms=(embedded["wp:term"]||[]).flat().map(x=>clean(x?.name||"")).filter(Boolean);
+ const termText=terms.join(" ");
+ if(/midnight desire|adult|18\\+|hentai|porn|xxx/i.test(title+" "+termText))return null;
+ const vj=(title+" "+content).match(/\\bVJ\\s+[A-Za-z]+(?:\\s+[A-Za-z]+)?/i)?.[0]||"";
+ const year=(String(post.date||"").match(/\\b(?:19|20)\\d{2}\\b/)||[])[0]||"";
+ const type=/series|tv/i.test(restBase)?"Series":"Movie";
+ return {id:String(post.id),title,year,vj,description:content,type,poster,genres:terms.slice(0,8),sourceUrl:link,source:"PearlPix"};
+}
+async function loadWpCatalogue(){
+ const types=await getJson(ORIGIN+"/wp-json/wp/v2/types");
+ const candidates=Object.entries(types||{}).filter(([slug,t])=>t?.viewable&&t?.rest_base&&/movie|series|film|tv/i.test(slug+" "+t.rest_base)).slice(0,8);
+ const all=[];
+ for(let i=0;i<candidates.length;i+=3){
+  const batch=await Promise.all(candidates.slice(i,i+3).map(async([slug,t])=>{
+   const base=String(t.rest_base).replace(/^\\/+|\\/+$/g,"");
+   if(!/^[a-z0-9_-]+$/i.test(base))return [];
+   try{
+    const posts=await getJson(ORIGIN+"/wp-json/wp/v2/"+base+"?per_page=100&page=1&_embed=1");
+    return Array.isArray(posts)?posts.map(p=>parseWpRecord(p,base)).filter(Boolean):[];
+   }catch{return [];}
+  }));
+  all.push(...batch.flat());
+ }
+ const unique=new Map();for(const x of all)if(x?.sourceUrl&&!unique.has(x.sourceUrl))unique.set(x.sourceUrl,x);
+ return [...unique.values()];
+}
 async function get(url){const r=await fetch(url,{headers:HEADERS,redirect:"follow",signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error("PearlPix HTTP "+r.status);if(!safeUrl(r.url))throw new Error("Unexpected PearlPix redirect");const html=await r.text();if(html.length>4_000_000)throw new Error("PearlPix page too large");return {html,url:r.url};}
 function parseCards(html){
  const out=new Map(),anchors=html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi)||[];
@@ -47,7 +89,7 @@ module.exports=async function handler(req,res){
  try{
   const path=String(req.query.path||"");
   if(path){const url=safeUrl(path);if(!url||new URL(url).pathname==="/"||BLOCKED.test(new URL(url).pathname))return res.status(400).json({error:"Only public PearlPix title pages are supported"});const page=await get(url);return res.status(200).json({provider:"PearlPix",detail:parseDetail(page.html,page.url)});}
-  const page=await get(ORIGIN+"/");let titles=parseCards(page.html);
+  let titles=[];try{titles=await loadWpCatalogue();}catch{}if(!titles.length){const page=await get(ORIGIN+"/");titles=parseCards(page.html);}
   const q=String(req.query.q||"").trim().toLowerCase().slice(0,100);if(q)titles=titles.filter(x=>(x.title+" "+x.vj+" "+x.year).toLowerCase().includes(q));
   const limit=Math.max(1,Math.min(150,Number(req.query.limit)||100));
   return res.status(200).json({provider:"PearlPix",source:ORIGIN,fetchedAt:new Date().toISOString(),count:titles.length,titles:titles.slice(0,limit),note:"Public catalogue metadata only. Authorised provider playback access is required for video."});
