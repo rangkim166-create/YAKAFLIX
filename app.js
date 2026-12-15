@@ -169,6 +169,12 @@ function bindYakaPlayerStatus(){
  video.addEventListener("error",()=>update("The video could not load. Please try again; the provider stream may be temporarily unavailable."));
 }
 bindYakaPlayerStatus();
+function requireYakaMember(){
+ if(yakaUser)return true;
+ const dialog=$("yakaAuthDialog");
+ if(dialog){dialog.hidden=false;document.body.style.overflow="hidden";}
+ return false;
+}
 function playLiveChannel(item){
  if(!item||!item.enabled||!item.playingurl)return;
  const live=$("liveTvPlayer"),notice=$("livePlayerNotice");live.hidden=true;live.src="about:blank";if(notice)notice.hidden=true;
@@ -717,6 +723,8 @@ async function ensureYakaProfile(){
 }
 function updateAuthUI(){
   const signedIn=!!yakaUser;
+  document.body.classList.toggle("members-locked",!signedIn);
+  const memberGate=$("memberGate");if(memberGate)memberGate.hidden=signedIn;
   $("loginBtn").textContent=signedIn?"Account":"Sign In";
   $("loginBtn").classList.toggle("signed-in",signedIn);
   $("profileBtn").textContent=signedIn?(yakaUser.email||"Y").slice(0,1).toUpperCase():activeProfile[0];
@@ -811,6 +819,15 @@ async function initYakaSupabase(){
     yakaUser=session?.user||null;
     updateAuthUI();
   });
+  const openMemberAuth=(signup)=>{
+    $("yakaAuthDialog").hidden=false;
+    if(signup){const sw=$("yakaAuthSwitch");if(sw&&$("authHeading").textContent==="Welcome back")sw.click();}
+    document.body.style.overflow="hidden";
+    $("yakaAuthFeedback").textContent="";
+    $("yakaAuthDialog").querySelector("input").focus();
+  };
+  $("memberSignIn").onclick=()=>openMemberAuth(false);
+  $("memberSignUp").onclick=()=>openMemberAuth(true);
   $("loginBtn").onclick=()=>{
     $("yakaAuthDialog").hidden=false;
     document.body.style.overflow="hidden";
