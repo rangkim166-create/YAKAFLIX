@@ -107,13 +107,11 @@
 
 <section class="page-view" id="page-live-tv" data-page="live-tv">
 <div class="page-content">
-<header class="page-heading tv-heading" id="tvHub"><p class="eyebrow">CHANNEL GUIDE</p><h1>Live TV</h1><p>Choose a channel to open its available official player inside YAKAFLIX. Stream access and embedding depend on each broadcaster.</p><div class="tv-page-meta"><span class="live-indicator"></span><span>One in-page player · no channel-site navigation</span></div></header>
+<header class="page-heading tv-heading"><p class="eyebrow">UG SHACKS LIVE</p><h1>Live TV</h1><p>All 33 channels from UG SHACKS, grouped by category. Tap any channel to play it inside YAKAFLIX.</p><div class="tv-page-meta"><span class="live-indicator"></span><span id="liveTvCount">33 UG SHACKS channels</span></div></header>
 <div class="tv-category-tabs" id="tvCategoryTabs" role="group" aria-label="Filter TV channels">
-<button class="active" type="button" data-tv-filter="all">All channels</button><button type="button" data-tv-filter="uganda">Ugandan TV</button><button type="button" data-tv-filter="international">International</button>
+<button class="active" type="button" data-tv-filter="all">All channels</button><button type="button" data-tv-filter="uganda">Ugandan TV</button><button type="button" data-tv-filter="sports">Sports</button><button type="button" data-tv-filter="news">News</button><button type="button" data-tv-filter="wrestling">Wrestling</button>
 </div>
-<section class="row-section tv-channel-section" id="ugandaTv" data-tv-kind="uganda"><div class="row-title"><h2>Ugandan Channels 🇺🇬</h2><span class="row-hint" id="ugandaTvStatus">Official channel player sources · availability varies</span></div><div class="poster-row channel-grid" id="ugandaTvRow"></div></section>
-<section class="row-section tv-channel-section" id="internationalTv" data-tv-kind="international"><div class="row-title"><h2>International Channels</h2><span class="row-hint">Official channel source · availability varies</span></div><div class="poster-row channel-grid" id="internationalTvRow"></div></section>
-<p class="empty-page-state">A channel appears here only when its official viewing page or player source is known. A listed player may still be blocked by the broadcaster or unavailable in your region.</p>
+<div id="liveTvChannelsRows"></div>
 </div>
 </section>
 
