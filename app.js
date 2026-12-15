@@ -19,7 +19,7 @@ function renderRows(){
  });
  renderVJShelves();renderSaved();renderContinue();
 }
-function renderVJShelves(){
+function renderVJShelves(query=""){
  const host=$("vjShelves");if(!host)return;
  const groups=new Map();
  catalogue.filter(x=>x.cast&&x.type!=="Series").forEach(item=>{
@@ -35,7 +35,7 @@ function renderVJShelves(){
    const hint=document.createElement("span");hint.className="row-hint";hint.textContent=items.length+" titles";
    heading.append(title,hint);
    const row=document.createElement("div");row.className="poster-row";
-   row.innerHTML=filtered(items).map((item,i)=>cardMarkup(item,i)).join("");
+   row.innerHTML=filtered(items).filter(item=>!query||(item.title+" "+item.genre+" "+item.cast).toLowerCase().includes(query)).map((item,i)=>cardMarkup(item,i)).join("");
    section.append(heading,row);host.append(section);bindCards(row);
  });
  if(!groups.size){const note=document.createElement("p");note.className="catalogue-empty";note.textContent="VJ collections will appear here when the catalogue supplies narrator names.";host.append(note);}
@@ -189,7 +189,7 @@ async function openDetails(item){
  }
 }
 function closeDetails(){$("detailModal").hidden=true;document.body.style.overflow=""}
-function search(){const q=$("searchInput").value.trim().toLowerCase();if(!q){renderRows();return}["trending","movies","africa","hollywood","nollywood","cartoons","series"].forEach(group=>{const el=$(group+"Row");el.innerHTML=catalogue.filter(x=>x.group.includes(group)&&(x.title+" "+x.genre+" "+x.type+" "+x.cast).toLowerCase().includes(q)).map((x,i)=>cardMarkup(x,i)).join("");bindCards(el)});$("continueSection").hidden=true}
+function search(){const q=$("searchInput").value.trim().toLowerCase();if(!q){renderRows();return}["trending","movies","africa","hollywood","nollywood","cartoons","series"].forEach(group=>{const el=$(group+"Row");el.innerHTML=catalogue.filter(x=>x.group.includes(group)&&(x.title+" "+x.genre+" "+x.type+" "+x.cast).toLowerCase().includes(q)).map((x,i)=>cardMarkup(x,i)).join("");bindCards(el)});renderVJShelves(q);$("continueSection").hidden=true}
 $("closeModal").onclick=closeDetails;$("closePlayer").onclick=closePlayer;$("playerModal").addEventListener("click",e=>{if(e.target===$("playerModal"))closePlayer()});$("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))closeDetails()});document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePlayer();closeDetails();$("profileMenu").hidden=true;$("searchBar").hidden=true}});
 $("addList").onclick=()=>{if(!selected)return;const key=itemKey(selected);if(saved.includes(key)||saved.includes(selected.title)){saved=saved.filter(x=>x!==key&&x!==selected.title);toast("Removed from My List")}else{saved.push(key);toast("Added to My List")}localStorage.setItem("yakaflix-list",JSON.stringify(saved));$("addList").textContent=saved.includes(key)?"✓":"＋";renderSaved()};
 $("searchToggle").onclick=()=>{$("searchBar").hidden=!$("searchBar").hidden;if(!$("searchBar").hidden)$("searchInput").focus()};
