@@ -337,3 +337,7 @@ button{touch-action:manipulation}
 .tv-hub-grid a:hover{background:#333}
 #youtubePlayer{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;background:#000}
 @media(max-width:760px){.kids-zone{margin-inline:8px;border-radius:12px;padding:17px 14px!important}.kids-star{font-size:36px}.kids-zone-heading p{max-width:250px;line-height:1.45}}
+
+/* In-app live TV channel player */
+#liveTvPlayer{display:block;width:100%;aspect-ratio:16/9;min-height:220px;max-height:70vh;border:0;background:#000}
+@media(max-width:600px){#liveTvPlayer{min-height:210px;max-height:60vh}}
