@@ -46,7 +46,28 @@ function flatten(payload) {
     }
   };
   visit(payload);
-  return [...found.values()].sort((a,b)=>(a.season||0)-(b.season||0)||(a.episode||0)-(b.episode||0)||a.id.localeCompare(b.id));
+  const items=[...found.values()];
+  const codeCounts=new Map();
+  for(const item of items){
+    const code=String(item.code||"").toUpperCase();
+    if(code)codeCounts.set(code,(codeCounts.get(code)||0)+1);
+  }
+  const inferredEpisode=item=>{
+    const match=String(item.title||"").match(/(\d+)\s*$/);
+    return match?Number(match[1]):null;
+  };
+  return items.sort((a,b)=>{
+    const seasonDiff=(a.season||0)-(b.season||0);
+    if(seasonDiff)return seasonDiff;
+    const aCode=String(a.code||"").toUpperCase(),bCode=String(b.code||"").toUpperCase();
+    const duplicate=(codeCounts.get(aCode)||0)>1&&(codeCounts.get(bCode)||0)>1&&aCode===bCode;
+    if(duplicate){
+      const suffixDiff=(inferredEpisode(a)||a.episode||0)-(inferredEpisode(b)||b.episode||0);
+      if(suffixDiff)return suffixDiff;
+    }
+    const episodeDiff=(a.episode||0)-(b.episode||0);
+    return episodeDiff||a.id.localeCompare(b.id);
+  });
 }
 module.exports = async function handler(req,res) {
   res.setHeader("Access-Control-Allow-Origin","*");

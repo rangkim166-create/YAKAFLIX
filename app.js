@@ -101,6 +101,11 @@ async function openDetails(item){
      const episodes=Array.isArray(payload.episodes)?payload.episodes:[];
      if(!episodeList)return;
      episodeList.replaceChildren();
+     const codeCounts=new Map();
+     episodes.forEach(ep=>{
+       const code=String(ep.code||"").toUpperCase();
+       if(code)codeCounts.set(code,(codeCounts.get(code)||0)+1);
+     });
      if(!episodes.length){
        episodeList.textContent="No episodes were returned for this series.";
      }else{
@@ -111,7 +116,8 @@ async function openDetails(item){
          const codeMatch=String(ep.code||"").match(/^S(\d+)E(\d+)$/i);
          const titleEnd=String(ep.title||"").match(/(?:episode|ep)[\s._-]*(\d+)\s*$/i)||String(ep.title||"").match(/(\d+)\s*$/);
          const season=Number(ep.season||(codeMatch&&codeMatch[1])||1);
-         const episode=Number(ep.episode||(codeMatch&&codeMatch[2])||(titleEnd&&titleEnd[1])||(index+1));
+         const duplicateCode=codeCounts.get(String(ep.code||"").toUpperCase())>1;
+         const episode=Number((duplicateCode&&titleEnd&&titleEnd[1])||ep.episode||(codeMatch&&codeMatch[2])||(titleEnd&&titleEnd[1])||(index+1));
          const label="S"+String(season).padStart(2,"0")+"E"+String(episode).padStart(2,"0");
          button.textContent=label+" · "+(ep.title||("Episode "+(index+1)));
          button.addEventListener("click",()=>{
