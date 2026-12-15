@@ -145,3 +145,4 @@ button{touch-action:manipulation}
  html{scroll-behavior:auto}
  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
 }
+\n/* Dynamic VJ collections */\n.vj-section{padding-top:2px}.vj-section .row-title h2{color:#f4f4f4}.vj-section .row-hint{white-space:nowrap}\n
