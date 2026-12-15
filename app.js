@@ -8,7 +8,7 @@ let watched=JSON.parse(localStorage.getItem("yaka-progress")||"{}");
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2500)}
 function itemKey(item){return String(item.id||item.title)}
 function cardMarkup(item,index,progress){return '<article tabindex="0" role="button" class="poster-card vertical" data-key="'+encodeURIComponent(itemKey(item))+'"><img class="poster-image" src="'+item.img+'" alt="'+item.title.replace(/"/g,"&quot;")+'" loading="lazy"><button class="poster-play" aria-label="More about '+item.title.replace(/"/g,"&quot;")+'">▶</button><div class="poster-name">'+item.title+'</div><p class="poster-sub">'+item.year+' · '+item.type+' · '+item.duration+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+progress+'%"></span></div>':'')+'</article>'}
-function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=catalogue.find(x=>itemKey(x)===key)||ugandaTvChannels.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key);if(item&&item.officialUrl){window.open(item.officialUrl,"_blank","noopener");return;}if(item&&item.type==="Live TV"){playTitle(item);return;}openDetails(item)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
+function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=catalogue.find(x=>itemKey(x)===key)||ugandaTvChannels.find(x=>itemKey(x)===key)||internationalTvChannels.find(x=>itemKey(x)===key)||kidsZoneItems.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key);if(item&&item.officialUrl){window.open(item.officialUrl,"_blank","noopener");return;}if(item&&item.type==="Live TV"){playTitle(item);return;}openDetails(item)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
 const internationalTvChannels=[
  {id:"intl-zeeworld",title:"Zee World",url:"https://www.zeeworld.zeeafrica.tv/",language:"English-dubbed Indian dramas",publisher:"Zee Africa"}
 ].map(ch=>({...ch,type:"Live TV",year:ch.language,duration:"Official site",genre:"International TV",desc:"Zee World Africa official website. Live viewing availability depends on Zee's authorised services and subscription.",img:"https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=600&q=70",group:["live","international-tv"],source:ch.publisher,officialUrl:ch.url}));
@@ -18,6 +18,21 @@ function renderInternationalTv(){
  bindCards(row);
 }
 renderInternationalTv();
+
+const freeCinemaItems=[
+ {id:"open-big-buck-bunny",title:"Big Buck Bunny",year:"2008",genre:"Animation · Comedy",type:"Movie",duration:"10 min",desc:"An openly licensed animated short from Blender Foundation. Licensed under Creative Commons Attribution 3.0; retain the creator credit and ending credits when sharing or screening.",img:"https://i.ytimg.com/vi/YE7VzlLtp-4/hqdefault.jpg",group:["free-cinema","movies"],source:"Blender Foundation · CC BY 3.0",youtubeId:"YE7VzlLtp-4",rating:"Family animation"}
+];
+freeCinemaItems.forEach(item=>{if(!catalogue.some(x=>x.id===item.id))catalogue.push(item)});
+function renderFreeCinema(){const row=$("freeCinemaRow");if(!row)return;row.innerHTML=freeCinemaItems.map((item,i)=>cardMarkup(item,i)).join("");bindCards(row);}
+renderFreeCinema();
+
+const kidsZoneItems=[
+ {id:"kids-pbs",title:"PBS KIDS",year:"Ages 2–8",genre:"Learning · Cartoons",type:"Kids Channel",duration:"Official channel",desc:"Official PBS KIDS videos, educational programmes and family-friendly episodes. Some PBS services may be region-limited.",img:"https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=75",group:["kids"],source:"PBS KIDS",officialUrl:"https://www.youtube.com/@PBSKIDS"},
+ {id:"kids-sesame",title:"Sesame Street",year:"Preschool",genre:"Learning · Stories",type:"Kids Channel",duration:"Official channel",desc:"Official Sesame Workshop videos, songs and selected full episodes on YouTube.",img:"https://images.unsplash.com/photo-1560785496-3c9d27877182?auto=format&fit=crop&w=600&q=75",group:["kids"],source:"Sesame Workshop",officialUrl:"https://www.youtube.com/@SesameStreet"},
+ {id:"kids-wildkratts",title:"Wild Kratts",year:"Kids · Nature",genre:"Animals · Science",type:"Kids Channel",duration:"Official channel",desc:"Official Wild Kratts videos about animals and nature. Full episode availability varies by region.",img:"https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=600&q=75",group:["kids"],source:"Wild Kratts",officialUrl:"https://www.youtube.com/@WildKratts"}
+];
+function renderKidsZone(){const row=$("kidsZoneRow");if(!row)return;row.innerHTML=kidsZoneItems.map((item,i)=>cardMarkup(item,i)).join("");bindCards(row);}
+renderKidsZone();
 const ugandaTvChannels=[
  {id:"ugtv-bukedde1",title:"Bukedde TV 1",url:"https://www.newvision.co.ug/tv/4",language:"Luganda",publisher:"Vision Group"},
  {id:"ugtv-bukedde2",title:"Bukedde TV 2",url:"https://www.newvision.co.ug/tv/5",language:"Luganda / English",publisher:"Vision Group"},
@@ -63,7 +78,7 @@ function renderFeatureRows(){
  const render=(id,items)=>{const section=$(id+"Section"),row=$(id+"Row");if(!section||!row)return;section.hidden=!items.length;row.innerHTML=items.map((item,i)=>cardMarkup(item,i)).join("");bindCards(row);};
  render("new",newest);render("coming",coming);
 }
-function renderRows(){renderFeatureRows();["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");const items=filtered(catalogue.filter(x=>x.group.includes(group)));el.innerHTML=items.length?items.map((x,i)=>cardMarkup(x,i)).join(""):"<p class=\"catalogue-empty\">New titles will appear here when an authorised catalogue source is connected.</p>";bindCards(el)});renderSaved();renderContinue();renderDiscoveryRows();renderUgandaTv();const originals=$("originalAudioRow"),live=$("liveTvRow");if(originals){const rows=catalogue.filter(x=>x.group.includes("original"));originals.innerHTML=rows.map((x,i)=>cardMarkup(x,i)).join("");bindCards(originals)}if(live){const rows=catalogue.filter(x=>x.type==="Live TV").slice(0,36);live.innerHTML=rows.map((x,i)=>cardMarkup(x,i)).join("");bindCards(live)}}
+function renderRows(){renderFeatureRows();["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");const items=filtered(catalogue.filter(x=>x.group.includes(group)));el.innerHTML=items.length?items.map((x,i)=>cardMarkup(x,i)).join(""):"<p class=\"catalogue-empty\">New titles will appear here when an authorised catalogue source is connected.</p>";bindCards(el)});renderSaved();renderContinue();renderDiscoveryRows();renderUgandaTv();renderInternationalTv();renderFreeCinema();renderKidsZone()}
 function renderSaved(){const el=$("myListRow");el.innerHTML=saved.map(n=>catalogue.find(x=>itemKey(x)===n)||catalogue.find(x=>x.title===n)).filter(Boolean).map((x,i)=>cardMarkup(x,i)).join("");$("emptyList").hidden=saved.length>0;bindCards(el)}
 function renderContinue(){const entries=Object.entries(watched).filter(([title])=>catalogue.some(x=>x.title===title));$("continueSection").hidden=!entries.length;const el=$("continueRow");el.innerHTML=entries.map(([title,p],i)=>cardMarkup(catalogue.find(x=>x.title===title),i,p)).join("");bindCards(el)}
 function renderProfiles(){const el=$("profileChoices");el.innerHTML=profiles.map((p,i)=>'<button class="profile-choice '+(p===activeProfile?'selected':'')+'" data-profile="'+p+'"><span class="profile-icon">'+(p==="Kids"?"★":p[0])+'</span>'+p+(p===activeProfile?" ✓":"")+'</button>').join("");el.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>{activeProfile=b.dataset.profile;localStorage.setItem("yaka-profile",activeProfile);$("profileMenu").hidden=true;$("profileBtn").textContent=activeProfile[0];toast("Switched to "+activeProfile+" profile");renderProfiles()})}
@@ -87,7 +102,16 @@ function bindYakaPlayerStatus(){
 bindYakaPlayerStatus();
 function playTitle(item){
  if(!item)return;
- const video=$("videoPlayer"),download=$("downloadMovie"),message=$("playerMessage");
+ const video=$("videoPlayer"),youtube=$("youtubePlayer"),download=$("downloadMovie"),message=$("playerMessage");
+ youtube.hidden=true;youtube.src="about:blank";video.hidden=false;
+ if(item.youtubeId){
+   resetYakaVideo();video.hidden=true;youtube.hidden=false;
+   youtube.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(item.youtubeId)+"?autoplay=1&rel=0";
+   $("playerTitle").textContent=item.title;
+   message.textContent="Playing the official creator upload. Internet connection and YouTube availability apply.";
+   download.hidden=true;download.removeAttribute("href");
+   $("playerModal").hidden=false;document.body.style.overflow="hidden";return;
+ }
  // The user has explicitly pressed Play: allow the browser to fetch enough media to begin promptly.
  video.preload="auto";
  $("playerTitle").textContent=item.title;
@@ -133,7 +157,7 @@ function playTitle(item){
    video.play().catch(()=>{message.textContent="Tap Play to start the authorised stream.";});
  }
 }
-function closePlayer(){resetYakaVideo();$("playerModal").hidden=true;document.body.style.overflow=""}
+function closePlayer(){resetYakaVideo();const yt=$("youtubePlayer");yt.src="about:blank";yt.hidden=true;$("videoPlayer").hidden=false;$("playerModal").hidden=true;document.body.style.overflow=""}
 function showDetailPanel(name){
  const tabs=[...document.querySelectorAll(".detail-tab")],panels=[...document.querySelectorAll(".detail-panel")];
  tabs.forEach(tab=>{const active=tab.dataset.panel==="panel"+name;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});
@@ -311,6 +335,7 @@ document.addEventListener("click",e=>{if(!mobileNav.contains(e.target)&&!mobileM
 $("profileBtn").onclick=()=>{$("profileMenu").hidden=!$("profileMenu").hidden;renderProfiles()};
 $("manageProfiles").onclick=()=>toast("Profile management will be connected to secure user accounts.");
 $("kidsToggle").onclick=()=>{if(activeProfile!=="Kids"){activeProfile="Kids";localStorage.setItem("yaka-profile","Kids");$("profileBtn").textContent="K";renderProfiles();toast("Kids profile selected")}else toast("Kids profile is active")};
+$("kidsToggle").onclick=()=>{activeProfile="Kids";localStorage.setItem("yaka-profile","Kids");$("profileMenu").hidden=true;$("profileBtn").textContent="K";renderProfiles();document.getElementById("kidsZone").scrollIntoView({behavior:"smooth"});toast("Kids Zone opened. Choose an official kids channel.")};
 $("loginBtn").onclick=()=>toast("Sign-in and account creation will be connected with Supabase.");
 $("heroPlay").onclick=()=>{const first=catalogue.find(x=>x.type==="Movie"&&x.streamUrl)||catalogue.find(x=>x.streamUrl);if(first)openDetails(first);else toast("UG SHACKS catalogue is still loading. Please try again.");};
 $("modalPlay").onclick=()=>playTitle(selected);
@@ -501,5 +526,3 @@ async function initYakaSupabase(){
 }
 initYakaSupabase();
 loadUGShacksCatalogue();
-loadFreeSource("movies");
-loadFreeSource("live");
