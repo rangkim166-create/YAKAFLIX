@@ -8,10 +8,10 @@ let watched=JSON.parse(localStorage.getItem("yaka-progress")||"{}");
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2500)}
 function itemKey(item){return String(item.id||item.title)}
 function cardMarkup(item,index,progress){return '<article tabindex="0" role="button" class="poster-card vertical" data-key="'+encodeURIComponent(itemKey(item))+'"><img class="poster-image" src="'+item.img+'" alt="'+item.title.replace(/"/g,"&quot;")+'" loading="lazy"><button class="poster-play" aria-label="More about '+item.title.replace(/"/g,"&quot;")+'">▶</button><div class="poster-name">'+item.title+'</div><p class="poster-sub">'+item.year+' · '+item.type+' · '+item.duration+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+progress+'%"></span></div>':'')+'</article>'}
-function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=catalogue.find(x=>itemKey(x)===key)||ugandaTvChannels.find(x=>itemKey(x)===key)||internationalTvChannels.find(x=>itemKey(x)===key)||kidsZoneItems.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key);if(item&&item.officialUrl){window.open(item.officialUrl,"_blank","noopener");return;}if(item&&item.type==="Live TV"){playTitle(item);return;}openDetails(item)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
+function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=catalogue.find(x=>itemKey(x)===key)||ugandaTvChannels.find(x=>itemKey(x)===key)||internationalTvChannels.find(x=>itemKey(x)===key)||kidsZoneItems.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key);if(item&&item.type==="Live TV"){playLiveChannel(item);return;}if(item&&item.officialUrl){window.open(item.officialUrl,"_blank","noopener");return;}openDetails(item)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
 const internationalTvChannels=[
  {id:"intl-zeeworld",title:"Zee World",url:"https://www.zeeworld.zeeafrica.tv/",language:"English-dubbed Indian dramas",publisher:"Zee Africa"}
-].map(ch=>({...ch,type:"Live TV",year:ch.language,duration:"Official site",genre:"International TV",desc:"Zee World Africa official website. Live viewing availability depends on Zee's authorised services and subscription.",img:"https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=600&q=70",group:["live","international-tv"],source:ch.publisher,officialUrl:ch.url}));
+].map(ch=>({...ch,type:"Live TV",year:ch.language,duration:"Official site",genre:"International TV",desc:"Zee World Africa official website. Live viewing availability depends on Zee's authorised services and subscription.",img:"https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=600&q=70",group:["live","international-tv"],source:ch.publisher,officialUrl:ch.url,liveEmbedUrl:ch.embedUrl||""}));
 function renderInternationalTv(){
  const row=$("internationalTvRow");if(!row)return;
  row.innerHTML=internationalTvChannels.map((item,i)=>cardMarkup(item,i)).join("");
@@ -40,10 +40,10 @@ const ugandaTvChannels=[
  {id:"ugtv-bukedde2",title:"Bukedde TV 2",url:"https://www.newvision.co.ug/tv/5",language:"Luganda / English",publisher:"Vision Group"},
  {id:"ugtv-tvwest",title:"TV West",url:"https://www.newvision.co.ug/tv/6",language:"Runyankole / Rukiga",publisher:"Vision Group"},
  {id:"ugtv-wanluo",title:"Wan Luo TV",url:"https://www.newvision.co.ug/tv/11",language:"Luo",publisher:"Vision Group"},
- {id:"ugtv-ntv",title:"NTV Uganda",url:"https://ntv.co.ug/live-tv",language:"English",publisher:"Nation Media Group"},
+ {id:"ugtv-ntv",title:"NTV Uganda",url:"https://ntv.co.ug/live-tv",embedUrl:"https://player.restream.io/?token=7add7c1deb104b678beea4dfec142acc",language:"English",publisher:"Nation Media Group"},
  {id:"ugtv-nbs",title:"NBS TV",url:"https://nbs.ug/test-page/",language:"English / Luganda",publisher:"Next Media"},
  {id:"ugtv-ubc",title:"UBC Television",url:"https://www.youtube.com/@UBCTELEVISIONUGLIVE/live",language:"English / Luganda",publisher:"Uganda Broadcasting Corporation"}
-].map(ch=>({...ch,type:"Live TV",year:ch.language,duration:"Official link",genre:"Ugandan TV",desc:"Watch on the broadcaster's official viewing page. Availability and playback are controlled by the broadcaster.",img:"https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=600&q=70",group:["live","uganda-tv"],source:ch.publisher,officialUrl:ch.url}));
+].map(ch=>({...ch,type:"Live TV",year:ch.language,duration:"Official link",genre:"Ugandan TV",desc:"Watch on the broadcaster's official viewing page. Availability and playback are controlled by the broadcaster.",img:"https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=600&q=70",group:["live","uganda-tv"],source:ch.publisher,officialUrl:ch.url,liveEmbedUrl:ch.embedUrl||""}));
 function renderUgandaTv(){
  const row=$("ugandaTvRow");if(!row)return;
  row.innerHTML=ugandaTvChannels.map((item,i)=>cardMarkup(item,i)).join("");
@@ -102,10 +102,26 @@ function bindYakaPlayerStatus(){
  video.addEventListener("error",()=>update("The video could not load. Please try again; the provider stream may be temporarily unavailable."));
 }
 bindYakaPlayerStatus();
+function playLiveChannel(item){
+ if(!item)return;
+ resetYakaVideo();
+ const video=$("videoPlayer"),youtube=$("youtubePlayer"),live=$("liveTvPlayer");
+ video.hidden=true;youtube.hidden=true;youtube.src="about:blank";
+ live.hidden=false;live.src="about:blank";
+ $("downloadMovie").hidden=true;$("downloadMovie").removeAttribute("href");
+ $("playerTitle").textContent=item.title;
+ if(item.liveEmbedUrl){
+   live.src=item.liveEmbedUrl;
+   $("playerMessage").textContent="Live broadcast · Official broadcaster player. If it does not start, the broadcaster may be offline or restrict embedding.";
+ }else{
+   $("playerMessage").textContent="This channel is listed, but YAKAFLIX does not yet have a verified official in-app live player for it. We will not substitute an unverified stream.";
+ }
+ $("playerModal").hidden=false;document.body.style.overflow="hidden";
+}
 function playTitle(item){
  if(!item)return;
  const video=$("videoPlayer"),youtube=$("youtubePlayer"),download=$("downloadMovie"),message=$("playerMessage");
- youtube.hidden=true;youtube.src="about:blank";video.hidden=false;
+ youtube.hidden=true;youtube.src="about:blank";const live=$("liveTvPlayer");live.hidden=true;live.src="about:blank";video.hidden=false;
  if(item.youtubeId){
    resetYakaVideo();video.hidden=true;youtube.hidden=false;
    youtube.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(item.youtubeId)+"?autoplay=1&rel=0";
@@ -159,7 +175,7 @@ function playTitle(item){
    video.play().catch(()=>{message.textContent="Tap Play to start the authorised stream.";});
  }
 }
-function closePlayer(){resetYakaVideo();const yt=$("youtubePlayer");yt.src="about:blank";yt.hidden=true;$("videoPlayer").hidden=false;$("playerModal").hidden=true;document.body.style.overflow=""}
+function closePlayer(){resetYakaVideo();const live=$("liveTvPlayer");live.src="about:blank";live.hidden=true;const yt=$("youtubePlayer");yt.src="about:blank";yt.hidden=true;$("videoPlayer").hidden=false;$("playerModal").hidden=true;document.body.style.overflow=""}
 function showDetailPanel(name){
  const tabs=[...document.querySelectorAll(".detail-tab")],panels=[...document.querySelectorAll(".detail-panel")];
  tabs.forEach(tab=>{const active=tab.dataset.panel==="panel"+name;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});
