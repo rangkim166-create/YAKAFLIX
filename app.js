@@ -433,10 +433,105 @@ $("closeModal").onclick=closeDetails;$("closePlayer").onclick=closePlayer;$("pla
 $("addList").onclick=()=>{if(!selected)return;const key=itemKey(selected);if(saved.includes(key)||saved.includes(selected.title)){saved=saved.filter(x=>x!==key&&x!==selected.title);toast("Removed from My List")}else{saved.push(key);toast("Added to My List")}localStorage.setItem("yakaflix-list",JSON.stringify(saved));$("addList").textContent=saved.includes(key)?"✓":"＋";renderSaved()};
 $("searchToggle").onclick=()=>{$("searchBar").hidden=!$("searchBar").hidden;if(!$("searchBar").hidden)$("searchInput").focus()};
 $("clearSearch").onclick=()=>{$("searchInput").value="";search()};$("searchInput").addEventListener("input",search);
+
+const ADULT_API_ROOT="https://movie-api.shacks.tech/api/adult";
+let adultCurrentCategory="trending";
+let adultSearchTerm="";
+window.yakaAdultLoaded=false;
+function adultRows(payload){
+ if(Array.isArray(payload))return payload;
+ if(!payload||typeof payload!=="object")return [];
+ for(const key of ["videos","items","results","titles","data","trending","releases","trending_releases","popular","categories","popular_categories","shelves"]){
+  const value=payload[key];
+  if(Array.isArray(value))return value;
+  if(value&&typeof value==="object"){const nested=adultRows(value);if(nested.length)return nested;}
+ }
+ return [];
+}
+function adultId(item){return String(item.id||item.video_id||item.videoId||item.slug||item.code||"").trim();}
+function adultTitle(item){return String(item.title||item.name||item.label||"Untitled").trim();}
+function adultPoster(item){
+ const value=item.poster||item.thumbnail||item.image||item.cover||item.thumb||"";
+ if(typeof value!=="string")return "";
+ try{const u=new URL(value,location.origin);return u.protocol==="https:"&&u.hostname==="movie-api.shacks.tech"&&u.pathname.startsWith("/api/adult/img/")?u.href:"";}catch{return "";}
+}
+function renderAdultCards(items){
+ const host=$("adultResults");if(!host)return;
+ const valid=items.filter(x=>x&&adultId(x));
+ host.innerHTML=valid.map(item=>{
+  const id=escapeHTML(adultId(item)),title=escapeHTML(adultTitle(item)),poster=adultPoster(item);
+  return '<button class="adult-card" type="button" data-adult-id="'+id+'">'+(poster?'<img loading="lazy" decoding="async" src="'+escapeHTML(poster)+'" alt="">':'<span class="adult-card-placeholder">18+</span>')+'<span>'+title+'</span></button>';
+ }).join("");
+ if(!valid.length)host.innerHTML='<p class="adult-empty">No titles were returned for this section.</p>';
+ host.querySelectorAll("[data-adult-id]").forEach(card=>card.addEventListener("click",()=>playAdultVideo(card.dataset.adultId)));
+}
+async function adultRequest(path){
+ const response=await fetch(ADULT_API_ROOT+path,{headers:{Accept:"application/json"},credentials:"omit"});
+ if(!response.ok)throw new Error("UG SHACKS Adult API returned HTTP "+response.status);
+ return response.json();
+}
+async function loadAdultDashboard(){
+ if(window.yakaAdultLoaded)return;
+ const status=$("adultStatus");if(status)status.textContent="Loading restricted catalogue…";
+ try{
+  const [dashboard,categories]=await Promise.all([adultRequest("/dashboard"),adultRequest("/categories")]);
+  window.yakaAdultLoaded=true;
+  const items=adultRows(dashboard);
+  renderAdultCards(items);
+  const categoryItems=adultRows(categories);
+  const chipHost=$("adultCategoryChips");
+  if(chipHost){
+   const list=categoryItems.map(x=>typeof x==="string"?({slug:x,name:x.replace(/[-_]/g," ")}):({slug:String(x.slug||x.category_slug||x.id||"").trim(),name:String(x.name||x.title||x.label||x.slug||"").trim()})).filter(x=>x.slug&&x.name);
+   chipHost.innerHTML=list.map(x=>'<button type="button" class="adult-filter" data-adult-category="'+encodeURIComponent(x.slug)+'">'+escapeHTML(x.name)+'</button>').join("");
+   chipHost.querySelectorAll("[data-adult-category]").forEach(button=>button.addEventListener("click",()=>loadAdultCategory(decodeURIComponent(button.dataset.adultCategory))));
+  }
+  if(status)status.textContent=(items.length||0)+" trending titles · "+categoryItems.length+" categories loaded.";
+ }catch(error){if(status)status.textContent="Could not load the adult catalogue: "+error.message;}
+}
+async function loadAdultCategory(slug){
+ adultCurrentCategory=slug;
+ const status=$("adultStatus");if(status)status.textContent="Loading category…";
+ try{const payload=await adultRequest("/category/"+encodeURIComponent(slug)+"?page=1");renderAdultCards(adultRows(payload));$("adultResultsTitle").textContent=slug.replace(/[-_]/g," ");if(status)status.textContent="Category loaded.";}
+ catch(error){if(status)status.textContent="Category unavailable: "+error.message;}
+}
+async function searchAdult(){
+ const q=$("adultSearchInput").value.trim();if(!q)return;
+ adultSearchTerm=q;const status=$("adultStatus");if(status)status.textContent="Searching…";
+ try{const payload=await adultRequest("/search?q="+encodeURIComponent(q)+"&page=1");renderAdultCards(adultRows(payload));$("adultResultsTitle").textContent="Search results";if(status)status.textContent="Search complete.";}
+ catch(error){if(status)status.textContent="Search failed: "+error.message;}
+}
+async function playAdultVideo(id){
+ const status=$("adultStatus");if(status)status.textContent="Resolving video…";
+ try{
+  const metadata=await adultRequest("/video/"+encodeURIComponent(id));
+  const resolved=metadata.video||metadata.item||metadata.data||metadata;
+  const title=String(resolved.title||"Adult video");
+  const stream=String(resolved.stream||resolved.streamUrl||resolved.playUrl||"");
+  const allowed=stream.startsWith(ADULT_API_ROOT+"/stream/")||stream.startsWith("/api/adult/stream/");
+  const streamUrl=allowed?(stream.startsWith("/")?location.origin+stream:stream):ADULT_API_ROOT+"/stream/"+encodeURIComponent(id);
+  const player=$("videoPlayer"),backdrop=$("playerModal");
+  $("playerTitle").textContent=title;$("playerMessage").textContent="18+ restricted playback · UG SHACKS";
+  $("downloadMovie").hidden=true;
+  $("downloadMovie").removeAttribute("href");
+  $("liveTvPlayer").hidden=true;$("youtubePlayer").hidden=true;player.hidden=false;player.src=streamUrl;player.load();backdrop.hidden=false;document.body.style.overflow="hidden";
+  player.play().catch(()=>{});
+  if(status)status.textContent="Playback opened.";
+ }catch(error){if(status)status.textContent="Could not open this video: "+error.message;}
+}
+$("adultConfirmAge").onclick=()=>{
+ sessionStorage.setItem("yaka-adult-confirmed","yes");
+ $("adultAgeGate").hidden=true;document.body.style.overflow="";
+ if(activePage()==="adult")loadAdultDashboard();
+};
+$("adultLeave").onclick=()=>{sessionStorage.removeItem("yaka-adult-confirmed");$("adultAgeGate").hidden=true;document.body.style.overflow="";location.hash="#home";};
+$("adultRefresh").onclick=()=>{window.yakaAdultLoaded=false;loadAdultDashboard();};
+$("adultTrending").onclick=()=>{adultCurrentCategory="trending";window.yakaAdultLoaded=false;loadAdultDashboard();};
+$("adultSearchForm").addEventListener("submit",event=>{event.preventDefault();searchAdult();});
+
 // Hash-based page navigation and a touch-friendly More menu.
 const mobileMenu=$("mobileMenu"),desktopMore=$("desktopMore"),moreMenu=$("moreMenu");
 const routeAliases={"tvHub":"live-tv","ugandaTv":"live-tv","internationalTv":"live-tv","africa":"east-africa","freeCinema":"free-cinema","kidsZone":"kids-zone","mylist":"my-list","seriesSection":"series"};
-const pageTitles={"home":"Home","movies":"Movies","series":"Series","live-tv":"Live TV","vj-zone":"VJ Zone","animation":"Animation & Anime","east-africa":"East Africa","free-cinema":"Free Cinema","kids-zone":"Kids Zone","my-list":"My List"};
+const pageTitles={"home":"Home","movies":"Movies","series":"Series","live-tv":"Live TV","vj-zone":"VJ Zone","animation":"Animation & Anime","east-africa":"East Africa","free-cinema":"Free Cinema","kids-zone":"Kids Zone","my-list":"My List","adult":"18+ Adult"};
 function activePage(){
  const raw=decodeURIComponent(location.hash.replace(/^#/,""))||"home";
  const route=routeAliases[raw]||raw;
@@ -444,6 +539,14 @@ function activePage(){
 }
 function showPage(){
  const route=activePage();
+ if(route==="adult"&&!sessionStorage.getItem("yaka-adult-confirmed")){
+  $("adultAgeGate").hidden=false;
+  document.body.style.overflow="hidden";
+ }else if(route==="adult"){
+  $("adultAgeGate").hidden=true;
+  document.body.style.overflow="";
+  if(!window.yakaAdultLoaded)loadAdultDashboard();
+ }
  document.querySelectorAll(".page-view").forEach(page=>page.classList.toggle("active",page.dataset.page===route));
  document.querySelectorAll("[data-route-link]").forEach(link=>link.classList.toggle("active",link.dataset.routeLink===route));
  document.body.dataset.page=route;

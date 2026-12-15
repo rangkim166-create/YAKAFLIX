@@ -23,6 +23,7 @@
 <a href="#free-cinema" data-route-link="free-cinema">Free Cinema</a>
 <a href="#kids-zone" data-route-link="kids-zone">Kids</a>
 <a href="#my-list" data-route-link="my-list">My List</a>
+<a href="#adult" data-route-link="adult" class="adult-nav-link">18+</a>
 </nav>
 <div class="nav-right">
 <button class="search-icon" id="searchToggle" aria-label="Search">⌕</button>
@@ -135,6 +136,17 @@
 <section class="row-section" id="mylist"><div class="row-title"><h2>Saved Titles</h2></div><div class="empty-list" id="emptyList">Your saved titles will appear here when you add them.</div><div class="poster-row" id="myListRow"></div></section>
 </div>
 </section>
+
+<section class="page-view" id="page-adult" data-page="adult">
+ <div class="page-content adult-page">
+  <header class="page-heading"><p class="eyebrow">RESTRICTED COLLECTION</p><h1>18+ Adult</h1><p>Separate adult catalogue. This section is hidden until you confirm that you are at least 18.</p></header>
+  <div class="adult-toolbar"><button id="adultTrending" class="adult-filter active" type="button">Trending</button><button id="adultRefresh" class="adult-filter" type="button">Refresh</button><form id="adultSearchForm"><input id="adultSearchInput" type="search" maxlength="80" placeholder="Search adult catalogue"><button type="submit">Search</button></form></div>
+  <p id="adultStatus" class="adult-status" role="status">Confirm your age to load the restricted catalogue.</p>
+  <div id="adultCategoryChips" class="adult-category-chips"></div>
+  <section class="row-section adult-results"><div class="row-title"><h2 id="adultResultsTitle">Trending</h2></div><div class="adult-grid" id="adultResults"></div></section>
+  <p class="adult-legal-note">18+ only. Do not access if you are under 18. Content availability and legality vary by location. YAKAFLIX does not bypass provider access controls.</p>
+ </div>
+</section>
 </main>
 <footer><a class="brand" href="#home">YAKA<span>FLIX</span></a><p>Stories without borders.</p><small>© <span id="year"></span> YAKAFLIX. All rights reserved.</small><small class="disclaimer">Catalogue supplied by UG SHACKS · Stream availability depends on the provider</small></footer>
 <div class="modal-backdrop" id="detailModal" hidden><section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeModal" aria-label="Close">✕</button><div class="modal-image" id="modalImage"></div><div class="modal-content"><div class="modal-actions"><button class="play-btn" id="modalPlay">▶ <span>Play</span></button><button class="round-btn" id="addList" aria-label="Add to My List">＋</button></div><div class="title-summary"><p class="modal-match"><span id="modalYear"></span></p><h2 id="modalTitle"></h2><p id="modalDescription"></p></div><div class="detail-tabs" role="tablist" aria-label="Title sections"><button class="detail-tab active" id="tabEpisodes" role="tab" aria-selected="true" data-panel="panelEpisodes">Episodes</button><button class="detail-tab" id="tabTrailers" role="tab" aria-selected="false" data-panel="panelTrailers">Trailers & More</button><button class="detail-tab" id="tabSimilar" role="tab" aria-selected="false" data-panel="panelSimilar">More Like This</button></div><div class="detail-panels" id="detailPanels"><section class="detail-panel active" id="panelEpisodes" role="tabpanel" aria-labelledby="tabEpisodes"><div class="episode-tools" id="episodeTools" hidden><h3>Seasons & episodes</h3><div class="episode-list" id="episodeList">Loading episode information…</div></div></section><section class="detail-panel" id="panelTrailers" role="tabpanel" aria-labelledby="tabTrailers" hidden><div class="extras-panel"><h3>Trailers & More</h3><p id="extrasMessage">Trailers, clips and bonus videos will appear here when the catalogue provider supplies them.</p></div></section><section class="detail-panel" id="panelSimilar" role="tabpanel" aria-labelledby="tabSimilar" hidden><div class="similar-grid" id="similarGrid"></div></section></div></div></section></div>
@@ -148,6 +160,16 @@
     <div class="player-bottom"><p id="playerMessage">Playback is available for titles with an authorised video source.</p><a id="downloadMovie" class="download-btn" hidden download>↓ Download</a></div>
   </div>
 </section>
+
+<div class="adult-gate" id="adultAgeGate" hidden>
+ <section class="adult-gate-panel" role="dialog" aria-modal="true" aria-labelledby="adultGateTitle">
+  <p class="adult-gate-kicker">YAKAFLIX · RESTRICTED AREA</p>
+  <h2 id="adultGateTitle">Are you 18 or older?</h2>
+  <p>This section contains age-restricted adult material. You must be at least 18 years old and legally allowed to view it where you are.</p>
+  <p class="adult-gate-warning">By continuing, you confirm that you are 18 or older. This age confirmation is a self-declaration, not formal identity or age verification.</p>
+  <div class="adult-gate-actions"><button id="adultConfirmAge" type="button">I am 18 or older — Continue</button><button id="adultLeave" type="button">I'm under 18 — Leave</button></div>
+ </section>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
