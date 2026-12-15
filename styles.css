@@ -936,7 +936,7 @@ footer p,footer small{font:400 11px Arial,sans-serif!important}
  .app-nav .primary-nav{display:flex!important;position:static!important;flex:1 1 auto!important;min-width:0!important;overflow-x:auto!important;flex-direction:row!important;align-items:center!important;gap:13px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
  .app-nav .primary-nav a{display:inline-flex!important;flex:0 0 auto!important;padding:20px 0 17px!important;font-size:10px!important}
  .app-nav .nav-right{flex:0 0 auto!important;margin-left:0!important;gap:4px!important}
- .app-nav .nav-right .signin,.app-nav .nav-right .avatar{display:none!important}
+ .app-nav .nav-right .signin{display:inline-flex!important}.app-nav .nav-right .avatar{display:grid!important;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:10px;background:#e50914;color:#fff;border:1px solid #fff4;font-size:15px;font-weight:900}
  .search-icon{width:30px!important;height:30px!important;font-size:22px!important}
  .hero{height:78svh!important;min-height:500px!important;max-height:680px!important;align-items:flex-end!important}
  .hero-backdrop{background-position:58% center!important}
