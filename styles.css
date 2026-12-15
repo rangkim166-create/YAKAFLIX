@@ -1013,3 +1013,6 @@ footer p,footer small{font:400 11px Arial,sans-serif!important}
 
 /* UG SHACKS live channel artwork uses a TV landscape ratio */
 .channel-card .channel-poster{aspect-ratio:16/9!important;object-fit:cover!important;background:#202020!important}
+
+/* Free catalogue and audio-language labels */
+.content-badge{display:inline-flex;align-items:center;margin:5px 5px 0 0;padding:3px 6px;border-radius:3px;font-size:9px;font-weight:800;letter-spacing:.45px;line-height:1.2}.free-badge{background:#176b3a;color:#fff}.language-badge{background:#343434;color:#eee;border:1px solid #666}
