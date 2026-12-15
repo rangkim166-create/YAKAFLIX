@@ -39,7 +39,7 @@ function renderFeatureRows(){
  const render=(id,items)=>{const section=$(id+"Section"),row=$(id+"Row");if(!section||!row)return;section.hidden=!items.length;row.innerHTML=items.map((item,i)=>cardMarkup(item,i)).join("");bindCards(row);};
  render("new",newest);render("coming",coming);
 }
-function renderRows(){renderFeatureRows();["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");const items=filtered(catalogue.filter(x=>x.group.includes(group)));el.innerHTML=items.length?items.map((x,i)=>cardMarkup(x,i)).join(""):"<p class=\"catalogue-empty\">New titles will appear here when an authorised catalogue source is connected.</p>";bindCards(el)});renderSaved();renderContinue();renderDiscoveryRows();const originals=$("originalAudioRow"),live=$("liveTvRow");if(originals){const rows=catalogue.filter(x=>x.group.includes("original"));originals.innerHTML=rows.map((x,i)=>cardMarkup(x,i)).join("");bindCards(originals)}if(live){const rows=catalogue.filter(x=>x.type==="Live TV");live.innerHTML=rows.map((x,i)=>cardMarkup(x,i)).join("");bindCards(live)}}
+function renderRows(){renderFeatureRows();["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");const items=filtered(catalogue.filter(x=>x.group.includes(group)));el.innerHTML=items.length?items.map((x,i)=>cardMarkup(x,i)).join(""):"<p class=\"catalogue-empty\">New titles will appear here when an authorised catalogue source is connected.</p>";bindCards(el)});renderSaved();renderContinue();renderDiscoveryRows();const originals=$("originalAudioRow"),live=$("liveTvRow");if(originals){const rows=catalogue.filter(x=>x.group.includes("original"));originals.innerHTML=rows.map((x,i)=>cardMarkup(x,i)).join("");bindCards(originals)}if(live){const rows=catalogue.filter(x=>x.type==="Live TV").slice(0,36);live.innerHTML=rows.map((x,i)=>cardMarkup(x,i)).join("");bindCards(live)}}
 function renderSaved(){const el=$("myListRow");el.innerHTML=saved.map(n=>catalogue.find(x=>itemKey(x)===n)||catalogue.find(x=>x.title===n)).filter(Boolean).map((x,i)=>cardMarkup(x,i)).join("");$("emptyList").hidden=saved.length>0;bindCards(el)}
 function renderContinue(){const entries=Object.entries(watched).filter(([title])=>catalogue.some(x=>x.title===title));$("continueSection").hidden=!entries.length;const el=$("continueRow");el.innerHTML=entries.map(([title,p],i)=>cardMarkup(catalogue.find(x=>x.title===title),i,p)).join("");bindCards(el)}
 function renderProfiles(){const el=$("profileChoices");el.innerHTML=profiles.map((p,i)=>'<button class="profile-choice '+(p===activeProfile?'selected':'')+'" data-profile="'+p+'"><span class="profile-icon">'+(p==="Kids"?"★":p[0])+'</span>'+p+(p===activeProfile?" ✓":"")+'</button>').join("");el.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>{activeProfile=b.dataset.profile;localStorage.setItem("yaka-profile",activeProfile);$("profileMenu").hidden=true;$("profileBtn").textContent=activeProfile[0];toast("Switched to "+activeProfile+" profile");renderProfiles()})}
@@ -272,6 +272,14 @@ $("addList").onclick=()=>{if(!selected)return;const key=itemKey(selected);if(sav
 $("searchToggle").onclick=()=>{$("searchBar").hidden=!$("searchBar").hidden;if(!$("searchBar").hidden)$("searchInput").focus()};
 $("clearSearch").onclick=()=>{$("searchInput").value="";search()};$("searchInput").addEventListener("input",search);
 $("mobileMenu").onclick=()=> $("mainNav").classList.toggle("open");
+$("mainNav").querySelectorAll("a").forEach(link=>link.addEventListener("click",()=> $("mainNav").classList.remove("open")));
+document.addEventListener("click",e=>{if(!$("mainNav").contains(e.target)&&e.target!==$("mobileMenu"))$("mainNav").classList.remove("open")});
+// Remove stray escaped-newline text nodes left by older cached homepage markup.
+(function cleanEscapedNewlines(){
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ const remove=[];while(walker.nextNode()){const node=walker.currentNode;if(node.nodeValue.trim()==="\\n")remove.push(node);}
+ remove.forEach(node=>node.remove());
+})();
 $("profileBtn").onclick=()=>{$("profileMenu").hidden=!$("profileMenu").hidden;renderProfiles()};
 $("manageProfiles").onclick=()=>toast("Profile management will be connected to secure user accounts.");
 $("kidsToggle").onclick=()=>{if(activeProfile!=="Kids"){activeProfile="Kids";localStorage.setItem("yaka-profile","Kids");$("profileBtn").textContent="K";renderProfiles();toast("Kids profile selected")}else toast("Kids profile is active")};
