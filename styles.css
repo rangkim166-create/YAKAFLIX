@@ -321,3 +321,19 @@ button{touch-action:manipulation}
 #liveTv .poster-card{position:relative}
 #liveTv .poster-card:after{content:"LIVE";position:absolute;top:8px;left:8px;background:#d20b20;color:#fff;font-size:9px;font-weight:800;letter-spacing:.6px;padding:4px 6px;border-radius:3px}
 #originalAudio .poster-sub,#liveTv .poster-sub{font-size:10px}
+
+
+/* Organised navigation and dedicated content hubs */
+#freeCinema,#kidsZone,#tvHub,#seriesSection{scroll-margin-top:88px}
+.kids-zone{background:linear-gradient(110deg,#142c43,#172038 55%,#241a35);border:1px solid rgba(255,255,255,.09);border-radius:16px;margin-inline:clamp(12px,3vw,42px);padding:22px clamp(16px,2.2vw,28px)!important}
+.kids-zone-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.kids-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:#a8d7ff}
+.kids-zone-heading h2{font:800 clamp(24px,3vw,34px) Outfit;margin:5px 0}
+.kids-zone-heading p{font-size:12px;color:#d4dfef;margin:0}
+.kids-star{font-size:48px;color:#ffe08a;padding-right:12px}
+.kids-zone .poster-card{background:rgba(0,0,0,.24)}
+.tv-hub-grid{display:flex;gap:10px;flex-wrap:wrap}
+.tv-hub-grid a{padding:11px 15px;border-radius:8px;background:#202020;border:1px solid #444;color:#fff;text-decoration:none;font-size:12px}
+.tv-hub-grid a:hover{background:#333}
+#youtubePlayer{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;background:#000}
+@media(max-width:760px){.kids-zone{margin-inline:8px;border-radius:12px;padding:17px 14px!important}.kids-star{font-size:36px}.kids-zone-heading p{max-width:250px;line-height:1.45}}
