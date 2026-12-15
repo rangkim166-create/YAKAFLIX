@@ -631,3 +631,9 @@ footer .brand span{color:#c56a73}
  .mobile-tabbar .tab-icon{font-size:17px}
 }
 @media(max-width:380px){.hero-copy{margin-inline:16px}.poster-card{flex-basis:119px}.page-content{padding-inline:13px}}
+
+/* Final typography and title-art polish */
+.hero-copy{max-width:620px}
+.hero h1{max-width:10ch}
+.poster-card:focus-visible{outline:1px solid var(--brass);outline-offset:4px}
+.page-heading .eyebrow{font-family:"DM Sans",sans-serif}
