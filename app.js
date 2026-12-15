@@ -36,13 +36,15 @@ const kidsZoneItems=[
 function renderKidsZone(){const row=$("kidsZoneRow");if(!row)return;row.innerHTML=kidsZoneItems.map((item,i)=>cardMarkup(item,i)).join("");bindCards(row);}
 renderKidsZone();
 const ugandaTvChannels=[
- {id:"ugtv-bukedde1",title:"Bukedde TV 1",url:"https://www.newvision.co.ug/tv/4",language:"Luganda",publisher:"Vision Group"},
- {id:"ugtv-bukedde2",title:"Bukedde TV 2",url:"https://www.newvision.co.ug/tv/5",language:"Luganda / English",publisher:"Vision Group"},
- {id:"ugtv-tvwest",title:"TV West",url:"https://www.newvision.co.ug/tv/6",language:"Runyankole / Rukiga",publisher:"Vision Group"},
- {id:"ugtv-wanluo",title:"Wan Luo TV",url:"https://www.newvision.co.ug/tv/11",language:"Luo",publisher:"Vision Group"},
+ {id:"ugtv-bukedde1",title:"Bukedde TV 1",url:"https://www.newvision.co.ug/tv/4",embedUrl:"https://www.newvision.co.ug/tv/4",language:"Luganda",publisher:"Vision Group"},
+ {id:"ugtv-bukedde2",title:"Bukedde TV 2",url:"https://www.newvision.co.ug/tv/5",embedUrl:"https://www.newvision.co.ug/tv/5",language:"Luganda / English",publisher:"Vision Group"},
+ {id:"ugtv-tvwest",title:"TV West",url:"https://www.newvision.co.ug/tv/6",embedUrl:"https://www.newvision.co.ug/tv/6",language:"Runyankole / Rukiga",publisher:"Vision Group"},
+ {id:"ugtv-wanluo",title:"Wan Luo TV",url:"https://www.newvision.co.ug/tv/11",embedUrl:"https://www.newvision.co.ug/tv/11",language:"Luo",publisher:"Vision Group"},
+ {id:"ugtv-rt",title:"RT",url:"https://www.newvision.co.ug/tv/12",embedUrl:"https://www.newvision.co.ug/tv/12",language:"English",publisher:"Vision Group"},
+ {id:"ugtv-janan",title:"Janan Schools TV",url:"https://www.newvision.co.ug/tv/13",embedUrl:"https://www.newvision.co.ug/tv/13",language:"English",publisher:"Vision Group"},
  {id:"ugtv-ntv",title:"NTV Uganda",url:"https://ntv.co.ug/live-tv",embedUrl:"https://player.restream.io/?token=7add7c1deb104b678beea4dfec142acc",language:"English",publisher:"Nation Media Group"},
  {id:"ugtv-nbs",title:"NBS TV",url:"https://nbs.ug/test-page/",language:"English / Luganda",publisher:"Next Media"},
- {id:"ugtv-ubc",title:"UBC Television",url:"https://www.youtube.com/@UBCTELEVISIONUGLIVE/live",language:"English / Luganda",publisher:"Uganda Broadcasting Corporation"}
+ {id:"ugtv-ubc",title:"UBC Television",url:"https://www.youtube.com/@UBCTELEVISIONUGLIVE/live",embedUrl:"https://www.youtube-nocookie.com/embed/live_stream?channel=UCSFyGP1K6-cujRgGpzZwiiA",language:"English / Luganda",publisher:"Uganda Broadcasting Corporation"}
 ].map(ch=>({...ch,type:"Live TV",year:ch.language,duration:"Official link",genre:"Ugandan TV",desc:"Watch on the broadcaster's official viewing page. Availability and playback are controlled by the broadcaster.",img:"https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=600&q=70",group:["live","uganda-tv"],source:ch.publisher,officialUrl:ch.url,liveEmbedUrl:ch.embedUrl||""}));
 function renderUgandaTv(){
  const row=$("ugandaTvRow");if(!row)return;
