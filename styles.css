@@ -1121,3 +1121,17 @@ button.tv-method{cursor:pointer}
  #playerModal .connect-tv-btn{min-height:38px}
  #playerModal .connect-tv-panel{max-height:38dvh;padding:12px}
 }
+\n/* Members-only viewing gate: keep catalogue pages private until Supabase confirms a session. */
+body.members-locked #appMain,body.members-locked footer{display:none!important}
+.member-gate{position:fixed;z-index:30;inset:60px 0 0;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 25%,#321014 0%,#151010 45%,#080808 100%);color:#fff}
+.member-gate[hidden]{display:none!important}
+.member-gate-card{width:min(560px,100%);text-align:center;padding:38px 28px;border:1px solid #3b292b;border-radius:16px;background:rgba(15,15,15,.92);box-shadow:0 24px 80px #0009}
+.member-gate-mark{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 22px;border-radius:12px;background:#e50914;color:white;font:800 30px Outfit,sans-serif}
+.member-gate-card .eyebrow{color:#f0444c;font-size:10px;font-weight:800;letter-spacing:2px}
+.member-gate-card h1{font:700 clamp(28px,6vw,42px) Outfit,sans-serif;line-height:1.12;margin:12px 0}
+.member-gate-card>p:not(.eyebrow){color:#c7c7c7;line-height:1.65;font-size:14px}
+.member-gate-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:25px 0 18px}
+.member-gate-actions button{min-height:46px;padding:0 22px;border-radius:6px;border:1px solid #555;background:#292929;color:white;font-weight:800;cursor:pointer}
+.member-gate-actions #memberSignUp{background:#e50914;border-color:#e50914}
+.member-gate-card small{color:#888;font-size:11px}
+@media(max-width:760px){.member-gate{inset:60px 0 0;padding:16px}.member-gate-card{padding:30px 20px}}
