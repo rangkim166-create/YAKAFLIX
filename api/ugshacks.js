@@ -63,6 +63,33 @@ module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "s-maxage=120, stale-while-revalidate=240");
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
+  const probeId = String(req.query.probe || "").trim();
+  if (probeId) {
+    if (!/^sha-\\d+$/.test(probeId)) return res.status(400).json({ error: "Invalid provider movie ID" });
+    try {
+      const upstream = await fetch(API_ROOT + "/stream/" + probeId, {
+        method: "HEAD",
+        headers: HEADERS,
+        redirect: "manual",
+        signal: AbortSignal.timeout(12000)
+      });
+      const location = upstream.headers.get("location") || "";
+      let redirectHost = "";
+      try { if (location) redirectHost = new URL(location, API_ROOT).hostname; } catch {}
+      return res.status(200).json({
+        provider: "UG SHACKS",
+        id: probeId,
+        upstreamStatus: upstream.status,
+        contentType: upstream.headers.get("content-type") || "",
+        contentLength: upstream.headers.get("content-length") || "",
+        acceptRanges: upstream.headers.get("accept-ranges") || "",
+        locationHost: redirectHost,
+        note: "HEAD probe only; this does not prove browser playback or embedding permission."
+      });
+    } catch (error) {
+      return res.status(502).json({ error: "Stream probe failed", detail: String(error?.message || error).slice(0,180) });
+    }
+  }
   const q = cleanText(req.query.q || "", 80);
   const endpoint = q ? "/search?q=" + encodeURIComponent(q) : "/dashboard";
   try {
