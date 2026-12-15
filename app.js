@@ -555,6 +555,42 @@ async function loadPearlPixCatalogue(){
   }
 }
 
+
+async function loadUGShacksCatalogue(){
+  const status=$("ugShacksStatus");
+  try{
+    if(status)status.textContent="Connecting to UG SHACKS…";
+    const response=await fetch("/api/ugshacks?limit=180",{headers:{Accept:"application/json"}});
+    const payload=await response.json();
+    if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
+    const remote=(payload.titles||[]).map(row=>{
+      const isSeries=row.type==="Series";
+      const episodeMeta=[row.season?"S"+String(row.season).padStart(2,"0"): "",row.episode?"E"+String(row.episode).padStart(2,"0"):""].filter(Boolean).join("");
+      return {
+        id:row.id,title:isSeries&&row.seriesTitle?(row.seriesTitle+(episodeMeta?" — "+episodeMeta:"")):row.title,
+        year:"",genre:row.category||"UG SHACKS",type:row.type||"Movie",
+        desc:row.description||"Catalogue listing supplied by UG SHACKS.",
+        img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
+        group:isSeries?["trending","series","africa"]:["trending","movies","africa"],
+        duration:row.duration||"",cast:row.vj||"",source:"UG SHACKS",
+        streamUrl:row.streamUrl,streamType:row.streamType||"video/mp4",
+        providerId:row.providerId,seriesCode:row.seriesCode,season:row.season,episode:row.episode,
+        rightsCredit:"Stream URL supplied by UG SHACKS. Public embedding and redistribution permission must be confirmed with the provider."
+      };
+    });
+    const known=new Set(catalogue.map(x=>String(x.id||"").toLowerCase()));
+    remote.reverse().forEach(item=>{if(!known.has(String(item.id).toLowerCase()))catalogue.unshift(item)});
+    renderRows();
+    if(status)status.textContent=remote.length
+      ?remote.length+" UG SHACKS titles loaded · playback endpoint ready for testing"
+      :"UG SHACKS responded, but no eligible titles were returned";
+    if(status)status.title=payload.note||"";
+  }catch(error){
+    console.warn("UG SHACKS catalogue:",error);
+    if(status)status.textContent="UG SHACKS unavailable · "+error.message;
+  }
+}
+
 const yakaOpenCinemaTitles=[
   {
     id:"open-bbb-2008",
@@ -644,3 +680,4 @@ loadKawogoCatalogue();
 loadMunoWatchCatalogue();
 loadPearlPlayCatalogue();
 loadPearlPixCatalogue();
+loadUGShacksCatalogue();
