@@ -178,15 +178,15 @@ async function openDetails(item){
  if(playLabel)playLabel.textContent="Play";
  const playbackNote=$("modalPlaybackNote");
  if(playbackNote)playbackNote.textContent=item.streamUrl
-   ?"This authorised stream plays inside YAKAFLIX."
+   ?"This video plays inside YAKAFLIX. "+(item.rightsCredit||"")
    :item.sourceUrl
    ?"This title is listed on YAKAFLIX. In-app playback will start when the provider supplies an authorised YAKAFLIX stream."
    :"No authorised playback source is connected for this title yet.";
  $("modalDescription").textContent=(item.desc||"Loading title information…")+(item.cast?" VJ: "+item.cast+".":"");
  const sourceLink=$("modalSource");
  if(sourceLink){
-   sourceLink.hidden=!item.source;
-   sourceLink.textContent=item.source?"Catalogue supplied by "+item.source:"";
+   sourceLink.hidden=!(item.source||item.rightsCredit);
+   sourceLink.textContent=item.rightsCredit|| (item.source?"Catalogue supplied by "+item.source:"");
  }
  $("modalImage").style.backgroundImage=item.img?'url("'+item.img+'")':"none";
  $("detailModal").hidden=false;document.body.style.overflow="hidden";
@@ -255,7 +255,7 @@ $("profileBtn").onclick=()=>{$("profileMenu").hidden=!$("profileMenu").hidden;re
 $("manageProfiles").onclick=()=>toast("Profile management will be connected to secure user accounts.");
 $("kidsToggle").onclick=()=>{if(activeProfile!=="Kids"){activeProfile="Kids";localStorage.setItem("yaka-profile","Kids");$("profileBtn").textContent="K";renderProfiles();toast("Kids profile selected")}else toast("Kids profile is active")};
 $("loginBtn").onclick=()=>toast("Sign-in and account creation will be connected with Supabase.");
-$("heroPlay").onclick=()=>toast("The YAKAFLIX catalogue is being connected. Check back soon.");
+$("heroPlay").onclick=()=>{if(yakaDemoFilm)openDetails(yakaDemoFilm);else toast("The YAKAFLIX player is loading its open-film test.");};
 $("modalPlay").onclick=()=>playTitle(selected);
 $("heroInfo").onclick=()=>toast("YAKAFLIX is preparing its first authorised titles.");
 $("genreChips").querySelectorAll("[data-genre]").forEach(b=>b.onclick=()=>{activeGenre=b.dataset.genre;$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x===b));renderRows()});
@@ -482,6 +482,30 @@ async function loadPearlPixCatalogue(){
   }
 }
 
+let yakaDemoFilm=null;
+function loadYakaOpenMovieDemo(){
+  // Blender Foundation's Big Buck Bunny is released under CC BY 3.0.
+  // This is a public test title, not a MunoWatch/PearlPlay/PearlPix import.
+  yakaDemoFilm={
+    id:"yaka-open-movie-big-buck-bunny",
+    title:"Big Buck Bunny",
+    year:"2008",
+    genre:"Animation · Comedy · Family",
+    type:"Movie",
+    desc:"A good-natured rabbit enjoys a sunny forest day until three mischievous rodents disturb the peace. This full open short film is included as YAKAFLIX's real playback test. © 2008 Blender Foundation / www.bigbuckbunny.org. Licensed under Creative Commons Attribution 3.0; the film's original credits are retained.",
+    img:"https://peach.blender.org/wp-content/uploads/bbb-splash.png",
+    group:["trending","movies"],
+    duration:"10 min",
+    source:"Blender Foundation",
+    rightsCredit:"© 2008 Blender Foundation / www.bigbuckbunny.org · CC BY 3.0",
+    streamUrl:"https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4",
+    streamType:"video/mp4"
+  };
+  const exists=catalogue.some(x=>x.id===yakaDemoFilm.id);
+  if(!exists)catalogue.unshift(yakaDemoFilm);
+  renderRows();
+}
+
 async function initYakaSupabase(){
   buildAuthDialog();
   if(!window.supabase||!window.supabase.createClient){
@@ -507,6 +531,7 @@ async function initYakaSupabase(){
   };
 }
 initYakaSupabase();
+loadYakaOpenMovieDemo();
 loadKawogoCatalogue();
 loadMunoWatchCatalogue();
 loadPearlPlayCatalogue();
