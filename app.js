@@ -209,8 +209,18 @@ async function openDetails(item){
  $("modalDescription").textContent=(item.desc||"Loading title information…")+(item.cast?" VJ: "+item.cast+".":"");
  const sourceLink=$("modalSource");
  if(sourceLink){
-   sourceLink.hidden=!(item.source||item.rightsCredit);
-   sourceLink.textContent=item.rightsCredit|| (item.source?"Catalogue supplied by "+item.source:"");
+   sourceLink.replaceChildren();
+   const sourceText=item.rightsCredit|| (item.source?"Catalogue supplied by "+item.source:"");
+   sourceLink.hidden=!(sourceText||item.rightsUrl);
+   if(sourceText)sourceLink.append(document.createTextNode(sourceText));
+   if(item.rightsUrl){
+     const licenseLink=document.createElement("a");
+     licenseLink.href=item.rightsUrl;
+     licenseLink.target="_blank";
+     licenseLink.rel="noopener noreferrer";
+     licenseLink.textContent="License details";
+     sourceLink.append(document.createTextNode(" · "),licenseLink);
+   }
  }
  $("modalImage").style.backgroundImage=item.img?'url("'+item.img+'")':"none";
  $("detailModal").hidden=false;document.body.style.overflow="hidden";
@@ -530,7 +540,7 @@ const yakaOpenCinemaTitles=[
     genre:"Animation · Fantasy · Adventure",
     type:"Movie",
     desc:"A young woman crosses a frozen landscape searching for the dragon she once rescued. Open movie by the Blender Foundation.",
-    img:"https://durian.blender.org/wp-content/uploads/2010/06/sintel_poster.jpg",
+    img:"https://durian.blender.org/wp-content/uploads/2010/09/sintel_poster.jpg",
     group:["trending","movies"],
     duration:"14 min 48 sec",
     source:"Open Cinema · Blender Foundation",
