@@ -21,10 +21,33 @@ function cardMarkup(item,index,progress){
 }
 function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};openDetails(catalogue.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key))};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
 function filtered(items){return items.filter(x=>activeGenre==="All"||!x.genre||x.genre.toLowerCase().includes(activeGenre.toLowerCase()))}
-function renderRows(){["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");const items=filtered(catalogue.filter(x=>x.group.includes(group)));el.innerHTML=items.length?items.map((x,i)=>cardMarkup(x,i)).join(""):"<p class=\"catalogue-empty\">New titles will appear here when an authorised catalogue source is connected.</p>";bindCards(el)});renderSaved();renderContinue()}
+function renderRows(){
+ ["trending","movies","africa","series"].forEach(group=>{
+   const el=$(group+"Row");
+   const items=filtered(catalogue.filter(x=>x.group.includes(group)));
+   el.innerHTML=items.length?items.map((x,i)=>cardMarkup(x,i)).join(""):"<p class=\"catalogue-empty\">New titles will appear here when an authorised catalogue source is connected.</p>";
+   bindCards(el);
+ });
+ const adultUnlocked=sessionStorage.getItem("yaka-adult-verified")==="yes"&&activeProfile!=="Kids";
+ const adultRow=$("adultRow");
+ adultRow.hidden=!adultUnlocked;
+ if(adultUnlocked){
+   const adultItems=filtered(catalogue.filter(x=>x.group.includes("adult")));
+   adultRow.innerHTML=adultItems.length?adultItems.map((x,i)=>cardMarkup(x,i)).join(""):"<p class=\"catalogue-empty\">No Adult titles were returned by the provider.</p>";
+   bindCards(adultRow);
+ }else{
+   adultRow.replaceChildren();
+ }
+ $("adultUnlockBtn").textContent=adultUnlocked?"18+ catalogue unlocked":"Unlock 18+ catalogue";
+ $("adultStatus").textContent=adultUnlocked
+   ?catalogue.filter(x=>x.group.includes("adult")).length+" age-restricted titles"
+   :"Age verification required";
+ $("adultGateCopy").hidden=adultUnlocked;
+ renderSaved();renderContinue();
+}
 function renderSaved(){const el=$("myListRow");el.innerHTML=saved.map(n=>catalogue.find(x=>itemKey(x)===n)||catalogue.find(x=>x.title===n)).filter(Boolean).map((x,i)=>cardMarkup(x,i)).join("");$("emptyList").hidden=saved.length>0;bindCards(el)}
 function renderContinue(){const entries=Object.entries(watched).filter(([title])=>catalogue.some(x=>x.title===title));$("continueSection").hidden=!entries.length;const el=$("continueRow");el.innerHTML=entries.map(([title,p],i)=>cardMarkup(catalogue.find(x=>x.title===title),i,p)).join("");bindCards(el)}
-function renderProfiles(){const el=$("profileChoices");el.innerHTML=profiles.map((p,i)=>'<button class="profile-choice '+(p===activeProfile?'selected':'')+'" data-profile="'+p+'"><span class="profile-icon">'+(p==="Kids"?"★":p[0])+'</span>'+p+(p===activeProfile?" ✓":"")+'</button>').join("");el.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>{activeProfile=b.dataset.profile;localStorage.setItem("yaka-profile",activeProfile);$("profileMenu").hidden=true;$("profileBtn").textContent=activeProfile[0];toast("Switched to "+activeProfile+" profile");renderProfiles()})}
+function renderProfiles(){const el=$("profileChoices");el.innerHTML=profiles.map((p,i)=>'<button class="profile-choice '+(p===activeProfile?'selected':'')+'" data-profile="'+p+'"><span class="profile-icon">'+(p==="Kids"?"★":p[0])+'</span>'+p+(p===activeProfile?" ✓":"")+'</button>').join("");el.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>{activeProfile=b.dataset.profile;localStorage.setItem("yaka-profile",activeProfile);$("profileMenu").hidden=true;$("profileBtn").textContent=activeProfile[0];toast("Switched to "+activeProfile+" profile");renderProfiles();renderRows()})}
 let yakaHlsInstance=null;
 let yakaShakaPlayer=null;
 async function resetYakaVideo(){
@@ -228,6 +251,51 @@ async function openDetails(item){
  $("episodeTools").hidden=item.type!=="Series";
  const episodeList=$("episodeList");
  if(episodeList)episodeList.textContent=item.type==="Series"?"Loading seasons and episodes…":"";
+ if(item.source==="UG SHACKS"&&item.type==="Series"){
+   try{
+     const seriesId=item.seriesCode||item.providerId;
+     if(!seriesId)throw new Error("The provider did not supply a series ID.");
+     const response=await fetch("/api/ugshacks-series?id="+encodeURIComponent(seriesId),{headers:{Accept:"application/json"}});
+     const payload=await response.json();
+     if(!response.ok)throw new Error(payload.error||"Series lookup failed");
+     if(selected!==item)return;
+     const episodes=payload.episodes||[];
+     if(episodeList){
+       episodeList.replaceChildren();
+       if(!episodes.length){
+         episodeList.textContent="No episode records were returned for this series.";
+       }else{
+         episodes.forEach((ep,index)=>{
+           const button=document.createElement("button");
+           button.type="button";
+           button.className="ug-episode-button";
+           const label=ep.code||("S"+String(ep.season||1).padStart(2,"0")+"E"+String(ep.episode||index+1).padStart(2,"0"));
+           button.textContent=label+" · "+(ep.title||("Episode "+(index+1)));
+           button.addEventListener("click",()=>{
+             const episodeTitle=(item.seriesTitle||item.title.split(" — ")[0])+" — "+label;
+             selected={...item,id:"ugshacks-"+ep.id,providerId:ep.id,title:episodeTitle,
+               streamUrl:ep.streamUrl,downloadUrl:ep.downloadUrl,episode:ep.episode,season:ep.season,
+               episodeCode:label,desc:ep.description||item.desc,img:ep.image||item.img};
+             $("modalTitle").textContent=episodeTitle;
+             $("modalYear").textContent=[item.cast,item.quality,label].filter(Boolean).join(" · ");
+             $("modalDescription").textContent=selected.desc||"";
+             $("modalImage").style.backgroundImage=selected.img?'url("'+selected.img.replace(/"/g,"%22")+'")':"none";
+             if(playbackNote)playbackNote.textContent="Selected episode is ready to play inside YAKAFLIX.";
+             if(playLabel)playLabel.textContent="Play Episode";
+             episodeList.querySelectorAll("button").forEach(b=>b.classList.toggle("selected",b===button));
+           });
+           episodeList.appendChild(button);
+         });
+       }
+       const episodeCount=document.createElement("p");
+       episodeCount.textContent=episodes.length+" episodes available from UG SHACKS.";
+       episodeList.appendChild(episodeCount);
+     }
+   }catch(error){
+     console.warn("UG SHACKS series:",error);
+     if(episodeList)episodeList.textContent="Episode list unavailable: "+error.message;
+   }
+ }
  if(item.sourceUrl){
    try{
      const sourceName=(item.source||"").toLowerCase();
@@ -291,6 +359,33 @@ $("kidsToggle").onclick=()=>{if(activeProfile!=="Kids"){activeProfile="Kids";loc
 $("loginBtn").onclick=()=>toast("Sign-in and account creation will be connected with Supabase.");
 $("heroPlay").onclick=()=>{if(yakaOpenCinemaTitles.length)openDetails(yakaOpenCinemaTitles[0]);else toast("Open Cinema is loading.");};
 $("modalPlay").onclick=()=>playTitle(selected);
+function ageFromDate(value){
+ if(!value)return null;
+ const dob=new Date(value+"T00:00:00");
+ const now=new Date();
+ if(Number.isNaN(dob.getTime())||dob>now)return null;
+ let age=now.getFullYear()-dob.getFullYear();
+ if(now.getMonth()<dob.getMonth()||(now.getMonth()===dob.getMonth()&&now.getDate()<dob.getDate()))age--;
+ return age;
+}
+$("adultUnlockBtn").onclick=()=>{
+ if(activeProfile==="Kids"){toast("The Adult catalogue is unavailable in Kids profile.");return;}
+ if(sessionStorage.getItem("yaka-adult-verified")==="yes"){renderRows();$("adultSection").scrollIntoView({behavior:"smooth"});return;}
+ $("adultGate").hidden=false;document.body.style.overflow="hidden";$("adultBirthDate").focus();
+};
+function closeAdultGate(){$("adultGate").hidden=true;document.body.style.overflow="";}
+$("adultGateClose").onclick=closeAdultGate;
+$("adultCancelBtn").onclick=closeAdultGate;
+$("adultGate").addEventListener("click",e=>{if(e.target===$("adultGate"))closeAdultGate();});
+$("adultVerifyBtn").onclick=()=>{
+ const age=ageFromDate($("adultBirthDate").value);
+ const feedback=$("adultGateFeedback");
+ if(age===null){feedback.textContent="Enter a valid date of birth.";return;}
+ if(age<18){feedback.textContent="Access denied. The Adult catalogue is for people aged 18 or over.";return;}
+ sessionStorage.setItem("yaka-adult-verified","yes");
+ closeAdultGate();renderRows();$("adultSection").scrollIntoView({behavior:"smooth"});
+ toast("18+ catalogue unlocked for this browser session.");
+};
 $("heroInfo").onclick=()=>toast("YAKAFLIX is preparing its first authorised titles.");
 $("genreChips").querySelectorAll("[data-genre]").forEach(b=>b.onclick=()=>{activeGenre=b.dataset.genre;$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x===b));renderRows()});
 $("clearGenre").onclick=()=>{$("searchInput").value="";activeGenre="All";$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x.dataset.genre==="All"));renderRows()};
@@ -559,38 +654,43 @@ async function loadPearlPixCatalogue(){
 async function loadUGShacksCatalogue(){
   const status=$("ugShacksStatus");
   try{
-    if(status)status.textContent="Connecting to UG SHACKS…";
-    const response=await fetch("/api/ugshacks?limit=180",{headers:{Accept:"application/json"}});
+    if(status)status.textContent="Loading UG SHACKS catalogue…";
+    const response=await fetch("/api/ugshacks?limit=1000",{headers:{Accept:"application/json"}});
     const payload=await response.json();
     if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
     const remote=(payload.titles||[]).map(row=>{
       const isSeries=row.type==="Series";
-      const episodeMeta=[row.season?"S"+String(row.season).padStart(2,"0"): "",row.episode?"E"+String(row.episode).padStart(2,"0"):""].filter(Boolean).join("");
+      const episodeMeta=[row.season?"S"+String(row.season).padStart(2,"0"):"",row.episode?"E"+String(row.episode).padStart(2,"0"):""].filter(Boolean).join("");
+      const adult=row.adult===true||/\badult\b/i.test(row.category||"");
+      const seriesTitle=row.seriesTitle||row.title;
       return {
-        id:row.id,title:isSeries&&row.seriesTitle?(row.seriesTitle+(episodeMeta?" — "+episodeMeta:"")):row.title,
+        id:row.id,title:isSeries&&episodeMeta?seriesTitle+" — "+episodeMeta:seriesTitle,
         year:"",genre:row.category||"UG SHACKS",type:row.type||"Movie",
         desc:row.description||"Catalogue listing supplied by UG SHACKS.",
         img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
-        group:isSeries?["trending","series","africa"]:["trending","movies","africa"],
+        group:adult?["adult"]:(isSeries?["trending","series","africa"]:["trending","movies","africa"]),
         duration:row.duration||"",cast:row.vj||"",source:"UG SHACKS",
         streamUrl:row.streamUrl,streamType:row.streamType||"video/mp4",
-        providerId:row.providerId,seriesCode:row.seriesCode,season:row.season,episode:row.episode,
-        rightsCredit:"Stream URL supplied by UG SHACKS. Public embedding and redistribution permission must be confirmed with the provider."
+        downloadUrl:"https://movie-api.shacks.tech/download/"+row.providerId,
+        providerId:row.providerId,seriesCode:row.seriesCode,seriesTitle:seriesTitle,
+        season:row.season,episode:row.episode,episodeCode:row.episodeCode,
+        adult,quality:row.quality||"",size:row.size||"",
+        rightsCredit:"UG SHACKS partner catalogue · VJ: "+(row.vj||"Not specified")
       };
     });
     const known=new Set(catalogue.map(x=>String(x.id||"").toLowerCase()));
     remote.reverse().forEach(item=>{if(!known.has(String(item.id).toLowerCase()))catalogue.unshift(item)});
     renderRows();
+    const adultCount=remote.filter(x=>x.adult).length;
     if(status)status.textContent=remote.length
-      ?remote.length+" UG SHACKS titles loaded · playback endpoint ready for testing"
-      :"UG SHACKS responded, but no eligible titles were returned";
+      ?remote.length+" UG SHACKS titles loaded ("+adultCount+" Adult, age-gated)"
+      :"UG SHACKS responded, but no titles were returned";
     if(status)status.title=payload.note||"";
   }catch(error){
     console.warn("UG SHACKS catalogue:",error);
     if(status)status.textContent="UG SHACKS unavailable · "+error.message;
   }
 }
-
 const yakaOpenCinemaTitles=[
   {
     id:"open-bbb-2008",
