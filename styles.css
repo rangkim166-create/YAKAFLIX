@@ -637,3 +637,11 @@ footer .brand span{color:#c56a73}
 .hero h1{max-width:10ch}
 .poster-card:focus-visible{outline:1px solid var(--brass);outline-offset:4px}
 .page-heading .eyebrow{font-family:"DM Sans",sans-serif}
+
+/* User-organised Netflix navigation: VJ and Animation are first-class destinations */
+.primary-nav{gap:clamp(10px,1.35vw,20px)}
+.primary-nav a{white-space:nowrap}
+@media(min-width:761px){
+ .more-menu>a[href="#vj-zone"],.more-menu>a[href="#animation"],.more-menu>a[href="#east-africa"]{display:none}
+}
+.poster-sub{line-height:1.45}
