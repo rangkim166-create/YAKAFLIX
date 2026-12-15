@@ -123,7 +123,7 @@ function renderEditorialHero(item){
  desc.textContent=item.desc||"Discover this title in the YAKAFLIX collection.";
  meta.replaceChildren();
  [item.year,item.type,item.cast?"VJ "+item.cast:""].filter(Boolean).forEach(value=>{const span=document.createElement("span");span.textContent=value;meta.appendChild(span);});
- kicker.textContent=item.type==="Series"?"SERIES SPOTLIGHT":"TONIGHT'S FEATURE";
+ kicker.textContent=item.type==="Series"?"SERIES SPOTLIGHT":"TONIGHT'S FEATURE";title.setAttribute("aria-label",item.title||"Featured title");
  credit.textContent=[item.source||"YAKAFLIX",item.quality||""].filter(Boolean).join(" · ");
  const image=String(item.img||"");
  try{const parsed=new URL(image,location.origin);backdrop.style.backgroundImage=parsed.protocol==="https:"?"url("+JSON.stringify(parsed.href)+")":"none";}catch{backdrop.style.backgroundImage="none";}
