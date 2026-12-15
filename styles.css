@@ -496,3 +496,10 @@ footer{border-top:1px solid var(--yaka-line);background:#07080b}
  .channel-grid{gap:8px}
 }
 @media(prefers-reduced-motion:reduce){.page-view{animation:none!important}}
+
+/* Desktop access to secondary destination pages */
+.desktop-more{display:inline-flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid #353c48;border-radius:8px;background:#161a22;color:#e9edf2;font-size:12px;font-weight:750}
+.desktop-more span{color:#9ea7b5;font-size:15px}
+.desktop-more[aria-expanded=true]{background:#242a35;border-color:#596273}
+@media(min-width:761px){.more-menu{top:68px;bottom:auto;right:clamp(14px,4vw,60px)}}
+@media(max-width:760px){.desktop-more{display:none}}
