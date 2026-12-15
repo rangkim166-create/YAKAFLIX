@@ -493,7 +493,7 @@ function loadYakaOpenMovieDemo(){
     genre:"Animation · Comedy · Family",
     type:"Movie",
     desc:"A good-natured rabbit enjoys a sunny forest day until three mischievous rodents disturb the peace. This full open short film is included as YAKAFLIX's real playback test. © 2008 Blender Foundation / www.bigbuckbunny.org. Licensed under Creative Commons Attribution 3.0; the film's original credits are retained.",
-    img:"https://peach.blender.org/wp-content/uploads/bbb-splash.png",
+    img:"https://peach.blender.org/wp-content/uploads/2007/12/poster_bunny_crop.jpg",
     group:["trending","movies"],
     duration:"10 min",
     source:"Blender Foundation",
