@@ -70,15 +70,13 @@ function closePlayer(){resetYakaVideo();$("playerModal").hidden=true;document.bo
 async function openDetails(item){
  selected=item;
  $("modalTitle").textContent=item.title;
- $("modalYear").textContent=item.year+" · "+item.duration;
+ $("modalYear").textContent=[item.year,item.duration,item.quality,item.size].filter(Boolean).join(" · ");
  const playLabel=$("modalPlay").querySelector("span");
  if(playLabel)playLabel.textContent="Play";
  const playbackNote=$("modalPlaybackNote");
  if(playbackNote)playbackNote.textContent=item.streamUrl
-   ?"This authorised stream plays inside YAKAFLIX."
-   :item.sourceUrl
-   ?"This title is listed on YAKAFLIX. In-app playback will start when the provider supplies an authorised YAKAFLIX stream."
-   :"No authorised playback source is connected for this title yet.";
+   ?"This UG SHACKS title is ready to play inside YAKAFLIX."
+   :"UG SHACKS has not supplied a playable stream for this title.";
  $("modalDescription").textContent=(item.desc||"Loading title information…")+(item.cast?" VJ: "+item.cast+".":"");
  const sourceLink=$("modalSource");
  if(sourceLink){
@@ -91,53 +89,53 @@ async function openDetails(item){
  $("episodeTools").hidden=item.type!=="Series";
  const episodeList=$("episodeList");
  if(episodeList)episodeList.textContent=item.type==="Series"?"Loading seasons and episodes…":"";
- if(item.sourceUrl){
+
+ if(item.source==="UG SHACKS"&&item.type==="Series"){
    try{
-     const sourceName=(item.source||"").toLowerCase();
-     const provider=sourceName.includes("muno")?"munowatch":sourceName.includes("pearlpix")?"pearlpix":sourceName.includes("pearlplay")?"pearlplay":"kawogo";
-     const path=new URL(item.sourceUrl).pathname;
-     const detailUrl=provider==="munowatch"
-       ?"/api/munowatch?path="+encodeURIComponent(item.sourceUrl)
-       :provider==="pearlpix"
-       ?"/api/pearlpix?path="+encodeURIComponent(item.sourceUrl)
-       :provider==="pearlplay"
-       ?"/api/pearlplay?path="+encodeURIComponent(item.sourceUrl)
-       :"/api/kawogo?path="+encodeURIComponent(path);
-     const response=await fetch(detailUrl,{headers:{Accept:"application/json"}});
+     const seriesId=item.seriesCode||item.providerId;
+     if(!seriesId)throw new Error("UG SHACKS did not supply a series ID.");
+     const response=await fetch("/api/ugshacks-series?id="+encodeURIComponent(seriesId),{headers:{Accept:"application/json"}});
      const payload=await response.json();
-     if(!response.ok)throw new Error(payload.error||"Could not load title details");
-     const d=payload.detail||{};
+     if(!response.ok)throw new Error(payload.error||"Series lookup failed");
      if(selected!==item)return;
-     if(d.description)$("modalDescription").textContent=d.description;
-     if(d.requiresPaidUnlock&&playbackNote){
-       playbackNote.textContent=d.unlockPriceUGX
-         ?"PearlPlay lists a paid title unlock of UGX "+Number(d.unlockPriceUGX).toLocaleString("en-UG")+" on its own site. YAKAFLIX does not bypass that payment; partner playback access must be authorised."
-         :"PearlPlay marks this title as requiring a paid unlock. Partner playback access must be authorised.";
-     }
-     const metaBits=[d.year||item.year,d.duration,d.seasonEpisode].filter(Boolean);
-     $("modalYear").textContent=metaBits.join(" · ");
-     if(d.vj||d.cast){
-       $("modalDescription").textContent+=(d.vj?" Translated by "+d.vj+".":"")+(d.cast?" Cast: "+d.cast+".":"");
-     }
-     if(d.poster){$("modalImage").style.backgroundImage='url("'+d.poster.replace(/"/g,"%22")+'")';}
-     if(d.genres?.length){$("modalDescription").textContent+=" Genres: "+d.genres.join(", ")+".";
-     }
-     if(episodeList){
-       episodeList.replaceChildren();
-       if(d.episodes?.length){
-         d.episodes.forEach((ep,i)=>{
-           const row=document.createElement("div");
-           row.className="episode-entry";
-           row.textContent=ep.title||("Episode "+(i+1));
-           episodeList.appendChild(row);
+     const episodes=Array.isArray(payload.episodes)?payload.episodes:[];
+     if(!episodeList)return;
+     episodeList.replaceChildren();
+     if(!episodes.length){
+       episodeList.textContent="No episodes were returned for this series.";
+     }else{
+       episodes.forEach((ep,index)=>{
+         const button=document.createElement("button");
+         button.type="button";
+         button.className="ug-episode-button";
+         const codeMatch=String(ep.code||"").match(/^S(\d+)E(\d+)$/i);
+         const titleEnd=String(ep.title||"").match(/(?:episode|ep)[\s._-]*(\d+)\s*$/i)||String(ep.title||"").match(/(\d+)\s*$/);
+         const season=Number(ep.season||(codeMatch&&codeMatch[1])||1);
+         const episode=Number(ep.episode||(codeMatch&&codeMatch[2])||(titleEnd&&titleEnd[1])||(index+1));
+         const label="S"+String(season).padStart(2,"0")+"E"+String(episode).padStart(2,"0");
+         button.textContent=label+" · "+(ep.title||("Episode "+(index+1)));
+         button.addEventListener("click",()=>{
+           const episodeTitle=(item.seriesTitle||item.title)+" — "+label;
+           selected={...item,id:"ugshacks-"+ep.id,providerId:ep.id,title:episodeTitle,
+             streamUrl:ep.streamUrl,downloadUrl:ep.downloadUrl,episode,season,episodeCode:label,
+             desc:ep.description||item.desc,img:ep.image||item.img};
+           $("modalTitle").textContent=episodeTitle;
+           $("modalYear").textContent=[item.cast,item.quality,label].filter(Boolean).join(" · ");
+           $("modalDescription").textContent=selected.desc||"";
+           $("modalImage").style.backgroundImage=selected.img?'url("'+selected.img.replace(/"/g,"%22")+'")':"none";
+           if(playbackNote)playbackNote.textContent="Selected UG SHACKS episode is ready to play inside YAKAFLIX.";
+           if(playLabel)playLabel.textContent="Play Episode";
+           episodeList.querySelectorAll("button").forEach(b=>b.classList.toggle("selected",b===button));
          });
-       }else{
-         episodeList.textContent=d.seasonEpisode||"Episode listings are not exposed on this public page.";
-       }
+         episodeList.appendChild(button);
+       });
+       const count=document.createElement("p");
+       count.textContent=episodes.length+" episodes available from UG SHACKS.";
+       episodeList.appendChild(count);
      }
    }catch(error){
-     console.warn((item.source||"Source")+" title details:",error);
-     if(episodeList)episodeList.textContent="Episode information is temporarily unavailable.";
+     console.warn("UG SHACKS series lookup:",error);
+     if(episodeList)episodeList.textContent="Episode list unavailable: "+error.message;
    }
  }
 }
@@ -152,9 +150,9 @@ $("profileBtn").onclick=()=>{$("profileMenu").hidden=!$("profileMenu").hidden;re
 $("manageProfiles").onclick=()=>toast("Profile management will be connected to secure user accounts.");
 $("kidsToggle").onclick=()=>{if(activeProfile!=="Kids"){activeProfile="Kids";localStorage.setItem("yaka-profile","Kids");$("profileBtn").textContent="K";renderProfiles();toast("Kids profile selected")}else toast("Kids profile is active")};
 $("loginBtn").onclick=()=>toast("Sign-in and account creation will be connected with Supabase.");
-$("heroPlay").onclick=()=>toast("The YAKAFLIX catalogue is being connected. Check back soon.");
+$("heroPlay").onclick=()=>{const first=catalogue.find(x=>x.type==="Movie"&&x.streamUrl)||catalogue.find(x=>x.streamUrl);if(first)openDetails(first);else toast("UG SHACKS catalogue is still loading. Please try again.");};
 $("modalPlay").onclick=()=>playTitle(selected);
-$("heroInfo").onclick=()=>toast("YAKAFLIX is preparing its first authorised titles.");
+$("heroInfo").onclick=()=>toast("YAKAFLIX streams titles supplied by UG SHACKS.");
 $("genreChips").querySelectorAll("[data-genre]").forEach(b=>b.onclick=()=>{activeGenre=b.dataset.genre;$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x===b));renderRows()});
 $("clearGenre").onclick=()=>{$("searchInput").value="";activeGenre="All";$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x.dataset.genre==="All"));renderRows()};
 window.addEventListener("scroll",()=> $("topNav").classList.toggle("solid",window.scrollY>35));
@@ -252,159 +250,52 @@ function updateAuthUI(){
   $("authHeading").textContent=signedIn?"Your YAKAFLIX account":"Welcome back";
   $("authDescription").textContent=signedIn?(yakaUser.email||"You are signed in."):"Sign in to keep your watchlist and profiles with you.";
 }
-async function loadPublishedTitles(){
-  if(!yakaSupabase)return;
-  const {data,error}=await yakaSupabase.from("titles").select("id,slug,title,synopsis,poster_url,backdrop_url,release_year,content_type,genres,language,vj_name,duration_seconds").eq("is_published",true).order("created_at",{ascending:false});
-  if(error){console.warn("YAKAFLIX catalogue:",error.message);return;}
-  if(!data||!data.length)return;
-  const remote=data.map(row=>({
-    id:row.id,title:row.title,year:String(row.release_year||""),genre:(row.genres||[]).join(" · ")||"YAKAFLIX",type:row.content_type==="series"?"Series":"Movie",
-    desc:row.synopsis||"",img:row.poster_url||row.backdrop_url||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
-    group:["trending",row.content_type==="series"?"series":"movies"],cast:row.vj_name||"",duration:row.duration_seconds?Math.round(row.duration_seconds/60)+" min":""
-  }));
-  const existing=new Set(catalogue.map(x=>x.title.toLowerCase()));
-  remote.reverse().forEach(item=>{if(!existing.has(item.title.toLowerCase()))catalogue.unshift(item)});
-  renderRows();
-}
-
-async function loadKawogoCatalogue(){
-  const status=document.querySelector(".disclaimer");
-  const genres=["Action","Adventure","Animation","Comedy","Crime","Documentary","Drama","Family","Fantasy","History","Horror","Music","Mystery","Romance","Science Fiction","Thriller","TV Movie","War","Western"];
+async function loadUGShacksCatalogue(){
+  const status=$("ugShacksStatus");
   try{
-    if(status)status.textContent="Loading Kawogo movies, classics and series…";
-    const paths=["/api/kawogo?section=all&limit=100",...genres.map(g=>"/api/kawogo?genre="+encodeURIComponent(g)+"&limit=100")];
-    const payloads=[];
-    for(let i=0;i<paths.length;i+=5){
-      const batch=await Promise.all(paths.slice(i,i+5).map(async path=>{
-        try{
-          const response=await fetch(path,{headers:{Accept:"application/json"}});
-          if(!response.ok)throw new Error("HTTP "+response.status);
-          return await response.json();
-        }catch(error){
-          console.warn("Kawogo category skipped:",path,error.message);
-          return null;
-        }
-      }));
-      payloads.push(...batch.filter(Boolean));
-    }
-    const rows=payloads.flatMap(p=>p.titles||[]);
-    if(!rows.length)throw new Error("No public title cards were returned by Kawogo");
-    const remote=rows.map(row=>({
-      id:row.id,title:row.title,year:String(row.year||""),genre:"",
-      type:row.type||"Movie",desc:"Public listing from Kawogo Movies.",
-      img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
-      group:row.type==="Series"?["trending","series"]:["trending","movies","africa"],
-      cast:row.vj||"",duration:"",sourceUrl:row.sourceUrl,source:"Kawogo Movies"
-    }));
-    const merged=new Map();
-    for(const item of remote)if(item.sourceUrl)merged.set(item.sourceUrl.toLowerCase(),item);
-    const known=new Set(catalogue.map(x=>(x.sourceUrl||x.title).toLowerCase()));
-    [...merged.values()].reverse().forEach(item=>{if(!known.has((item.sourceUrl||item.title).toLowerCase()))catalogue.unshift(item)});
-    renderRows();
-    if(status)status.textContent=merged.size+" unique public Kawogo titles loaded from "+payloads.length+" listing pages · playback uses authorised source pages";
-  }catch(error){
-    console.warn("Kawogo catalogue connector:",error);
-    if(status)status.textContent="Kawogo catalogue is temporarily unavailable · "+error.message;
-  }
-}
-
-async function loadMunoWatchCatalogue(){
-  const status=$("munoStatus");
-  try{
-    if(status)status.textContent="Searching MunoWatch public catalogue…";
-    const response=await fetch("/api/munowatch",{headers:{Accept:"application/json"}});
+    if(status)status.textContent="Connecting to UG SHACKS…";
+    const response=await fetch("/api/ugshacks?limit=1000",{headers:{Accept:"application/json"}});
     const payload=await response.json();
-    if(!response.ok)throw new Error(payload.error||"MunoWatch catalogue check failed");
-    const remote=(payload.titles||[]).map(row=>({
-      id:row.id,title:row.title,year:String(row.year||""),genre:"",
-      type:row.type||"Movie",desc:row.description||"Public listing from MunoWatch.",
-      img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
-      group:row.type==="Series"?["trending","series"]:["trending","movies","africa"],
-      cast:row.vj||"",duration:"",sourceUrl:row.sourceUrl,source:"MunoWatch"
-    }));
-    const known=new Set(catalogue.map(x=>(x.sourceUrl||x.title).toLowerCase()));
-    remote.reverse().forEach(item=>{if(!known.has((item.sourceUrl||item.title).toLowerCase()))catalogue.unshift(item)});
-    if(remote.length)renderRows();
-    if(status){
-      status.textContent=remote.length
-        ? remote.length+" MunoWatch public titles found · playback not connected"
-        : "MunoWatch: no public titles found; authorised feed needed";
-      status.title=payload.status||"";
-    }
-  }catch(error){
-    console.warn("MunoWatch catalogue connector:",error);
-    if(status)status.textContent="MunoWatch catalogue check is temporarily unavailable";
-  }
-}
-
-
-async function loadPearlPlayCatalogue(){
-  const status=$("pearlStatus");
-  const genres=["Action","Adventure","Animation / Kids","Christian","Comedy","Drama","Fantasy","Horror","Indian","Martial Arts","Romance","Sci-Fi","Thriller","TV Series","TV-PROGRAM K-DRAMA/C-DRAMA"];
-  try{
-    if(status)status.textContent="Loading PearlPlay movies, older releases and series…";
-    const paths=["/api/pearlplay?section=all&limit=150",...genres.map(g=>"/api/pearlplay?genre="+encodeURIComponent(g)+"&limit=150")];
-    const payloads=[];
-    for(let i=0;i<paths.length;i+=5){
-      const batch=await Promise.all(paths.slice(i,i+5).map(async path=>{
-        try{
-          const response=await fetch(path,{headers:{Accept:"application/json"}});
-          if(!response.ok)throw new Error("HTTP "+response.status);
-          return await response.json();
-        }catch(error){
-          console.warn("PearlPlay page skipped:",path,error.message);
-          return null;
+    if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
+    const rows=(payload.titles||[]).filter(row=>row&&!row.adult);
+    const mapped=rows.map(row=>{
+      const isSeries=row.type==="Series";
+      const title=isSeries?(row.seriesTitle||row.title):row.title;
+      return {
+        id:row.id,title,year:"",genre:row.category||"UG SHACKS",type:row.type||"Movie",
+        desc:row.description||"Catalogue listing supplied by UG SHACKS.",
+        img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
+        group:isSeries?["trending","series","africa"]:["trending","movies","africa"],
+        duration:row.duration||"",cast:row.vj||"",source:"UG SHACKS",
+        streamUrl:row.streamUrl,downloadUrl:"https://movie-api.shacks.tech/download/"+row.providerId,
+        providerId:row.providerId,seriesCode:isSeries?row.seriesCode:"",seriesTitle:title,
+        season:row.season,episode:row.episode,episodeCode:row.episodeCode,
+        quality:row.quality||"",size:row.size||""
+      };
+    });
+    const seriesByCode=new Map(),catalogueRows=[];
+    for(const item of mapped){
+      if(item.type==="Series"){
+        const key=item.seriesCode||item.providerId;
+        if(!seriesByCode.has(key)){
+          const seriesCard={...item,id:"ugshacks-series-"+key};
+          seriesByCode.set(key,seriesCard);
+          catalogueRows.push(seriesCard);
         }
-      }));
-      payloads.push(...batch.filter(Boolean));
+      }else catalogueRows.push(item);
     }
-    const rows=payloads.flatMap(p=>p.titles||[]);
-    if(!rows.length)throw new Error("No public title cards were returned by PearlPlay");
-    const remote=rows.map(row=>({
-      id:row.id,title:row.title,year:String(row.year||""),genre:row.genre||"",
-      type:row.type||"Movie",desc:"Public catalogue listing from PearlPlay.",
-      img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
-      group:row.type==="Series"?["trending","series"]:["trending","movies","africa"],
-      cast:row.vj||"",duration:row.duration||"",sourceUrl:row.sourceUrl,source:"PearlPlay"
+    const seen=new Set();
+    catalogue.splice(0,catalogue.length,...catalogueRows.filter(item=>{
+      const key=String(item.id||item.title).toLowerCase();
+      if(seen.has(key))return false;
+      seen.add(key);return true;
     }));
-    const merged=new Map();
-    for(const item of remote)if(item.sourceUrl)merged.set(item.sourceUrl.toLowerCase(),item);
-    const known=new Set(catalogue.map(x=>(x.sourceUrl||x.title).toLowerCase()));
-    [...merged.values()].reverse().forEach(item=>{if(!known.has((item.sourceUrl||item.title).toLowerCase()))catalogue.unshift(item)});
     renderRows();
-    const loaded=merged.size;
-    if(status)status.textContent=loaded
-      ?loaded+" unique PearlPlay public titles loaded from "+payloads.length+" catalogue pages · playback still needs authorised stream access"
-      :"PearlPlay pages responded, but no title cards were parsed";
+    if(status)status.textContent=catalogue.length+" UG SHACKS titles loaded · "+rows.length+" provider records";
+    if(status)status.title=payload.note||"";
   }catch(error){
-    console.warn("PearlPlay catalogue connector:",error);
-    if(status)status.textContent="PearlPlay catalogue temporarily unavailable · "+error.message;
-  }
-}
-
-async function loadPearlPixCatalogue(){
-  const status=$("pearlPixStatus");
-  try{
-    if(status)status.textContent="Checking PearlPix public catalogue…";
-    const response=await fetch("/api/pearlpix?limit=100",{headers:{Accept:"application/json"}});
-    const payload=await response.json();
-    if(!response.ok)throw new Error(payload.error||"PearlPix catalogue check failed");
-    const remote=(payload.titles||[]).map(row=>({
-      id:row.id,title:row.title,year:String(row.year||""),genre:(row.genres||[]).join(" · "),
-      type:row.type||"Movie",desc:row.description||"Public catalogue listing from PearlPix.",
-      img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
-      group:row.type==="Series"?["trending","series"]:["trending","movies","africa"],
-      cast:row.vj||"",duration:row.duration||"",sourceUrl:row.sourceUrl,source:"PearlPix"
-    }));
-    const known=new Set(catalogue.map(x=>(x.sourceUrl||x.title).toLowerCase()));
-    remote.reverse().forEach(item=>{if(item.sourceUrl&&!known.has(item.sourceUrl.toLowerCase()))catalogue.unshift(item)});
-    if(remote.length)renderRows();
-    if(status)status.textContent=remote.length
-      ?remote.length+" public PearlPix titles loaded · playback requires authorised access"
-      :(payload.status||"PearlPix responded but no public title cards were parsed");
-  }catch(error){
-    console.warn("PearlPix catalogue connector:",error);
-    if(status)status.textContent="PearlPix catalogue unavailable · "+error.message;
+    console.warn("UG SHACKS catalogue:",error);
+    if(status)status.textContent="UG SHACKS unavailable · "+error.message;
   }
 }
 
@@ -420,7 +311,6 @@ async function initYakaSupabase(){
   yakaUser=data?.session?.user||null;
   updateAuthUI();
   if(yakaUser)await ensureYakaProfile();
-  await loadPublishedTitles();
   yakaSupabase.auth.onAuthStateChange((_event,session)=>{
     yakaUser=session?.user||null;
     updateAuthUI();
@@ -433,7 +323,4 @@ async function initYakaSupabase(){
   };
 }
 initYakaSupabase();
-loadKawogoCatalogue();
-loadMunoWatchCatalogue();
-loadPearlPlayCatalogue();
-loadPearlPixCatalogue();
+loadUGShacksCatalogue();
