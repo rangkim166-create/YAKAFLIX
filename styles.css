@@ -235,3 +235,37 @@ button{touch-action:manipulation}
  .similar-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
  .similar-grid .poster-sub{font-size:9px}
 }
+
+/* Cinematic MovieBox-inspired title page */
+.detail-modal{width:min(760px,100%);background:#101010}
+.modal-image{height:clamp(210px,39vw,330px);background-position:center 32%}
+.modal-image:after{background:linear-gradient(0deg,#101010 0%,rgba(16,16,16,.22) 54%,rgba(0,0,0,.06) 100%)}
+.modal-content{margin-top:-36px;padding:0 clamp(18px,4vw,32px) 30px}
+.modal-actions{margin-bottom:17px}
+.title-summary h2{font-size:clamp(25px,4vw,34px);margin:7px 0 9px}
+.title-summary>p:not(.modal-match){max-width:620px}
+.detail-tabs{position:sticky;top:0;z-index:4;background:#101010;display:flex;gap:0;margin:20px 0 16px;border-bottom:1px solid #343434}
+.detail-tab{flex:1;text-align:center;padding:14px 8px 12px;font-size:13px;white-space:nowrap}
+.detail-tab.active{color:#fff;border-bottom-color:#e50914}
+.detail-panels{min-height:180px}
+.episode-tools{border:0;margin:0;padding:0}
+.episode-tools h3{font-size:16px;margin:0 0 14px}
+.episode-list{display:flex;flex-direction:column;gap:10px;max-height:48vh;max-height:48dvh;overflow:auto}
+.series-episode-card{min-height:88px;border-radius:9px;background:#1b1b1b}
+.series-episode-thumb{flex-basis:128px;width:128px;aspect-ratio:16/9}
+.extras-panel{padding:14px 2px;color:#ddd}
+.extras-panel h3{font-size:17px;margin:0 0 8px}
+.extras-panel p{font-size:13px;line-height:1.55;color:#aaa}
+@media(max-width:760px){
+ .modal-backdrop{padding:0}
+ .detail-modal{max-height:calc(100dvh - 8px);border-radius:16px 16px 0 0}
+ .modal-image{height:clamp(190px,32vh,260px)}
+ .modal-content{margin-top:-28px;padding:0 16px 24px}
+ .title-summary h2{font-size:25px}
+ .detail-tabs{margin:17px -2px 14px}
+ .detail-tab{font-size:11px;padding:13px 4px 11px}
+ .episode-list{max-height:45dvh}
+ .series-episode-card{min-height:80px}
+ .series-episode-thumb{flex-basis:112px;width:112px}
+}
+@media(max-width:360px){.detail-tab{font-size:10px}.series-episode-thumb{flex-basis:92px;width:92px}}
