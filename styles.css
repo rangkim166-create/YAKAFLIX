@@ -1006,3 +1006,6 @@ footer p,footer small{font:400 11px Arial,sans-serif!important}
 #adultConfirmAge{background:#e50914;color:#fff}
 #adultLeave{background:#333;color:#fff}
 @media(max-width:760px){.adult-page{padding-top:85px}.adult-toolbar{padding:0 4% 18px}.adult-toolbar form{width:100%;margin-left:0}.adult-toolbar input{flex:1;min-width:0}.adult-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 4% 22px}.adult-status,.adult-legal-note{margin-left:4%;margin-right:4%}.adult-category-chips{padding-left:4%;padding-right:4%}}
+
+/* Adult catalogue pagination */
+.adult-load-more{display:block;margin:4px auto 28px;min-width:150px}.adult-load-more[hidden]{display:none}

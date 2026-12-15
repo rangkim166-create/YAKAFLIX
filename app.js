@@ -435,8 +435,34 @@ $("searchToggle").onclick=()=>{$("searchBar").hidden=!$("searchBar").hidden;if(!
 $("clearSearch").onclick=()=>{$("searchInput").value="";search()};$("searchInput").addEventListener("input",search);
 
 const ADULT_API_ROOT="https://movie-api.shacks.tech/api/adult";
+const ADULT_CATEGORIES=[
+ {slug:"trending",name:"Trending"},
+ {slug:"amateur",name:"Amateur"},
+ {slug:"milf",name:"MILF"},
+ {slug:"big-tits",name:"Big Tits"},
+ {slug:"anal",name:"Anal"},
+ {slug:"lesbian",name:"Lesbian"},
+ {slug:"ebony",name:"Ebony"},
+ {slug:"asian",name:"Asian"},
+ {slug:"latina",name:"Latina"},
+ {slug:"creampie",name:"Creampie"},
+ {slug:"pov",name:"POV"},
+ {slug:"blowjob",name:"Blowjob"},
+ {slug:"hardcore",name:"Hardcore"},
+ {slug:"mature",name:"Mature"},
+ {slug:"interracial",name:"Interracial"},
+ {slug:"threesome",name:"Threesome"},
+ {slug:"group",name:"Group"},
+ {slug:"lingerie",name:"Lingerie"},
+ {slug:"public",name:"Public"},
+ {slug:"blonde",name:"Blonde"}
+];
 let adultCurrentCategory="trending";
 let adultSearchTerm="";
+let adultCurrentPage=1;
+let adultHasMore=false;
+let adultRequestMode="category";
+let adultRequestSequence=0;
 window.yakaAdultLoaded=false;
 function adultRows(payload){
  if(Array.isArray(payload))return payload;
@@ -448,6 +474,18 @@ function adultRows(payload){
  }
  return [];
 }
+function adultPagination(payload,count){
+ const objects=[payload,payload&&payload.pagination,payload&&payload.meta,payload&&payload.data&&payload.data.pagination,payload&&payload.data&&payload.data.meta].filter(x=>x&&typeof x==="object"&&!Array.isArray(x));
+ for(const meta of objects){
+  if(meta.has_more!==undefined)return Boolean(meta.has_more);
+  if(meta.hasMore!==undefined)return Boolean(meta.hasMore);
+  if(meta.next_page!==undefined)return meta.next_page!==null&&meta.next_page!==false&&meta.next_page!=="";
+  if(meta.nextPage!==undefined)return meta.nextPage!==null&&meta.nextPage!==false&&meta.nextPage!=="";
+  const page=Number(meta.current_page||meta.page||meta.page_number),total=Number(meta.last_page||meta.total_pages||meta.totalPages);
+  if(page>0&&total>0)return page<total;
+ }
+ return count>=20;
+}
 function adultId(item){return String(item.id||item.video_id||item.videoId||item.slug||item.code||"").trim();}
 function adultTitle(item){return String(item.title||item.name||item.label||"Untitled").trim();}
 function adultPoster(item){
@@ -455,50 +493,92 @@ function adultPoster(item){
  if(typeof value!=="string")return "";
  try{const u=new URL(value,"https://movie-api.shacks.tech");return u.protocol==="https:"&&u.hostname==="movie-api.shacks.tech"&&u.pathname.startsWith("/api/adult/img/")?u.href:"";}catch{return "";}
 }
-function renderAdultCards(items){
+function renderAdultCards(items,append=false){
  const host=$("adultResults");if(!host)return;
  const valid=items.filter(x=>x&&adultId(x));
- host.innerHTML=valid.map(item=>{
+ const html=valid.map(item=>{
   const id=escapeHTML(adultId(item)),title=escapeHTML(adultTitle(item)),poster=adultPoster(item);
   return '<button class="adult-card" type="button" data-adult-id="'+id+'">'+(poster?'<img loading="lazy" decoding="async" src="'+escapeHTML(poster)+'" alt="">':'<span class="adult-card-placeholder">18+</span>')+'<span>'+title+'</span></button>';
  }).join("");
- if(!valid.length)host.innerHTML='<p class="adult-empty">No titles were returned for this section.</p>';
- host.querySelectorAll("[data-adult-id]").forEach(card=>card.addEventListener("click",()=>playAdultVideo(card.dataset.adultId)));
+ if(append)host.insertAdjacentHTML("beforeend",html);else host.innerHTML=html;
+ if(!append&&!valid.length)host.innerHTML='<p class="adult-empty">No titles were returned for this section.</p>';
+ host.querySelectorAll("[data-adult-id]:not([data-bound])").forEach(card=>{card.dataset.bound="yes";card.addEventListener("click",()=>playAdultVideo(card.dataset.adultId));});
+}
+function renderAdultPagination(){
+ const button=$("adultLoadMore");if(!button)return;
+ button.hidden=!adultHasMore;
+ button.disabled=false;
+ button.textContent="Load more";
+}
+function renderAdultCategoryChips(){
+ const host=$("adultCategoryChips");if(!host)return;
+ host.innerHTML=ADULT_CATEGORIES.map(item=>'<button type="button" class="adult-filter '+(item.slug===adultCurrentCategory&&adultRequestMode==="category"?"active":"")+'" data-adult-category="'+escapeHTML(item.slug)+'">'+escapeHTML(item.name)+'</button>').join("");
+ host.querySelectorAll("[data-adult-category]").forEach(button=>button.addEventListener("click",()=>loadAdultCategory(button.dataset.adultCategory)));
 }
 async function adultRequest(path){
  const response=await fetch(ADULT_API_ROOT+path,{headers:{Accept:"application/json"},credentials:"omit"});
  if(!response.ok)throw new Error("UG SHACKS Adult API returned HTTP "+response.status);
  return response.json();
 }
+function adultPath(page){
+ if(adultRequestMode==="search")return "/search?q="+encodeURIComponent(adultSearchTerm)+"&page="+page;
+ if(adultCurrentCategory==="trending")return "/category/trending?page="+page;
+ return "/category/"+encodeURIComponent(adultCurrentCategory)+"?page="+page;
+}
 async function loadAdultDashboard(){
  if(window.yakaAdultLoaded)return;
  const status=$("adultStatus");if(status)status.textContent="Loading restricted catalogue…";
  try{
-  const [dashboard,categories]=await Promise.all([adultRequest("/dashboard"),adultRequest("/categories")]);
+  const payload=await adultRequest("/dashboard");
   window.yakaAdultLoaded=true;
-  const items=adultRows(dashboard);
+  adultRequestMode="category";adultCurrentCategory="trending";adultCurrentPage=1;
+  const items=adultRows(payload);
   renderAdultCards(items);
-  const categoryItems=adultRows(categories);
-  const chipHost=$("adultCategoryChips");
-  if(chipHost){
-   const list=categoryItems.map(x=>typeof x==="string"?({slug:x,name:x.replace(/[-_]/g," ")}):({slug:String(x.slug||x.category_slug||x.id||"").trim(),name:String(x.name||x.title||x.label||x.slug||"").trim()})).filter(x=>x.slug&&x.name);
-   chipHost.innerHTML=list.map(x=>'<button type="button" class="adult-filter" data-adult-category="'+encodeURIComponent(x.slug)+'">'+escapeHTML(x.name)+'</button>').join("");
-   chipHost.querySelectorAll("[data-adult-category]").forEach(button=>button.addEventListener("click",()=>loadAdultCategory(decodeURIComponent(button.dataset.adultCategory))));
-  }
-  if(status)status.textContent=(items.length||0)+" trending titles · "+categoryItems.length+" categories loaded.";
+  adultHasMore=adultPagination(payload,items.length);
+  renderAdultCategoryChips();renderAdultPagination();
+  $("adultResultsTitle").textContent="Trending";
+  if(status)status.textContent=items.length+" trending titles loaded.";
  }catch(error){if(status)status.textContent="Could not load the adult catalogue: "+error.message;}
 }
 async function loadAdultCategory(slug){
- adultCurrentCategory=slug;
- const status=$("adultStatus");if(status)status.textContent="Loading category…";
- try{const payload=await adultRequest("/category/"+encodeURIComponent(slug)+"?page=1");renderAdultCards(adultRows(payload));$("adultResultsTitle").textContent=slug.replace(/[-_]/g," ");if(status)status.textContent="Category loaded.";}
- catch(error){if(status)status.textContent="Category unavailable: "+error.message;}
+ adultCurrentCategory=slug;adultRequestMode="category";adultCurrentPage=1;adultHasMore=false;
+ const requestId=++adultRequestSequence,status=$("adultStatus");
+ renderAdultCategoryChips();renderAdultPagination();
+ if(status)status.textContent="Loading category…";
+ try{
+  const payload=await adultRequest(adultPath(1));if(requestId!==adultRequestSequence)return;
+  const items=adultRows(payload);renderAdultCards(items);
+  adultHasMore=adultPagination(payload,items.length);renderAdultPagination();
+  $("adultResultsTitle").textContent=(ADULT_CATEGORIES.find(x=>x.slug===slug)||{name:slug.replace(/[-_]/g," ")}).name;
+  if(status)status.textContent=items.length+" titles loaded.";
+ }catch(error){if(requestId===adultRequestSequence&&status)status.textContent="Category unavailable: "+error.message;}
 }
 async function searchAdult(){
  const q=$("adultSearchInput").value.trim();if(!q)return;
- adultSearchTerm=q;const status=$("adultStatus");if(status)status.textContent="Searching…";
- try{const payload=await adultRequest("/search?q="+encodeURIComponent(q)+"&page=1");renderAdultCards(adultRows(payload));$("adultResultsTitle").textContent="Search results";if(status)status.textContent="Search complete.";}
- catch(error){if(status)status.textContent="Search failed: "+error.message;}
+ adultSearchTerm=q;adultRequestMode="search";adultCurrentPage=1;adultHasMore=false;
+ const requestId=++adultRequestSequence,status=$("adultStatus");
+ renderAdultCategoryChips();renderAdultPagination();
+ if(status)status.textContent="Searching…";
+ try{
+  const payload=await adultRequest(adultPath(1));if(requestId!==adultRequestSequence)return;
+  const items=adultRows(payload);renderAdultCards(items);
+  adultHasMore=adultPagination(payload,items.length);renderAdultPagination();
+  $("adultResultsTitle").textContent="Search results";
+  if(status)status.textContent=items.length+" search results loaded.";
+ }catch(error){if(requestId===adultRequestSequence&&status)status.textContent="Search failed: "+error.message;}
+}
+async function loadMoreAdult(){
+ if(!adultHasMore)return;
+ const button=$("adultLoadMore"),status=$("adultStatus"),nextPage=adultCurrentPage+1,requestId=++adultRequestSequence;
+ if(button){button.disabled=true;button.textContent="Loading…";}
+ if(status)status.textContent="Loading more titles…";
+ try{
+  const payload=await adultRequest(adultPath(nextPage));if(requestId!==adultRequestSequence)return;
+  const items=adultRows(payload);renderAdultCards(items,true);
+  adultCurrentPage=nextPage;adultHasMore=adultPagination(payload,items.length);
+  renderAdultPagination();
+  if(status)status.textContent=items.length+" more titles loaded.";
+ }catch(error){if(status)status.textContent="Could not load more titles: "+error.message;if(button){button.disabled=false;button.textContent="Retry";}}
 }
 async function playAdultVideo(id){
  const status=$("adultStatus");if(status)status.textContent="Resolving video…";
@@ -508,11 +588,10 @@ async function playAdultVideo(id){
   const title=String(resolved.title||"Adult video");
   const stream=String(resolved.stream||resolved.streamUrl||resolved.playUrl||"");
   const allowed=stream.startsWith(ADULT_API_ROOT+"/stream/")||stream.startsWith("/api/adult/stream/");
-  const streamUrl=allowed?(stream.startsWith("/")?location.origin+stream:stream):ADULT_API_ROOT+"/stream/"+encodeURIComponent(id);
+  const streamUrl=allowed?(stream.startsWith("/")?"https://movie-api.shacks.tech"+stream:stream):ADULT_API_ROOT+"/stream/"+encodeURIComponent(id);
   const player=$("videoPlayer"),backdrop=$("playerModal");
   $("playerTitle").textContent=title;$("playerMessage").textContent="18+ restricted playback · UG SHACKS";
-  $("downloadMovie").hidden=true;
-  $("downloadMovie").removeAttribute("href");
+  $("downloadMovie").hidden=true;$("downloadMovie").removeAttribute("href");
   $("liveTvPlayer").hidden=true;$("youtubePlayer").hidden=true;player.hidden=false;player.src=streamUrl;player.load();backdrop.hidden=false;document.body.style.overflow="hidden";
   player.play().catch(()=>{});
   if(status)status.textContent="Playback opened.";
@@ -524,8 +603,9 @@ $("adultConfirmAge").onclick=()=>{
  if(activePage()==="adult")loadAdultDashboard();
 };
 $("adultLeave").onclick=()=>{sessionStorage.removeItem("yaka-adult-confirmed");$("adultAgeGate").hidden=true;document.body.style.overflow="";location.hash="#home";};
-$("adultRefresh").onclick=()=>{window.yakaAdultLoaded=false;loadAdultDashboard();};
-$("adultTrending").onclick=()=>{adultCurrentCategory="trending";window.yakaAdultLoaded=false;loadAdultDashboard();};
+$("adultRefresh").onclick=()=>{window.yakaAdultLoaded=false;adultRequestSequence++;loadAdultDashboard();};
+$("adultTrending").onclick=()=>{window.yakaAdultLoaded=false;adultRequestSequence++;adultCurrentCategory="trending";adultRequestMode="category";loadAdultDashboard();};
+$("adultLoadMore").onclick=loadMoreAdult;
 $("adultSearchForm").addEventListener("submit",event=>{event.preventDefault();searchAdult();});
 
 // Hash-based page navigation and a touch-friendly More menu.
