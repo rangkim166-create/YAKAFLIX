@@ -269,7 +269,11 @@ async function openDetails(item){
            const button=document.createElement("button");
            button.type="button";
            button.className="ug-episode-button";
-           const label=ep.code||("S"+String(ep.season||1).padStart(2,"0")+"E"+String(ep.episode||index+1).padStart(2,"0"));
+           const duplicateCode=ep.code&&episodes.filter(x=>x.code===ep.code).length>1;
+           const suffix=(ep.title||"").match(/(?:episode|ep)?\s*(\d+)\s*$/i);
+           const label=duplicateCode
+             ?"S"+String(ep.season||1).padStart(2,"0")+"E"+String(suffix?suffix[1]:index+1).padStart(2,"0")
+             :(ep.code||("S"+String(ep.season||1).padStart(2,"0")+"E"+String(ep.episode||index+1).padStart(2,"0")));
            button.textContent=label+" · "+(ep.title||("Episode "+(index+1)));
            button.addEventListener("click",()=>{
              const episodeTitle=(item.seriesTitle||item.title.split(" — ")[0])+" — "+label;
@@ -658,13 +662,12 @@ async function loadUGShacksCatalogue(){
     const response=await fetch("/api/ugshacks?limit=1000",{headers:{Accept:"application/json"}});
     const payload=await response.json();
     if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
-    const remote=(payload.titles||[]).map(row=>{
+    const rows=(payload.titles||[]).map(row=>{
       const isSeries=row.type==="Series";
-      const episodeMeta=[row.season?"S"+String(row.season).padStart(2,"0"):"",row.episode?"E"+String(row.episode).padStart(2,"0"):""].filter(Boolean).join("");
       const adult=row.adult===true||/\badult\b/i.test(row.category||"");
       const seriesTitle=row.seriesTitle||row.title;
       return {
-        id:row.id,title:isSeries&&episodeMeta?seriesTitle+" — "+episodeMeta:seriesTitle,
+        id:row.id,title:seriesTitle,
         year:"",genre:row.category||"UG SHACKS",type:row.type||"Movie",
         desc:row.description||"Catalogue listing supplied by UG SHACKS.",
         img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
@@ -672,12 +675,24 @@ async function loadUGShacksCatalogue(){
         duration:row.duration||"",cast:row.vj||"",source:"UG SHACKS",
         streamUrl:row.streamUrl,streamType:row.streamType||"video/mp4",
         downloadUrl:"https://movie-api.shacks.tech/download/"+row.providerId,
-        providerId:row.providerId,seriesCode:row.seriesCode,seriesTitle:seriesTitle,
+        providerId:row.providerId,seriesCode:isSeries?row.seriesCode:"",seriesTitle:seriesTitle,
         season:row.season,episode:row.episode,episodeCode:row.episodeCode,
         adult,quality:row.quality||"",size:row.size||"",
         rightsCredit:"UG SHACKS partner catalogue · VJ: "+(row.vj||"Not specified")
       };
     });
+    // The dashboard returns episode rows. Collapse each series_code into one shelf card;
+    // the details view loads its complete season/episode graph on demand.
+    const seriesCards=new Map(),remote=[];
+    for(const item of rows){
+      if(item.type==="Series"&&!item.adult){
+        const key=item.seriesCode||item.providerId;
+        if(!seriesCards.has(key)){
+          const card={...item,id:"ugshacks-series-"+key,title:item.seriesTitle||item.title};
+          seriesCards.set(key,card);remote.push(card);
+        }
+      }else remote.push(item);
+    }
     const known=new Set(catalogue.map(x=>String(x.id||"").toLowerCase()));
     remote.reverse().forEach(item=>{if(!known.has(String(item.id).toLowerCase()))catalogue.unshift(item)});
     renderRows();
