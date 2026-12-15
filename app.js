@@ -12,8 +12,8 @@ function channelInitials(title){return String(title||"TV").replace(/[^a-z0-9 ]/g
 function cardMarkup(item,index,progress){
  const title=escapeHTML(item.title),isTV=item.type==="Live TV";
  const art=isTV?'<div class="channel-art" aria-hidden="true"><span>'+channelInitials(item.title)+'</span><small>YAKAFLIX CHANNEL</small></div>':'<img class="poster-image" src="'+escapeHTML(item.img||"")+'" alt="'+title+'" loading="lazy" decoding="async">';
- const sub=isTV?(item.liveEmbedUrl?"Official player source · availability varies":"No in-app stream source yet"):[item.year,item.type,item.duration].filter(Boolean).map(escapeHTML).join(" · ");
- return '<article tabindex="0" role="button" class="poster-card vertical '+(isTV?"channel-card":"")+'" data-key="'+encodeURIComponent(itemKey(item))+'">'+art+(isTV?'<span class="channel-state '+(item.liveEmbedUrl?"has-source":"no-source")+'">'+(item.liveEmbedUrl?"PLAYER SOURCE":"NOT CONNECTED")+'</span>':'<button class="poster-play" aria-label="More about '+title+'">▶</button>')+'<div class="poster-name">'+title+'</div><p class="poster-sub">'+sub+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+Math.max(0,Math.min(100,Number(progress)||0))+'%"></span></div>':'')+'</article>';
+ const sub=isTV?(item.liveEmbedUrl?"Official embed candidate · playback not verified":"No in-app stream source yet"):[item.year,item.type,item.duration].filter(Boolean).map(escapeHTML).join(" · ");
+ return '<article tabindex="0" role="button" class="poster-card vertical '+(isTV?"channel-card":"")+'" data-key="'+encodeURIComponent(itemKey(item))+'">'+art+(isTV?'<span class="channel-state '+(item.liveEmbedUrl?"has-source":"no-source")+'">'+(item.liveEmbedUrl?"EMBED CANDIDATE":"NOT CONNECTED")+'</span>':'<button class="poster-play" aria-label="More about '+title+'">▶</button>')+'<div class="poster-name">'+title+'</div><p class="poster-sub">'+sub+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+Math.max(0,Math.min(100,Number(progress)||0))+'%"></span></div>':'')+'</article>';
 }
 function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=catalogue.find(x=>itemKey(x)===key)||ugandaTvChannels.find(x=>itemKey(x)===key)||internationalTvChannels.find(x=>itemKey(x)===key)||kidsZoneItems.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key);if(item&&item.type==="Live TV"){playLiveChannel(item);return;}if(item&&item.officialUrl){window.open(item.officialUrl,"_blank","noopener");return;}openDetails(item)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
 const internationalTvChannels=[
@@ -416,7 +416,7 @@ function showPage(){
  closeMobileNav();
  window.scrollTo({top:0,behavior:"auto"});
 }
-function closeMobileNav(){if(moreMenu)moreMenu.hidden=true;if(mobileMenu)mobileMenu.setAttribute("aria-expanded","false");}
+function closeMobileNav(){if(moreMenu)moreMenu.hidden=true;if(mobileMenu)mobileMenu.setAttribute("aria-expanded","false");if(desktopMore)desktopMore.setAttribute("aria-expanded","false");}
 function toggleMoreMenu(button){
  const open=moreMenu.hidden;moreMenu.hidden=!open;
  if(mobileMenu)mobileMenu.setAttribute("aria-expanded",String(open));
