@@ -25,8 +25,16 @@ function numberFrom(value) {
   return Number.isFinite(n)&&n>0?n:null;
 }
 function seasonFrom(node, hint) {
-  return numberFrom(node.season ?? node.season_number ?? node.seasonNo ??
-    node.seasonNumber ?? node.season_no ?? node.number ?? node.order ?? hint);
+  const explicit=numberFrom(node.season ?? node.season_number ?? node.seasonNo ??
+    node.seasonNumber ?? node.season_no);
+  if(explicit)return explicit;
+  const label=String(node.name||node.title||node.label||"").match(/season\s*(\d+)/i);
+  if(label)return Number(label[1]);
+  // "number"/"order" belongs to the season container only, not its episode rows.
+  if(Array.isArray(node.episodes)||Array.isArray(node.episode_list)||Array.isArray(node.episodeList)){
+    return numberFrom(node.number ?? node.order) || numberFrom(hint);
+  }
+  return numberFrom(hint);
 }
 function flatten(payload) {
   const found=new Map();
