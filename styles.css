@@ -1009,3 +1009,7 @@ footer p,footer small{font:400 11px Arial,sans-serif!important}
 
 /* Adult catalogue pagination */
 .adult-load-more{display:block;margin:4px auto 28px;min-width:150px}.adult-load-more[hidden]{display:none}
+
+
+/* UG SHACKS live channel artwork uses a TV landscape ratio */
+.channel-card .channel-poster{aspect-ratio:16/9!important;object-fit:cover!important;background:#202020!important}
