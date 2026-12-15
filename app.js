@@ -7,7 +7,14 @@ let saved=JSON.parse(localStorage.getItem("yakaflix-list")||"[]");
 let watched=JSON.parse(localStorage.getItem("yaka-progress")||"{}");
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2500)}
 function itemKey(item){return String(item.id||item.title)}
-function cardMarkup(item,index,progress){return '<article tabindex="0" role="button" class="poster-card vertical" data-key="'+encodeURIComponent(itemKey(item))+'"><img class="poster-image" src="'+item.img+'" alt="'+item.title.replace(/"/g,"&quot;")+'" loading="lazy"><button class="poster-play" aria-label="More about '+item.title.replace(/"/g,"&quot;")+'">▶</button><div class="poster-name">'+item.title+'</div><p class="poster-sub">'+item.year+' · '+item.type+' · '+item.duration+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+progress+'%"></span></div>':'')+'</article>'}
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char]));}
+function channelInitials(title){return String(title||"TV").replace(/[^a-z0-9 ]/gi," ").trim().split(/\s+/).filter(Boolean).slice(0,3).map(word=>word[0].toUpperCase()).join("")||"TV";}
+function cardMarkup(item,index,progress){
+ const title=escapeHTML(item.title),isTV=item.type==="Live TV";
+ const art=isTV?'<div class="channel-art" aria-hidden="true"><span>'+channelInitials(item.title)+'</span><small>YAKAFLIX CHANNEL</small></div>':'<img class="poster-image" src="'+escapeHTML(item.img||"")+'" alt="'+title+'" loading="lazy" decoding="async">';
+ const sub=isTV?(item.liveEmbedUrl?"Official player source · availability varies":"No in-app stream source yet"):[item.year,item.type,item.duration].filter(Boolean).map(escapeHTML).join(" · ");
+ return '<article tabindex="0" role="button" class="poster-card vertical '+(isTV?"channel-card":"")+'" data-key="'+encodeURIComponent(itemKey(item))+'">'+art+(isTV?'<span class="channel-state '+(item.liveEmbedUrl?"has-source":"no-source")+'">'+(item.liveEmbedUrl?"PLAYER SOURCE":"NOT CONNECTED")+'</span>':'<button class="poster-play" aria-label="More about '+title+'">▶</button>')+'<div class="poster-name">'+title+'</div><p class="poster-sub">'+sub+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+Math.max(0,Math.min(100,Number(progress)||0))+'%"></span></div>':'')+'</article>';
+}
 function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=catalogue.find(x=>itemKey(x)===key)||ugandaTvChannels.find(x=>itemKey(x)===key)||internationalTvChannels.find(x=>itemKey(x)===key)||kidsZoneItems.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key);if(item&&item.type==="Live TV"){playLiveChannel(item);return;}if(item&&item.officialUrl){window.open(item.officialUrl,"_blank","noopener");return;}openDetails(item)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
 const internationalTvChannels=[
  {id:"intl-zeeworld",title:"Zee World",url:"https://www.zeeworld.zeeafrica.tv/",language:"English-dubbed Indian dramas",publisher:"Zee Africa"}
@@ -56,36 +63,76 @@ function renderUgandaTv(){
 }
 renderUgandaTv();
 function filtered(items){return items.filter(x=>activeGenre==="All"||!x.genre||x.genre.toLowerCase().includes(activeGenre.toLowerCase()))}
-function renderDiscoveryRows(){
- const host=$("discoveryRows");if(!host)return;
+function cataloguePool(type){
  const q=$("searchInput").value.trim().toLowerCase();
- const pool=catalogue.filter(item=>{
-  const hay=[item.title,item.genre,item.type,item.cast,item.desc].join(" ").toLowerCase();
-  return (!q||hay.includes(q))&&(activeGenre==="All"||!item.genre||item.genre.toLowerCase().includes(activeGenre.toLowerCase()));
+ return catalogue.filter(item=>{
+  const text=[item.title,item.genre,item.type,item.cast,item.desc].join(" ").toLowerCase();
+  return (!q||text.includes(q))&&(!type||item.type===type)&&(activeGenre==="All"||!item.genre||item.genre.toLowerCase().includes(activeGenre.toLowerCase()));
  });
- const groups=[];
- const addGroup=(label,items)=>{const unique=[...new Map(items.map(x=>[itemKey(x),x])).values()];if(unique.length)groups.push({label,items:unique});};
- const vjs=new Map();
- pool.forEach(item=>{const vj=String(item.cast||"").trim();if(vj){if(!vjs.has(vj))vjs.set(vj,[]);vjs.get(vj).push(item);}});
- [...vjs.entries()].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).forEach(([vj,items])=>addGroup("Movies by "+vj,items));
- const categories=new Map();
- pool.forEach(item=>{const raw=String(item.genre||"").trim();if(!raw||raw.toLowerCase()==="ug shacks")return;const parts=raw.split(/[\\/|>]/).map(x=>x.trim()).filter(Boolean);const category=parts[parts.length-1];if(category&&category.length<55){if(!categories.has(category))categories.set(category,[]);categories.get(category).push(item);}});
- [...categories.entries()].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).forEach(([name,items])=>addGroup(name,items));
- [["Hollywood",/hollywood/i],["Nollywood",/nollywood/i],["Bollywood",/bollywood/i],["Cartoons & Animation",/cartoon|animation|animated/i],["Anime",/anime/i],["Ugandan & East African",/uganda|ugandan|east africa|kampala/i]].forEach(([label,re])=>addGroup(label,pool.filter(item=>re.test([item.genre,item.title,item.desc].join(" ")))));
- host.innerHTML="";
- groups.forEach(group=>{const section=document.createElement("section");section.className="row-section discovery-section";const heading=document.createElement("div");heading.className="row-title";const title=document.createElement("h2");title.textContent=group.label;const hint=document.createElement("span");hint.className="row-hint";hint.textContent=group.items.length+" titles";heading.append(title,hint);const row=document.createElement("div");row.className="poster-row";row.innerHTML=group.items.map((item,i)=>cardMarkup(item,i)).join("");section.append(heading,row);host.appendChild(section);bindCards(row);});
- host.hidden=!groups.length;
+}
+function renderGroupRows(hostId,groups){
+ const host=$(hostId);if(!host)return;
+ host.replaceChildren();
+ groups.filter(group=>group.items.length).forEach(group=>{
+  const section=document.createElement("section");section.className="row-section discovery-section";
+  const heading=document.createElement("div");heading.className="row-title";
+  const title=document.createElement("h2");title.textContent=group.label;
+  const hint=document.createElement("span");hint.className="row-hint";hint.textContent=group.items.length+" titles";
+  heading.append(title,hint);
+  const row=document.createElement("div");row.className="poster-row";
+  row.innerHTML=group.items.map((item,i)=>cardMarkup(item,i)).join("");
+  section.append(heading,row);host.appendChild(section);bindCards(row);
+ });
+ host.hidden=!groups.some(group=>group.items.length);
+}
+function groupByVj(items){
+ const map=new Map();
+ items.forEach(item=>{const name=String(item.cast||"").trim();if(!name)return;if(!map.has(name))map.set(name,[]);map.get(name).push(item);});
+ return [...map.entries()].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).map(([name,items])=>({label:"VJ "+name,items}));
+}
+function groupByCategory(items){
+ const map=new Map();
+ items.forEach(item=>{
+  const raw=String(item.genre||"").trim();if(!raw||/^ug shacks$/i.test(raw))return;
+  const parts=raw.split(/[\\/|>]/).map(x=>x.trim()).filter(Boolean);
+  const name=parts[parts.length-1];
+  if(!name||name.length>55||/^(latest|new|popular)$/i.test(name))return;
+  if(!map.has(name))map.set(name,[]);map.get(name).push(item);
+ });
+ return [...map.entries()].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).map(([label,items])=>({label,items}));
+}
+function renderDiscoveryRows(){
+ renderGroupRows("vjRows",groupByVj(cataloguePool().filter(x=>x.type!=="Live TV")));
+ renderGroupRows("movieCategoryRows",groupByCategory(cataloguePool("Movie")));
+ renderGroupRows("seriesCategoryRows",groupByCategory(cataloguePool("Series")));
+ const animationRe=/cartoon|animation|animated|anime/i;
+ renderGroupRows("animationRows",[{label:"Cartoons & Animation",items:cataloguePool().filter(x=>animationRe.test([x.title,x.genre,x.desc].join(" ")))}]);
+ const regionRe=/\\b(uganda|ugandan|east africa|kenya|kenyan|tanzania|tanzanian|rwanda|rwandan|burundi|ethiopia|kampala|luganda|swahili)\\b/i;
+ const regional=catalogue.filter(x=>x.type!=="Live TV"&&regionRe.test([x.title,x.genre,x.desc,x.country,x.language].join(" ")));
+ const eastRow=$("africaRow"),eastSection=$("africa"),empty=$("eastAfricaEmpty");
+ if(eastRow){eastRow.innerHTML=regional.map((x,i)=>cardMarkup(x,i)).join("");bindCards(eastRow);}
+ if(eastSection)eastSection.hidden=!regional.length;
+ if(empty)empty.hidden=regional.length>0;
 }
 function renderFeatureRows(){
  const q=$("searchInput").value.trim().toLowerCase();
  const pool=catalogue.filter(item=>{const hay=[item.title,item.genre,item.type,item.cast,item.desc].join(" ").toLowerCase();return (!q||hay.includes(q))&&(activeGenre==="All"||!item.genre||item.genre.toLowerCase().includes(activeGenre.toLowerCase()));});
- const dated=pool.filter(x=>x.addedAt).sort((a,b)=>new Date(b.addedAt)-new Date(a.addedAt));
- const newest=dated.length?dated.slice(0,24):pool.slice(0,24);
- const coming=pool.filter(x=>x.isComingSoon).sort((a,b)=>(a.releaseDate||"").localeCompare(b.releaseDate||""));
+ const dated=pool.filter(x=>x.addedAt&&Number.isFinite(Date.parse(x.addedAt))).sort((a,b)=>Date.parse(b.addedAt)-Date.parse(a.addedAt));
+ const newest=dated.slice(0,24);
+ const coming=pool.filter(x=>x.isComingSoon===true||(x.releaseDate&&Number.isFinite(Date.parse(x.releaseDate))&&Date.parse(x.releaseDate)>Date.now())).sort((a,b)=>(a.releaseDate||"").localeCompare(b.releaseDate||""));
  const render=(id,items)=>{const section=$(id+"Section"),row=$(id+"Row");if(!section||!row)return;section.hidden=!items.length;row.innerHTML=items.map((item,i)=>cardMarkup(item,i)).join("");bindCards(row);};
  render("new",newest);render("coming",coming);
 }
-function renderRows(){renderFeatureRows();["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");const items=filtered(catalogue.filter(x=>x.group.includes(group)));el.innerHTML=items.length?items.map((x,i)=>cardMarkup(x,i)).join(""):"<p class=\"catalogue-empty\">New titles will appear here when an authorised catalogue source is connected.</p>";bindCards(el)});renderSaved();renderContinue();renderDiscoveryRows();renderUgandaTv();renderInternationalTv();renderFreeCinema();renderKidsZone()}
+function renderRows(){
+ renderFeatureRows();
+ ["trending","movies","series"].forEach(group=>{
+  const el=$(group+"Row"),section=$(group);if(!el)return;
+  const items=filtered(catalogue.filter(x=>x.group.includes(group)));
+  el.innerHTML=items.map((x,i)=>cardMarkup(x,i)).join("");bindCards(el);
+  if(section)section.hidden=!items.length;
+ });
+ renderSaved();renderContinue();renderDiscoveryRows();renderUgandaTv();renderInternationalTv();renderFreeCinema();renderKidsZone();
+}
 function renderSaved(){const el=$("myListRow");el.innerHTML=saved.map(n=>catalogue.find(x=>itemKey(x)===n)||catalogue.find(x=>x.title===n)).filter(Boolean).map((x,i)=>cardMarkup(x,i)).join("");$("emptyList").hidden=saved.length>0;bindCards(el)}
 function renderContinue(){const entries=Object.entries(watched).filter(([title])=>catalogue.some(x=>x.title===title));$("continueSection").hidden=!entries.length;const el=$("continueRow");el.innerHTML=entries.map(([title,p],i)=>cardMarkup(catalogue.find(x=>x.title===title),i,p)).join("");bindCards(el)}
 function renderProfiles(){const el=$("profileChoices");el.innerHTML=profiles.map((p,i)=>'<button class="profile-choice '+(p===activeProfile?'selected':'')+'" data-profile="'+p+'"><span class="profile-icon">'+(p==="Kids"?"★":p[0])+'</span>'+p+(p===activeProfile?" ✓":"")+'</button>').join("");el.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>{activeProfile=b.dataset.profile;localStorage.setItem("yaka-profile",activeProfile);$("profileMenu").hidden=true;$("profileBtn").textContent=activeProfile[0];toast("Switched to "+activeProfile+" profile");renderProfiles()})}
@@ -337,19 +384,45 @@ async function openDetails(item){
  }
 }
 function closeDetails(){$("detailModal").hidden=true;document.body.style.overflow=""}
-function search(){const q=$("searchInput").value.trim().toLowerCase();if(!q){renderRows();return}["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");el.innerHTML=catalogue.filter(x=>x.group.includes(group)&&(x.title+" "+x.genre+" "+x.type+" "+x.cast+" "+x.desc).toLowerCase().includes(q)).map((x,i)=>cardMarkup(x,i)).join("");bindCards(el)});$("continueSection").hidden=true;renderDiscoveryRows()}
+function search(){renderRows();}
 $("closeModal").onclick=closeDetails;$("closePlayer").onclick=closePlayer;$("playerModal").addEventListener("click",e=>{if(e.target===$("playerModal"))closePlayer()});$("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))closeDetails()});document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePlayer();closeDetails();$("profileMenu").hidden=true;$("searchBar").hidden=true}});
 $("addList").onclick=()=>{if(!selected)return;const key=itemKey(selected);if(saved.includes(key)||saved.includes(selected.title)){saved=saved.filter(x=>x!==key&&x!==selected.title);toast("Removed from My List")}else{saved.push(key);toast("Added to My List")}localStorage.setItem("yakaflix-list",JSON.stringify(saved));$("addList").textContent=saved.includes(key)?"✓":"＋";renderSaved()};
 $("searchToggle").onclick=()=>{$("searchBar").hidden=!$("searchBar").hidden;if(!$("searchBar").hidden)$("searchInput").focus()};
 $("clearSearch").onclick=()=>{$("searchInput").value="";search()};$("searchInput").addEventListener("input",search);
-// Mobile navigation: one explicit state, close on navigation, hash changes, and outside taps.
-const mobileNav=$("mainNav"),mobileMenu=$("mobileMenu");
-function closeMobileNav(){mobileNav.classList.remove("open");mobileMenu.setAttribute("aria-expanded","false");}
-mobileMenu.setAttribute("aria-expanded","false");
-mobileMenu.onclick=()=>{const open=!mobileNav.classList.contains("open");mobileNav.classList.toggle("open",open);mobileMenu.setAttribute("aria-expanded",String(open));};
-mobileNav.querySelectorAll("a").forEach(link=>link.addEventListener("click",closeMobileNav));
-window.addEventListener("hashchange",closeMobileNav);
-document.addEventListener("click",e=>{if(!mobileNav.contains(e.target)&&!mobileMenu.contains(e.target))closeMobileNav();});
+// Hash-based page navigation and a touch-friendly More menu.
+const mobileMenu=$("mobileMenu"),moreMenu=$("moreMenu");
+const routeAliases={"tvHub":"live-tv","ugandaTv":"live-tv","internationalTv":"live-tv","africa":"east-africa","freeCinema":"free-cinema","kidsZone":"kids-zone","mylist":"my-list","seriesSection":"series"};
+const pageTitles={"home":"Home","movies":"Movies","series":"Series","live-tv":"Live TV","vj-zone":"VJ Zone","animation":"Animation & Anime","east-africa":"East Africa","free-cinema":"Free Cinema","kids-zone":"Kids Zone","my-list":"My List"};
+function activePage(){
+ const raw=decodeURIComponent(location.hash.replace(/^#/,""))||"home";
+ const route=routeAliases[raw]||raw;
+ return pageTitles[route]?route:"home";
+}
+function showPage(){
+ const route=activePage();
+ document.querySelectorAll(".page-view").forEach(page=>page.classList.toggle("active",page.dataset.page===route));
+ document.querySelectorAll("[data-route-link]").forEach(link=>link.classList.toggle("active",link.dataset.routeLink===route));
+ document.body.dataset.page=route;
+ document.title=(pageTitles[route]||"Home")+" | YAKAFLIX";
+ closeMobileNav();
+ window.scrollTo({top:0,behavior:"auto"});
+}
+function closeMobileNav(){if(moreMenu)moreMenu.hidden=true;if(mobileMenu)mobileMenu.setAttribute("aria-expanded","false");}
+if(mobileMenu){
+ mobileMenu.setAttribute("aria-expanded","false");
+ mobileMenu.onclick=()=>{const open=moreMenu.hidden;moreMenu.hidden=!open;mobileMenu.setAttribute("aria-expanded",String(open));};
+}
+const closeMore=$("closeMoreMenu");if(closeMore)closeMore.onclick=closeMobileNav;
+document.querySelectorAll("[data-route-link]").forEach(link=>link.addEventListener("click",closeMobileNav));
+window.addEventListener("hashchange",showPage);
+document.addEventListener("click",e=>{if(moreMenu&&!moreMenu.hidden&&!moreMenu.contains(e.target)&&!mobileMenu.contains(e.target))closeMobileNav();});
+if(!location.hash)history.replaceState(null,"","#home");
+showPage();
+$("tvCategoryTabs").querySelectorAll("[data-tv-filter]").forEach(button=>button.addEventListener("click",()=>{
+ const value=button.dataset.tvFilter;
+ $("tvCategoryTabs").querySelectorAll("[data-tv-filter]").forEach(x=>x.classList.toggle("active",x===button));
+ document.querySelectorAll(".tv-channel-section").forEach(section=>{section.hidden=value!=="all"&&section.dataset.tvKind!==value;});
+}));
 (function removeEscapedNewlineArtifacts(){
  const clean=root=>{const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode()){if(walker.currentNode.nodeValue.trim()==="\\\\n")nodes.push(walker.currentNode);}nodes.forEach(n=>n.remove());};
  clean(document.body);
@@ -357,12 +430,11 @@ document.addEventListener("click",e=>{if(!mobileNav.contains(e.target)&&!mobileM
 })();
 $("profileBtn").onclick=()=>{$("profileMenu").hidden=!$("profileMenu").hidden;renderProfiles()};
 $("manageProfiles").onclick=()=>toast("Profile management will be connected to secure user accounts.");
-$("kidsToggle").onclick=()=>{if(activeProfile!=="Kids"){activeProfile="Kids";localStorage.setItem("yaka-profile","Kids");$("profileBtn").textContent="K";renderProfiles();toast("Kids profile selected")}else toast("Kids profile is active")};
-$("kidsToggle").onclick=()=>{activeProfile="Kids";localStorage.setItem("yaka-profile","Kids");$("profileMenu").hidden=true;$("profileBtn").textContent="K";renderProfiles();document.getElementById("kidsZone").scrollIntoView({behavior:"smooth"});toast("Kids Zone opened. Choose an official kids channel.")};
+$("kidsToggle").onclick=()=>{activeProfile="Kids";localStorage.setItem("yaka-profile","Kids");$("profileMenu").hidden=true;$("profileBtn").textContent="K";renderProfiles();location.hash="#kids-zone";toast("Kids Zone opened.");};
 $("loginBtn").onclick=()=>toast("Sign-in and account creation will be connected with Supabase.");
 $("heroPlay").onclick=()=>{const first=catalogue.find(x=>x.type==="Movie"&&x.streamUrl)||catalogue.find(x=>x.streamUrl);if(first)openDetails(first);else toast("UG SHACKS catalogue is still loading. Please try again.");};
 $("modalPlay").onclick=()=>playTitle(selected);
-$("heroInfo").onclick=()=>toast("YAKAFLIX streams titles supplied by UG SHACKS.");
+$("heroInfo").onclick=()=>{location.hash="#movies";};
 $("genreChips").querySelectorAll("[data-genre]").forEach(b=>b.onclick=()=>{activeGenre=b.dataset.genre;$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x===b));renderRows()});
 $("clearGenre").onclick=()=>{$("searchInput").value="";activeGenre="All";$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x.dataset.genre==="All"));renderRows()};
 window.addEventListener("scroll",()=> $("topNav").classList.toggle("solid",window.scrollY>35));
@@ -475,7 +547,7 @@ async function loadUGShacksCatalogue(){
         id:row.id,title,year:"",genre:row.category||"UG SHACKS",type:row.type||"Movie",
         desc:row.description||"Catalogue listing supplied by UG SHACKS.",
         img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
-        group:isSeries?["trending","series","africa"]:["trending","movies","africa"],
+        group:(()=>{const regional=/\\b(uganda|ugandan|east africa|kenya|kenyan|tanzania|tanzanian|rwanda|rwandan|burundi|ethiopia|kampala|luganda|swahili)\\b/i.test([row.country,row.category,row.description,row.title,row.language].join(" "));return isSeries?(regional?["trending","series","africa"]:["trending","series"]):(regional?["trending","movies","africa"]:["trending","movies"]);})(),
         duration:row.duration||"",cast:row.vj||"",source:"UG SHACKS",
         addedAt:row.addedAt||row.createdAt||row.timestamp||"",releaseDate:row.releaseDate||"",isComingSoon:row.isComingSoon===true,
         streamUrl:row.streamUrl,downloadUrl:"https://movie-api.shacks.tech/download/"+row.providerId,
