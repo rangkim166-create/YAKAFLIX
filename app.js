@@ -686,10 +686,10 @@ async function loadUGShacksCatalogue(){
     // the details view loads its complete season/episode graph on demand.
     const seriesCards=new Map(),remote=[];
     for(const item of rows){
-      if(item.type==="Series"&&!item.adult){
-        const key=item.seriesCode||item.providerId;
+      if(item.type==="Series"){
+        const key=(item.adult?"adult:":"series:")+(item.seriesCode||item.providerId);
         if(!seriesCards.has(key)){
-          const card={...item,id:"ugshacks-series-"+key,title:item.seriesTitle||item.title};
+          const card={...item,id:"ugshacks-"+key,title:item.seriesTitle||item.title};
           seriesCards.set(key,card);remote.push(card);
         }
       }else remote.push(item);
