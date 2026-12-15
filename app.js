@@ -821,3 +821,45 @@ async function initYakaSupabase(){
 initYakaSupabase();
 loadUGShacksCatalogue();
 loadFreeSource("movies");
+
+
+/* Universal TV connection helper: use native remote playback where the browser exposes it,
+   otherwise provide honest device-level mirroring instructions. */
+(function setupUniversalTvConnect(){
+ const openBtn=document.getElementById("connectTvBtn");
+ const panel=document.getElementById("connectTvPanel");
+ const closeBtn=document.getElementById("closeConnectTv");
+ const nativeBtn=document.getElementById("nativeCastBtn");
+ const status=document.getElementById("tvConnectionStatus");
+ const media=document.getElementById("videoPlayer");
+ if(!openBtn||!panel||!media)return;
+ const remote=media.remote;
+ const supported=!!(remote&&typeof remote.prompt==="function");
+ if(supported)nativeBtn.hidden=false;
+ openBtn.addEventListener("click",()=>{
+   panel.hidden=!panel.hidden;
+   if(!panel.hidden){
+     const active=!!(media.remote&&media.remote.state&&media.remote.state!=="disconnected");
+     status.textContent=active?"A remote playback device is connected.":"Choose a connection method your TV supports.";
+     panel.scrollIntoView({block:"nearest",behavior:"smooth"});
+   }
+ });
+ if(closeBtn)closeBtn.addEventListener("click",()=>{panel.hidden=true;});
+ if(nativeBtn)nativeBtn.addEventListener("click",async()=>{
+   try{
+     if(!media.remote||typeof media.remote.prompt!=="function"){
+       status.textContent="Wireless playback selection is not supported in this browser. Use Screen Mirroring instructions below.";
+       return;
+     }
+     await media.remote.prompt();
+     status.textContent="TV playback device selected. If it does not start, check that the TV supports this browser's playback protocol.";
+   }catch(error){
+     status.textContent="No compatible playback device was selected. Try Smart View / Miracast or HDMI below.";
+   }
+ });
+ if(media.remote&&media.remote.addEventListener){
+   media.remote.addEventListener("connect",()=>{status.textContent="Connected to a remote playback device.";});
+   media.remote.addEventListener("connecting",()=>{status.textContent="Connecting to the TV…";});
+   media.remote.addEventListener("disconnect",()=>{status.textContent="Disconnected from the TV.";});
+ }
+})();

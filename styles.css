@@ -1098,3 +1098,26 @@ footer p,footer small{font:400 11px Arial,sans-serif!important}
   }
   #playerModal .player-bottom p{line-height:1.35!important}
 }
+
+
+/* Universal TV connection panel */
+.player-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.connect-tv-btn{border:1px solid #596273;background:#202632;color:#fff;border-radius:6px;padding:10px 13px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
+.connect-tv-btn:active,.connect-tv-btn:hover{background:#303b4d}
+.connect-tv-panel{padding:14px 18px 18px;background:#151922;border-top:1px solid #343c48;max-height:42vh;overflow:auto}
+.connect-tv-panel[hidden]{display:none!important}
+.connect-tv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.connect-tv-head strong{font-size:15px}
+.connect-tv-head p{margin:4px 0 0;color:#aab3c2;font-size:11px;line-height:1.4}
+.connect-tv-head button{border:0;background:#303846;color:#fff;border-radius:50%;width:30px;height:30px;font-size:15px;cursor:pointer}
+.tv-method{display:flex;flex-direction:column;gap:5px;width:100%;margin:8px 0;padding:11px 12px;border:1px solid #353f50;border-radius:7px;background:#1d2430;color:#fff;text-align:left}
+button.tv-method{cursor:pointer}
+.tv-method strong{font-size:12px}
+.tv-method span{font-size:11px;line-height:1.5;color:#c2cad5}
+.tv-fineprint{font-size:10px;line-height:1.5;color:#8994a5;margin:12px 0 0}
+@media(max-width:760px){
+ #playerModal .player-bottom{gap:9px;align-items:stretch}
+ #playerModal .player-actions{width:100%;justify-content:flex-start}
+ #playerModal .connect-tv-btn{min-height:38px}
+ #playerModal .connect-tv-panel{max-height:38dvh;padding:12px}
+}
