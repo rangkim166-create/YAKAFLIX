@@ -630,6 +630,26 @@ $("tvCategoryTabs").querySelectorAll("[data-tv-filter]").forEach(button=>button.
 $("profileBtn").onclick=()=>{$("profileMenu").hidden=!$("profileMenu").hidden;renderProfiles()};
 $("manageProfiles").onclick=()=>toast("Profile management will be connected to secure user accounts.");
 $("kidsToggle").onclick=()=>{activeProfile="Kids";localStorage.setItem("yaka-profile","Kids");$("profileMenu").hidden=true;$("profileBtn").textContent="K";renderProfiles();location.hash="#kids-zone";toast("Kids Zone opened.");};
+$("accountManage").onclick=()=>{
+  $("profileMenu").hidden=true;
+  if(!yakaUser){$("loginBtn").click();return;}
+  $("yakaAuthDialog").hidden=false;
+  $("authHeading").textContent="Your YAKAFLIX account";
+  $("authDescription").textContent=yakaUser.email||"Account signed in";
+  $("yakaAuthForm").hidden=true;
+  $("yakaAuthSwitch").hidden=true;
+  $("yakaSignOut").hidden=false;
+  document.body.style.overflow="hidden";
+};
+$("accountMyList").onclick=()=>{$("profileMenu").hidden=true;location.hash="#my-list";};
+$("accountSignOut").onclick=async()=>{
+  if(!yakaSupabase||!yakaUser)return;
+  const {error}=await yakaSupabase.auth.signOut();
+  if(error){toast("Could not sign out: "+error.message);return;}
+  yakaUser=null;updateAuthUI();$("profileMenu").hidden=true;
+  $("yakaAuthDialog").hidden=true;document.body.style.overflow="";
+  toast("You have signed out");
+};
 $("loginBtn").onclick=()=>toast("Sign-in and account creation will be connected with Supabase.");
 $("heroPlay").onclick=()=>{if(featuredItem)openDetails(featuredItem);else toast("The catalogue is still loading. Please try again.");};
 $("modalPlay").onclick=()=>playTitle(selected);
@@ -734,6 +754,15 @@ function updateAuthUI(){
   $("yakaSignOut").hidden=!signedIn;
   $("authHeading").textContent=signedIn?"Your YAKAFLIX account":"Welcome back";
   $("authDescription").textContent=signedIn?(yakaUser.email||"You are signed in."):"Sign in to keep your watchlist and profiles with you.";
+  const email=yakaUser?.email||"";
+  const name=email?email.split("@")[0]:"YAKAFLIX member";
+  const menuName=$("accountMenuName"),menuEmail=$("accountMenuEmail"),menuAvatar=$("accountMenuAvatar");
+  if(menuName)menuName.textContent=name;
+  if(menuEmail)menuEmail.textContent=signedIn?email:"Sign in to your account";
+  if(menuAvatar)menuAvatar.textContent=(email[0]||"Y").toUpperCase();
+  $("accountSignOut").hidden=!signedIn;
+  $("accountManage").textContent=signedIn?"Account settings":"Sign in / Create account";
+  $("profileBtn").setAttribute("aria-label",signedIn?"Account menu":"Sign in or create account");
 }
 async function loadUGShacksCatalogue(){
   const status=$("ugShacksStatus");
