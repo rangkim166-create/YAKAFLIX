@@ -10,39 +10,134 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="nav" id="topNav">
+<header class="nav app-nav" id="topNav">
 <a class="brand" href="#home" aria-label="YAKAFLIX home">YAKA<span>FLIX</span></a>
-<button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
-<nav id="mainNav"><a class="active" href="#home">Home</a><a href="#movies">Movies</a><a href="#seriesSection">Series</a><a href="#freeCinema">Free Cinema</a><a href="#kidsZone">Kids Zone</a><a href="#africa">East Africa</a><a href="#tvHub">TV & Channels</a><a href="#mylist">My List</a></nav>
-<div class="nav-right"><button class="search-icon" id="searchToggle" aria-label="Search">⌕</button><span class="kids-label">KIDS</span><button class="signin" id="loginBtn">Sign In</button><button class="avatar" id="profileBtn" aria-label="Choose profile">Y</button><div class="profile-menu" id="profileMenu" hidden><p>Who is watching?</p><div id="profileChoices"></div><button id="manageProfiles">Manage profiles</button><button id="kidsToggle">Kids experience: Off</button></div></div>
+<nav id="mainNav" class="primary-nav" aria-label="Primary navigation">
+<a href="#home" data-route-link="home">Home</a>
+<a href="#movies" data-route-link="movies">Movies</a>
+<a href="#series" data-route-link="series">Series</a>
+<a href="#live-tv" data-route-link="live-tv">Live TV</a>
+<a href="#east-africa" data-route-link="east-africa">East Africa</a>
+</nav>
+<div class="nav-right">
+<button class="search-icon" id="searchToggle" aria-label="Search">⌕</button>
+<button class="desktop-more" id="desktopMore" type="button" aria-controls="moreMenu" aria-expanded="false">More <span>⌄</span></button>
+<button class="signin" id="loginBtn">Sign In</button>
+<button class="avatar" id="profileBtn" aria-label="Choose profile">Y</button>
+<div class="profile-menu" id="profileMenu" hidden><p>Who is watching?</p><div id="profileChoices"></div><button id="manageProfiles">Manage profiles</button><button id="kidsToggle">Open Kids Zone</button></div>
+</div>
 </header>
+<nav class="mobile-tabbar" aria-label="Mobile navigation">
+<a href="#home" data-route-link="home"><span class="tab-icon">⌂</span><span>Home</span></a>
+<a href="#movies" data-route-link="movies"><span class="tab-icon">▣</span><span>Movies</span></a>
+<a href="#series" data-route-link="series"><span class="tab-icon">▤</span><span>Series</span></a>
+<a href="#live-tv" data-route-link="live-tv"><span class="tab-icon">◉</span><span>Live TV</span></a>
+<button id="mobileMenu" type="button" aria-controls="moreMenu" aria-expanded="false"><span class="tab-icon">☰</span><span>More</span></button>
+</nav>
+<div id="moreMenu" class="more-menu" hidden>
+<div class="more-menu-heading"><strong>Explore YAKAFLIX</strong><button type="button" id="closeMoreMenu" aria-label="Close menu">✕</button></div>
+<a href="#vj-zone" data-route-link="vj-zone">VJ Zone <span>Browse by narrator</span></a>
+<a href="#animation" data-route-link="animation">Animation & Anime <span>Cartoons and animated titles</span></a>
+<a href="#east-africa" data-route-link="east-africa">East Africa <span>Regional stories</span></a>
+<a href="#free-cinema" data-route-link="free-cinema">Free Cinema <span>Openly licensed films</span></a>
+<a href="#kids-zone" data-route-link="kids-zone">Kids Zone <span>Family and learning</span></a>
+<a href="#my-list" data-route-link="my-list">My List <span>Your saved titles</span></a>
+</div>
 <section class="search-bar" id="searchBar" hidden><input id="searchInput" type="search" placeholder="Titles, people, genres" autocomplete="off"><button id="clearSearch">✕</button></section>
-<main id="home">
+<main id="appMain">
+<section class="page-view active" id="page-home" data-page="home">
 <section class="hero">
 <div class="hero-backdrop"></div><div class="hero-vignette"></div>
 <div class="hero-copy"><p class="top-ten"><span>Y</span> YOUR NEXT WATCH STARTS HERE</p><p class="series-label">WELCOME TO</p>
 <h1>YAKA<br>FLIX</h1><div class="hero-meta"><span>Movies</span><span>Series</span><span>East African stories</span></div>
-<p class="hero-description">A home for movies and series from UG SHACKS. Browse available titles and play supported streams right here.</p>
-<div class="hero-actions"><button class="play-btn" id="heroPlay">▶ <span>Play</span></button><button class="info-btn" id="heroInfo">ⓘ <span>More Info</span></button></div>
-</div><div class="hero-rating">YAKAFLIX FEATURE</div>
+<p class="hero-description">Discover films and series from UG SHACKS and trusted open-film creators. Browse a catalogue built for your next watch.</p>
+<div class="hero-actions"><button class="play-btn" id="heroPlay">▶ <span>Play</span></button><button class="info-btn" id="heroInfo">ⓘ <span>Explore</span></button></div>
+</div><div class="hero-rating">YAKAFLIX · WATCH YOUR WORLD</div>
 </section>
-<div class="catalogue">
+<div class="page-content home-content">
 <section class="row-section" id="continueSection" hidden><div class="row-title"><h2>Continue Watching</h2><span class="row-hint">Pick up where you left off</span></div><div class="poster-row" id="continueRow"></div></section>
-<section class="row-section feature-row" id="newSection" hidden><div class="row-title"><h2>New on YAKAFLIX</h2><span class="row-hint">Fresh from the catalogue</span></div><div class="poster-row" id="newRow"></div></section>
-<section class="row-section feature-row" id="comingSection" hidden><div class="row-title"><h2>Coming Soon</h2><span class="row-hint">Upcoming releases</span></div><div class="poster-row" id="comingRow"></div></section>
-<section class="genre-tools"><div class="genre-heading"><h2>Browse by genre</h2><button id="clearGenre">Clear filter</button></div><div class="genre-chips" id="genreChips"><button class="genre-chip active" data-genre="All">All</button><button class="genre-chip" data-genre="Action">Action</button><button class="genre-chip" data-genre="Drama">Drama</button><button class="genre-chip" data-genre="Adventure">Adventure</button><button class="genre-chip" data-genre="Sci-Fi">Sci-Fi</button><button class="genre-chip" data-genre="Crime">Crime</button><button class="genre-chip" data-genre="Romance">Romance</button><button class="genre-chip" data-genre="Documentary">Documentary</button></div></section>
-<div id="discoveryRows" aria-label="Browse by VJ and category"></div>
-<section class="row-section" id="trending"><div class="row-title"><h2>Trending Now</h2><span class="row-hint">Explore all ›</span></div><div class="poster-row" id="trendingRow"></div></section>
-<section class="row-section" id="movies"><div class="row-title"><h2>Popular Movies</h2><span class="row-hint">Explore all ›</span></div><div class="poster-row" id="moviesRow"></div></section>
-<section class="row-section" id="africa"><div class="row-title"><h2>VJ Translated Movies</h2><span class="row-hint">UG SHACKS · <span id="ugShacksStatus">Connecting…</span></span></div><div class="poster-row" id="africaRow"></div></section>
-<section class="row-section" id="seriesSection"><div class="row-title"><h2>Series</h2><span class="row-hint">Browse available episodes</span></div><div class="poster-row" id="seriesRow"></div></section>
-<section class="row-section" id="freeCinema"><div class="row-title"><h2>Free Cinema</h2><span class="row-hint">Openly licensed films · official creator uploads</span></div><div class="poster-row" id="freeCinemaRow"></div></section>
-<section class="row-section kids-zone" id="kidsZone"><div class="kids-zone-heading"><div><span class="kids-kicker">YAKAFLIX FAMILY</span><h2>Kids Zone</h2><p>Cartoons, stories and learning from official kids channels.</p></div><span class="kids-star">★</span></div><div class="poster-row" id="kidsZoneRow"></div></section>
-<section class="row-section" id="tvHub"><div class="row-title"><h2>TV & Channels</h2><span class="row-hint">Watch live inside YAKAFLIX</span></div><div class="tv-hub-grid"><a href="#ugandaTv">Ugandan TV</a><a href="#internationalTv">International TV</a></div></section>
-<section class="row-section" id="ugandaTv"><div class="row-title"><h2>Ugandan TV Channels 🇺🇬</h2><span class="row-hint" id="ugandaTvStatus">Official broadcaster viewing pages</span></div><div class="poster-row" id="ugandaTvRow"></div></section>
-<section class="row-section" id="internationalTv"><div class="row-title"><h2>International Entertainment</h2><span class="row-hint">Official channel websites</span></div><div class="poster-row" id="internationalTvRow"></div></section>
-<section class="row-section" id="mylist"><div class="row-title"><h2>My List</h2></div><div class="empty-list" id="emptyList">Your saved titles will appear here when you sign in.</div><div class="poster-row" id="myListRow"></div></section>
+<section class="row-section feature-row" id="newSection" hidden><div class="row-title"><h2>New on YAKAFLIX</h2><span class="row-hint">Recently added · dated catalogue entries</span></div><div class="poster-row" id="newRow"></div></section>
+<section class="row-section feature-row" id="comingSection" hidden><div class="row-title"><h2>Coming Soon</h2><span class="row-hint">Confirmed upcoming titles</span></div><div class="poster-row" id="comingRow"></div></section>
+<section class="row-section" id="trending"><div class="row-title"><h2>Discover on YAKAFLIX</h2><a class="row-link" href="#movies">Browse movies <span>→</span></a></div><div class="poster-row" id="trendingRow"></div><button class="load-more" id="moreTrending" hidden>Load more</button></section>
+<div class="home-quick-links">
+<a href="#vj-zone"><span>VJ</span><strong>VJ Zone</strong><small>Browse narrated titles</small></a>
+<a href="#animation"><span>✦</span><strong>Animation</strong><small>Cartoons and anime</small></a>
+<a href="#live-tv"><span>TV</span><strong>Live TV</strong><small>Channel guide</small></a>
+<a href="#free-cinema"><span>▶</span><strong>Free Cinema</strong><small>Open-film collection</small></a>
 </div>
+</div>
+</section>
+
+<section class="page-view" id="page-movies" data-page="movies">
+<div class="page-content">
+<header class="page-heading"><p class="eyebrow">THE MOVIE LIBRARY</p><h1>Movies</h1><p>Explore the catalogue by genre and find your next film.</p><p class="catalogue-status">UG SHACKS catalogue: <span id="ugShacksStatus">Connecting…</span></p></header>
+<section class="genre-tools"><div class="genre-heading"><h2>Browse by genre</h2><button id="clearGenre">Clear filters</button></div><div class="genre-chips" id="genreChips"><button class="genre-chip active" data-genre="All">All</button><button class="genre-chip" data-genre="Action">Action</button><button class="genre-chip" data-genre="Drama">Drama</button><button class="genre-chip" data-genre="Adventure">Adventure</button><button class="genre-chip" data-genre="Sci-Fi">Sci-Fi</button><button class="genre-chip" data-genre="Crime">Crime</button><button class="genre-chip" data-genre="Romance">Romance</button><button class="genre-chip" data-genre="Documentary">Documentary</button></div></section>
+<section class="row-section" id="movies"><div class="row-title"><h2>All Movies</h2><span class="row-hint">From connected catalogue sources</span></div><div class="poster-row" id="moviesRow"></div><button class="load-more" id="moreMovies" hidden>Load more movies</button></section>
+<div id="movieCategoryRows" class="dynamic-rows"></div>
+</div>
+</section>
+
+<section class="page-view" id="page-series" data-page="series">
+<div class="page-content">
+<header class="page-heading"><p class="eyebrow">SEASON BY SEASON</p><h1>Series</h1><p>Browse available series and open a title to choose its season and episode.</p></header>
+<section class="row-section" id="seriesSection"><div class="row-title"><h2>Available Series</h2><span class="row-hint">Seasons and episodes where supplied</span></div><div class="poster-row" id="seriesRow"></div><button class="load-more" id="moreSeries" hidden>Load more series</button></section>
+<div id="seriesCategoryRows" class="dynamic-rows"></div>
+</div>
+</section>
+
+<section class="page-view" id="page-vj-zone" data-page="vj-zone">
+<div class="page-content">
+<header class="page-heading"><p class="eyebrow">UG SHACKS COLLECTIONS</p><h1>VJ Zone</h1><p>Find narrated movies using the VJ information supplied with each catalogue title.</p></header>
+<div id="vjRows" class="dynamic-rows"></div>
+</div>
+</section>
+
+<section class="page-view" id="page-animation" data-page="animation">
+<div class="page-content">
+<header class="page-heading"><p class="eyebrow">ANIMATED STORIES</p><h1>Animation & Anime</h1><p>Cartoons, anime and animated movies identified from the catalogue metadata.</p></header>
+<div id="animationRows" class="dynamic-rows"></div>
+</div>
+</section>
+
+<section class="page-view" id="page-east-africa" data-page="east-africa">
+<div class="page-content">
+<header class="page-heading"><p class="eyebrow">REGIONAL STORIES</p><h1>East Africa</h1><p>Titles carrying Uganda or East African country, language or regional metadata.</p></header>
+<section class="row-section" id="africa"><div class="row-title"><h2>Ugandan & East African Titles</h2><span class="row-hint">Region-tagged catalogue entries</span></div><div class="poster-row" id="africaRow"></div><button class="load-more" id="moreEastAfrica" hidden>Load more regional titles</button></section>
+<p class="empty-page-state" id="eastAfricaEmpty" hidden>No titles in the current catalogue are tagged with East African metadata yet.</p>
+</div>
+</section>
+
+<section class="page-view" id="page-live-tv" data-page="live-tv">
+<div class="page-content">
+<header class="page-heading tv-heading" id="tvHub"><p class="eyebrow">CHANNEL GUIDE</p><h1>Live TV</h1><p>Choose a channel to open its available official player inside YAKAFLIX. Stream access and embedding depend on each broadcaster.</p><div class="tv-page-meta"><span class="live-indicator"></span><span>One in-page player · no channel-site navigation</span></div></header>
+<div class="tv-category-tabs" id="tvCategoryTabs" role="group" aria-label="Filter TV channels">
+<button class="active" type="button" data-tv-filter="all">All channels</button><button type="button" data-tv-filter="uganda">Ugandan TV</button><button type="button" data-tv-filter="international">International</button>
+</div>
+<section class="row-section tv-channel-section" id="ugandaTv" data-tv-kind="uganda"><div class="row-title"><h2>Ugandan Channels 🇺🇬</h2><span class="row-hint" id="ugandaTvStatus">Official channel player sources · availability varies</span></div><div class="poster-row channel-grid" id="ugandaTvRow"></div></section>
+<section class="row-section tv-channel-section" id="internationalTv" data-tv-kind="international"><div class="row-title"><h2>International Channels</h2><span class="row-hint">Official channel source · availability varies</span></div><div class="poster-row channel-grid" id="internationalTvRow"></div></section>
+<p class="empty-page-state">A channel appears here only when its official viewing page or player source is known. A listed player may still be blocked by the broadcaster or unavailable in your region.</p>
+</div>
+</section>
+
+<section class="page-view" id="page-free-cinema" data-page="free-cinema">
+<div class="page-content">
+<header class="page-heading"><p class="eyebrow">OPEN FILM COLLECTION</p><h1>Free Cinema</h1><p>Films with openly published viewing sources. Creator credits and licence conditions remain attached to each title.</p></header>
+<section class="row-section" id="freeCinema"><div class="row-title"><h2>Openly Licensed Films</h2><span class="row-hint">Official creator uploads</span></div><div class="poster-row" id="freeCinemaRow"></div></section>
+</div>
+</section>
+
+<section class="page-view" id="page-kids-zone" data-page="kids-zone">
+<div class="page-content">
+<section class="row-section kids-zone" id="kidsZone"><div class="kids-zone-heading"><div><span class="kids-kicker">YAKAFLIX FAMILY</span><h1>Kids Zone</h1><p>Selected official kids channels and openly licensed family animation.</p></div><span class="kids-star">★</span></div><div class="poster-row" id="kidsZoneRow"></div></section>
+</div>
+</section>
+
+<section class="page-view" id="page-my-list" data-page="my-list">
+<div class="page-content">
+<header class="page-heading"><p class="eyebrow">YOUR COLLECTION</p><h1>My List</h1><p>Keep the titles you want to watch next in one place.</p></header>
+<section class="row-section" id="mylist"><div class="row-title"><h2>Saved Titles</h2></div><div class="empty-list" id="emptyList">Your saved titles will appear here when you add them.</div><div class="poster-row" id="myListRow"></div></section>
+</div>
+</section>
 </main>
 <footer><a class="brand" href="#home">YAKA<span>FLIX</span></a><p>Stories without borders.</p><small>© <span id="year"></span> YAKAFLIX. All rights reserved.</small><small class="disclaimer">Catalogue supplied by UG SHACKS · Stream availability depends on the provider</small></footer>
 <div class="modal-backdrop" id="detailModal" hidden><section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeModal" aria-label="Close">✕</button><div class="modal-image" id="modalImage"></div><div class="modal-content"><div class="modal-actions"><button class="play-btn" id="modalPlay">▶ <span>Play</span></button><button class="round-btn" id="addList" aria-label="Add to My List">＋</button></div><div class="title-summary"><p class="modal-match">98% Match <span id="modalYear"></span> <span class="age">16+</span></p><h2 id="modalTitle"></h2><p id="modalDescription"></p></div><div class="detail-tabs" role="tablist" aria-label="Title sections"><button class="detail-tab active" id="tabEpisodes" role="tab" aria-selected="true" data-panel="panelEpisodes">Episodes</button><button class="detail-tab" id="tabTrailers" role="tab" aria-selected="false" data-panel="panelTrailers">Trailers & More</button><button class="detail-tab" id="tabSimilar" role="tab" aria-selected="false" data-panel="panelSimilar">More Like This</button></div><div class="detail-panels" id="detailPanels"><section class="detail-panel active" id="panelEpisodes" role="tabpanel" aria-labelledby="tabEpisodes"><div class="episode-tools" id="episodeTools" hidden><h3>Seasons & episodes</h3><div class="episode-list" id="episodeList">Loading episode information…</div></div></section><section class="detail-panel" id="panelTrailers" role="tabpanel" aria-labelledby="tabTrailers" hidden><div class="extras-panel"><h3>Trailers & More</h3><p id="extrasMessage">Trailers, clips and bonus videos will appear here when the catalogue provider supplies them.</p></div></section><section class="detail-panel" id="panelSimilar" role="tabpanel" aria-labelledby="tabSimilar" hidden><div class="similar-grid" id="similarGrid"></div></section></div></div></section></div>
@@ -51,6 +146,7 @@
     <div class="player-top"><div><span class="player-kicker">YAKAFLIX PLAYER</span><h2 id="playerTitle">Now playing</h2></div><button id="closePlayer" class="close-player" aria-label="Close player">✕</button></div>
     <video id="videoPlayer" controls playsinline preload="metadata"></video>
     <iframe id="liveTvPlayer" title="Live television channel" hidden allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div id="livePlayerNotice" class="live-player-notice" hidden><span class="live-notice-icon">TV</span><strong>Official in-app stream not connected</strong><p>YAKAFLIX will not send you to another website or substitute an unverified feed. This channel needs an authorised embeddable player.</p></div>
     <iframe id="youtubePlayer" title="Official video player" hidden allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div class="player-bottom"><p id="playerMessage">Playback is available for titles with an authorised video source.</p><a id="downloadMovie" class="download-btn" hidden download>↓ Download</a></div>
   </div>
