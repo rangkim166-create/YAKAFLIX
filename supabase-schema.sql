@@ -33,6 +33,12 @@ create table if not exists public.titles (
   updated_at timestamptz not null default now()
 );
 
+-- Private bucket for YAKAFLIX-owned or licensed video files.
+-- Store object paths (not public URLs or provider URLs) in video_assets.playback_url.
+insert into storage.buckets (id, name, public)
+values ('yakaflix-media', 'yakaflix-media', false)
+on conflict (id) do update set public = false;
+
 create table if not exists public.video_assets (
   id uuid primary key default gen_random_uuid(),
   title_id uuid not null references public.titles(id) on delete cascade,
@@ -85,6 +91,8 @@ create table if not exists public.payment_transactions (
   created_at timestamptz not null default now(),
   verified_at timestamptz
 );
+
+comment on column public.video_assets.playback_url is 'Private Storage object path inside yakaflix-media, e.g. movies/example/title.mp4. Never store a public provider URL here.';
 
 create index if not exists titles_published_idx on public.titles(is_published, created_at desc);
 create index if not exists assets_title_kind_idx on public.video_assets(title_id, asset_kind) where is_active;
