@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://movie-api.shacks.tech" crossorigin>
 <title>YAKAFLIX — Watch your world</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -48,11 +48,14 @@
 <section class="page-view active" id="page-home" data-page="home">
 <section class="hero">
 <div class="hero-backdrop"></div><div class="hero-vignette"></div>
-<div class="hero-copy"><p class="top-ten"><span>Y</span> YOUR NEXT WATCH STARTS HERE</p><p class="series-label">WELCOME TO</p>
-<h1>YAKA<br>FLIX</h1><div class="hero-meta"><span>Movies</span><span>Series</span><span>East African stories</span></div>
-<p class="hero-description">Discover films and series from UG SHACKS and trusted open-film creators. Browse a catalogue built for your next watch.</p>
-<div class="hero-actions"><button class="play-btn" id="heroPlay">▶ <span>Play</span></button><button class="info-btn" id="heroInfo">ⓘ <span>Explore</span></button></div>
-</div><div class="hero-rating">YAKAFLIX · WATCH YOUR WORLD</div>
+<div class="hero-copy">
+<p class="top-ten"><span>Y</span> THE YAKAFLIX PREMIERE</p>
+<p class="series-label" id="heroKicker">TONIGHT'S PICK</p>
+<h1 id="heroTitle">Stories worth staying in for.</h1>
+<div class="hero-meta" id="heroMeta"><span>Movies</span><span>Series</span><span>East African stories</span></div>
+<p class="hero-description" id="heroDescription">A hand-picked place to begin. Discover something worth watching.</p>
+<div class="hero-actions"><button class="play-btn" id="heroPlay">▶ <span>View title</span></button><button class="info-btn" id="heroInfo">ⓘ <span>Details</span></button></div>
+</div><div class="hero-rating" id="heroCredit">YAKAFLIX · WATCH YOUR WORLD</div>
 </section>
 <div class="page-content home-content">
 <section class="row-section" id="continueSection" hidden><div class="row-title"><h2>Continue Watching</h2><span class="row-hint">Pick up where you left off</span></div><div class="poster-row" id="continueRow"></div></section>
