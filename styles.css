@@ -1016,3 +1016,23 @@ footer p,footer small{font:400 11px Arial,sans-serif!important}
 
 /* Free catalogue and audio-language labels */
 .content-badge{display:inline-flex;align-items:center;margin:5px 5px 0 0;padding:3px 6px;border-radius:3px;font-size:9px;font-weight:800;letter-spacing:.45px;line-height:1.2}.free-badge{background:#176b3a;color:#fff}.language-badge{background:#343434;color:#eee;border:1px solid #666}
+
+
+/* Top-left navigation drawer: keeps the main header clean on phones and desktop. */
+.mobile-menu{display:grid;place-items:center;order:0;flex:0 0 38px;width:38px;height:38px;padding:0;border:1px solid rgba(255,255,255,.2);border-radius:6px;background:rgba(20,20,20,.72);color:#fff;font-size:23px;line-height:1;cursor:pointer}
+.nav{gap:15px}
+.menu-scrim{position:fixed;z-index:39;inset:68px 0 0;background:rgba(0,0,0,.62);backdrop-filter:blur(2px)}
+.more-menu{position:fixed;z-index:40;top:68px;left:0;bottom:0;width:min(330px,88vw);overflow-y:auto;background:#111;border-right:1px solid #333;box-shadow:14px 0 40px rgba(0,0,0,.45);padding:0 16px 28px;overscroll-behavior:contain}
+.more-menu-head{display:flex;align-items:center;justify-content:space-between;padding:22px 4px 18px;border-bottom:1px solid #333}
+.more-menu-head>div{display:flex;flex-direction:column;gap:3px}
+.more-menu-head strong{font:800 21px Outfit,sans-serif;letter-spacing:-.5px;color:#fff}
+.menu-kicker{font-size:9px;letter-spacing:2px;color:#e50914;font-weight:800}
+.more-menu-head button{width:34px;height:34px;border:0;border-radius:50%;background:#292929;color:#fff;font-size:16px;cursor:pointer}
+.menu-links{display:flex;flex-direction:column;gap:3px;padding-top:12px}
+.menu-links a{display:flex;align-items:center;gap:14px;min-height:44px;padding:8px 11px;border-radius:6px;color:#ddd;text-decoration:none;font-size:14px;font-weight:600}
+.menu-links a>span{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:5px;background:#242424;color:#eee;font-size:12px;font-weight:800}
+.menu-links a:hover,.menu-links a.active{background:#292929;color:#fff}
+.menu-links a.active>span{background:#e50914;color:#fff}
+.menu-links .adult-nav-link{color:#ffb4b4}
+.menu-divider{padding:17px 11px 6px;color:#777;font-size:9px;font-weight:800;letter-spacing:1.7px}
+@media(max-width:760px){.nav{height:60px;gap:11px}.mobile-menu{display:grid;order:0}.menu-scrim{inset:60px 0 0}.more-menu{top:60px;width:min(310px,88vw)}.nav-right{gap:11px}.brand{font-size:24px}}

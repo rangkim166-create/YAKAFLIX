@@ -574,7 +574,7 @@ $("adultLoadMore").onclick=loadMoreAdult;
 $("adultSearchForm").addEventListener("submit",event=>{event.preventDefault();searchAdult();});
 
 // Hash-based page navigation and a touch-friendly More menu.
-const mobileMenu=$("mobileMenu"),desktopMore=$("desktopMore"),moreMenu=$("moreMenu");
+const mobileMenu=$("mobileMenu"),desktopMore=$("desktopMore"),moreMenu=$("moreMenu"),menuScrim=$("menuScrim");
 const routeAliases={"tvHub":"live-tv","ugandaTv":"live-tv","internationalTv":"live-tv","africa":"east-africa","freeCinema":"free-cinema","kidsZone":"kids-zone","mylist":"my-list","seriesSection":"series"};
 const pageTitles={"home":"Home","movies":"Movies","series":"Series","live-tv":"Live TV","vj-zone":"VJ Zone","animation":"Animation & Anime","east-africa":"East Africa","free-cinema":"Free Cinema","kids-zone":"Kids Zone","my-list":"My List","adult":"18+ Adult"};
 function activePage(){
@@ -599,10 +599,10 @@ function showPage(){
  closeMobileNav();
  window.scrollTo({top:0,behavior:"auto"});
 }
-function closeMobileNav(){if(moreMenu)moreMenu.hidden=true;if(mobileMenu)mobileMenu.setAttribute("aria-expanded","false");if(desktopMore)desktopMore.setAttribute("aria-expanded","false");}
+function closeMobileNav(){if(moreMenu)moreMenu.hidden=true;if(menuScrim)menuScrim.hidden=true;if(mobileMenu){mobileMenu.setAttribute("aria-expanded","false");mobileMenu.setAttribute("aria-label","Open navigation menu");}if(desktopMore)desktopMore.setAttribute("aria-expanded","false");}
 function toggleMoreMenu(button){
- const open=moreMenu.hidden;moreMenu.hidden=!open;
- if(mobileMenu)mobileMenu.setAttribute("aria-expanded",String(open));
+ const open=moreMenu.hidden;moreMenu.hidden=!open;if(menuScrim)menuScrim.hidden=!open;
+ if(mobileMenu){mobileMenu.setAttribute("aria-expanded",String(open));mobileMenu.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");}
  if(desktopMore)desktopMore.setAttribute("aria-expanded",String(open));
 }
 if(mobileMenu){mobileMenu.setAttribute("aria-expanded","false");mobileMenu.onclick=()=>toggleMoreMenu(mobileMenu);}

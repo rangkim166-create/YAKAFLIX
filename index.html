@@ -11,20 +11,8 @@
 </head>
 <body>
 <header class="nav app-nav" id="topNav">
+<button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open navigation menu" aria-controls="moreMenu" aria-expanded="false">☰</button>
 <a class="brand" href="#home" aria-label="YAKAFLIX home">YAKA<span>FLIX</span></a>
-<nav id="mainNav" class="primary-nav" aria-label="Primary navigation">
-<a href="#home" data-route-link="home">Home</a>
-<a href="#movies" data-route-link="movies">Movies</a>
-<a href="#series" data-route-link="series">Series</a>
-<a href="#vj-zone" data-route-link="vj-zone">VJ Zone</a>
-<a href="#animation" data-route-link="animation">Animation</a>
-<a href="#east-africa" data-route-link="east-africa">East Africa</a>
-<a href="#live-tv" data-route-link="live-tv">Live TV</a>
-<a href="#free-cinema" data-route-link="free-cinema">Free Cinema</a>
-<a href="#kids-zone" data-route-link="kids-zone">Kids</a>
-<a href="#my-list" data-route-link="my-list">My List</a>
-<a href="#adult" data-route-link="adult" class="adult-nav-link">18+</a>
-</nav>
 <div class="nav-right">
 <button class="search-icon" id="searchToggle" aria-label="Search">⌕</button>
 <button class="signin" id="loginBtn">Sign In</button>
@@ -32,6 +20,25 @@
 <div class="profile-menu" id="profileMenu" hidden><p>Who is watching?</p><div id="profileChoices"></div><button id="manageProfiles">Manage profiles</button><button id="kidsToggle">Open Kids Zone</button></div>
 </div>
 </header>
+<div class="menu-scrim" id="menuScrim" hidden></div>
+<aside class="more-menu" id="moreMenu" aria-label="YAKAFLIX navigation" hidden>
+  <div class="more-menu-head"><div><span class="menu-kicker">EXPLORE</span><strong>YAKAFLIX</strong></div><button id="closeMoreMenu" type="button" aria-label="Close menu">✕</button></div>
+  <nav class="menu-links" aria-label="All sections">
+    <a href="#home" data-route-link="home"><span>⌂</span>Home</a>
+    <a href="#movies" data-route-link="movies"><span>▣</span>Movies</a>
+    <a href="#series" data-route-link="series"><span>▤</span>Series</a>
+    <a href="#live-tv" data-route-link="live-tv"><span>◉</span>Live TV</a>
+    <div class="menu-divider">DISCOVER</div>
+    <a href="#vj-zone" data-route-link="vj-zone"><span>VJ</span>VJ Zone</a>
+    <a href="#animation" data-route-link="animation"><span>✦</span>Animation & Anime</a>
+    <a href="#east-africa" data-route-link="east-africa"><span>⌖</span>East Africa</a>
+    <a href="#free-cinema" data-route-link="free-cinema"><span>▶</span>Free Cinema</a>
+    <a href="#kids-zone" data-route-link="kids-zone"><span>★</span>Kids Zone</a>
+    <div class="menu-divider">YOUR SPACE</div>
+    <a href="#my-list" data-route-link="my-list"><span>＋</span>My List</a>
+    <a href="#adult" data-route-link="adult" class="adult-nav-link"><span>18+</span>Adult</a>
+  </nav>
+</aside>
 <section class="search-bar" id="searchBar" hidden><input id="searchInput" type="search" placeholder="Titles, people, genres" autocomplete="off"><button id="clearSearch">✕</button></section>
 <main id="appMain">
 <section class="page-view active" id="page-home" data-page="home">
