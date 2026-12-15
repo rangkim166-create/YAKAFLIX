@@ -279,7 +279,7 @@ $("profileBtn").onclick=()=>{$("profileMenu").hidden=!$("profileMenu").hidden;re
 $("manageProfiles").onclick=()=>toast("Profile management will be connected to secure user accounts.");
 $("kidsToggle").onclick=()=>{if(activeProfile!=="Kids"){activeProfile="Kids";localStorage.setItem("yaka-profile","Kids");$("profileBtn").textContent="K";renderProfiles();toast("Kids profile selected")}else toast("Kids profile is active")};
 $("loginBtn").onclick=()=>toast("Sign-in and account creation will be connected with Supabase.");
-$("heroPlay").onclick=()=>{if(yakaDemoFilm)openDetails(yakaDemoFilm);else toast("The YAKAFLIX player is loading its open-film test.");};
+$("heroPlay").onclick=()=>{if(yakaOpenCinemaTitles.length)openDetails(yakaOpenCinemaTitles[0]);else toast("Open Cinema is loading.");};
 $("modalPlay").onclick=()=>playTitle(selected);
 $("heroInfo").onclick=()=>toast("YAKAFLIX is preparing its first authorised titles.");
 $("genreChips").querySelectorAll("[data-genre]").forEach(b=>b.onclick=()=>{activeGenre=b.dataset.genre;$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x===b));renderRows()});
@@ -506,29 +506,62 @@ async function loadPearlPixCatalogue(){
   }
 }
 
-let yakaDemoFilm=null;
-function loadYakaOpenMovieDemo(){
-  // Blender Foundation's Big Buck Bunny is released under CC BY 3.0.
-  // This is a public test title, not a MunoWatch/PearlPlay/PearlPix import.
-  yakaDemoFilm={
-    id:"yaka-open-movie-big-buck-bunny",
+const yakaOpenCinemaTitles=[
+  {
+    id:"open-bbb-2008",
     title:"Big Buck Bunny",
     year:"2008",
     genre:"Animation · Comedy · Family",
     type:"Movie",
-    desc:"A good-natured rabbit enjoys a sunny forest day until three mischievous rodents disturb the peace. This full open short film is included as YAKAFLIX's real playback test. © 2008 Blender Foundation / www.bigbuckbunny.org. Licensed under Creative Commons Attribution 3.0; the film's original credits are retained.",
+    desc:"A gentle giant bunny enjoys a sunny day in the forest until three mischievous rodents disturb the peace. Open movie by the Blender Foundation.",
     img:"https://peach.blender.org/wp-content/uploads/2007/12/poster_bunny_crop.jpg",
     group:["trending","movies"],
-    duration:"10 min",
-    source:"Blender Foundation",
-    rightsCredit:"© 2008 Blender Foundation / www.bigbuckbunny.org · CC BY 3.0",
-    streamUrl:"https://uploads.video-commander.com/sample/BigBuckBunny.mp4",
-    fallbackStreamUrl:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    duration:"9 min 56 sec",
+    source:"Open Cinema · Blender Foundation",
+    rightsCredit:"© 2008 Blender Foundation / www.bigbuckbunny.org · CC BY 3.0. Include the full movie credits.",
+    rightsUrl:"https://peach.blender.org/about/",
+    streamUrl:"https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
     streamType:"video/mp4"
-  };
-  const exists=catalogue.some(x=>x.id===yakaDemoFilm.id);
-  if(!exists)catalogue.unshift(yakaDemoFilm);
+  },
+  {
+    id:"open-sintel-2010",
+    title:"Sintel",
+    year:"2010",
+    genre:"Animation · Fantasy · Adventure",
+    type:"Movie",
+    desc:"A young woman crosses a frozen landscape searching for the dragon she once rescued. Open movie by the Blender Foundation.",
+    img:"https://durian.blender.org/wp-content/uploads/2010/06/sintel_poster.jpg",
+    group:["trending","movies"],
+    duration:"14 min 48 sec",
+    source:"Open Cinema · Blender Foundation",
+    rightsCredit:"© Blender Foundation | www.sintel.org · CC BY 3.0. Retain the complete credit scroll.",
+    rightsUrl:"https://durian.blender.org/sharing/",
+    streamUrl:"https://storage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+    streamType:"video/mp4"
+  },
+  {
+    id:"open-elephants-dream-2006",
+    title:"Elephants Dream",
+    year:"2006",
+    genre:"Animation · Sci-Fi · Fantasy",
+    type:"Movie",
+    desc:"Two unusual characters explore a vast machine that may be more dangerous than it first appears. The first Blender open movie.",
+    img:"https://orange.blender.org/wp-content/themes/orange/images/ed_poster.jpg",
+    group:["trending","movies"],
+    duration:"10 min 53 sec",
+    source:"Open Cinema · Blender Foundation",
+    rightsCredit:"© 2006 Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org · CC BY 2.5. Include the full movie credits.",
+    rightsUrl:"https://orange.blender.org/",
+    streamUrl:"https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+    streamType:"video/mp4"
+  }
+];
+function loadYakaOpenCinema(){
+  const seen=new Set(catalogue.map(x=>x.id));
+  yakaOpenCinemaTitles.forEach(item=>{if(!seen.has(item.id))catalogue.push(item)});
   renderRows();
+  const status=document.querySelector(".disclaimer");
+  if(status)status.textContent="Open Cinema · 3 Creative Commons films ready to watch";
 }
 
 async function initYakaSupabase(){
@@ -556,7 +589,7 @@ async function initYakaSupabase(){
   };
 }
 initYakaSupabase();
-loadYakaOpenMovieDemo();
+loadYakaOpenCinema();
 loadKawogoCatalogue();
 loadMunoWatchCatalogue();
 loadPearlPlayCatalogue();
