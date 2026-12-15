@@ -509,11 +509,11 @@ async function playAdultVideo(id){
   const stream=String(resolved.stream||resolved.streamUrl||resolved.playUrl||"");
   const allowed=stream.startsWith(ADULT_API_ROOT+"/stream/")||stream.startsWith("/api/adult/stream/");
   const streamUrl=allowed?(stream.startsWith("/")?location.origin+stream:stream):ADULT_API_ROOT+"/stream/"+encodeURIComponent(id);
-  const player=$("videoPlayer"),backdrop=$("playerBackdrop");
+  const player=$("videoPlayer"),backdrop=$("playerModal");
   $("playerTitle").textContent=title;$("playerMessage").textContent="18+ restricted playback · UG SHACKS";
   $("downloadMovie").hidden=true;
   $("downloadMovie").removeAttribute("href");
-  $("playerFrame").hidden=true;player.hidden=false;player.src=streamUrl;player.load();backdrop.hidden=false;document.body.style.overflow="hidden";
+  $("liveTvPlayer").hidden=true;$("youtubePlayer").hidden=true;player.hidden=false;player.src=streamUrl;player.load();backdrop.hidden=false;document.body.style.overflow="hidden";
   player.play().catch(()=>{});
   if(status)status.textContent="Playback opened.";
  }catch(error){if(status)status.textContent="Could not open this video: "+error.message;}
@@ -525,7 +525,7 @@ $("adultConfirmAge").onclick=()=>{
 };
 $("adultLeave").onclick=()=>{sessionStorage.removeItem("yaka-adult-confirmed");$("adultAgeGate").hidden=true;document.body.style.overflow="";location.hash="#home";};
 $("adultRefresh").onclick=()=>{window.yakaAdultLoaded=false;loadAdultDashboard();};
-$("adultTrending").onclick=()=>{adultCurrentCategory="trending";loadAdultDashboard();};
+$("adultTrending").onclick=()=>{adultCurrentCategory="trending";window.yakaAdultLoaded=false;loadAdultDashboard();};
 $("adultSearchForm").addEventListener("submit",event=>{event.preventDefault();searchAdult();});
 
 // Hash-based page navigation and a touch-friendly More menu.
