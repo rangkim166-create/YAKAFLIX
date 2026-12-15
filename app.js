@@ -272,7 +272,10 @@ $("addList").onclick=()=>{if(!selected)return;const key=itemKey(selected);if(sav
 $("searchToggle").onclick=()=>{$("searchBar").hidden=!$("searchBar").hidden;if(!$("searchBar").hidden)$("searchInput").focus()};
 $("clearSearch").onclick=()=>{$("searchInput").value="";search()};$("searchInput").addEventListener("input",search);
 $("mobileMenu").onclick=()=> $("mainNav").classList.toggle("open");
-$("mainNav").querySelectorAll("a").forEach(link=>link.addEventListener("click",()=> $("mainNav").classList.remove("open")));
+$("mainNav").addEventListener("click",e=>{if(e.target.closest("a")){$("mainNav").classList.remove("open");$("mobileMenu").setAttribute("aria-expanded","false");}});
+$("mobileMenu").setAttribute("aria-expanded","false");
+$("mobileMenu").onclick=()=>{const open=$("mainNav").classList.toggle("open");$("mobileMenu").setAttribute("aria-expanded",String(open));};
+window.addEventListener("hashchange",()=>{$("mainNav").classList.remove("open");$("mobileMenu").setAttribute("aria-expanded","false");});
 document.addEventListener("click",e=>{if(!$("mainNav").contains(e.target)&&e.target!==$("mobileMenu"))$("mainNav").classList.remove("open")});
 // Remove stray escaped-newline text nodes left by older cached homepage markup.
 (function cleanEscapedNewlines(){
