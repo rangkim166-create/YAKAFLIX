@@ -306,11 +306,12 @@ async function openDetails(item){
      episodeList.replaceChildren();
      const seasonMap=new Map();
      episodes.forEach((ep,index)=>{
-       const codeMatch=String(ep.code||"").match(/^S(\\d+)E(\\d+)$/i);
-       const titleEnd=String(ep.title||"").match(/(?:episode|ep)[\\s._-]*(\\d+)\\s*$/i)||String(ep.title||"").match(/(\\d+)\\s*$/);
-       const season=Number(ep.season||(codeMatch&&codeMatch[1])||1);
+       const codeMatch=String(ep.code||"").match(/^S(\d+)E(\d+)$/i);
+       const titleCode=String(ep.title||"").match(/S(\d+)E(\d+)/i);
+       const titleEnd=String(ep.title||"").match(/(?:episode|ep)[\s._-]*(\d+)\s*$/i)||String(ep.title||"").match(/(\d+)\s*$/);
+       const season=Number(ep.season||(codeMatch&&codeMatch[1])||(titleCode&&titleCode[1])||1);
        const code=String(ep.code||"").toUpperCase();
-       const episode=Number(ep.episode||(codeMatch&&codeMatch[2])||(titleEnd&&titleEnd[1])||(index+1));
+       const episode=Number(ep.episode||(codeMatch&&codeMatch[2])||(titleCode&&titleCode[2])||(titleEnd&&titleEnd[1])||(index+1));
        const normalized={...ep,season,episode};
        if(!seasonMap.has(season))seasonMap.set(season,[]);
        seasonMap.get(season).push(normalized);
