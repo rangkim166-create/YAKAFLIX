@@ -782,7 +782,7 @@ footer .brand,footer .brand span{color:#e50914}
 
 
 /* YAKAFLIX human-led streaming layout: shelves first, navigation as plain text */
-.mobile-tabbar,.home-quick-links,.more-menu,.desktop-more{display:none!important}
+.mobile-tabbar,.home-quick-links,.desktop-more{display:none!important}
 .app-nav{height:68px;gap:clamp(14px,2vw,30px);padding-inline:clamp(14px,3.5vw,54px)}
 .app-nav .primary-nav{display:flex;align-items:center;gap:clamp(10px,1.35vw,21px);min-width:0;flex:1;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
 .app-nav .primary-nav::-webkit-scrollbar{display:none}
