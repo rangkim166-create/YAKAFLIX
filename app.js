@@ -9,6 +9,15 @@ function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("sho
 function itemKey(item){return String(item.id||item.title)}
 function cardMarkup(item,index,progress){return '<article tabindex="0" role="button" class="poster-card vertical" data-key="'+encodeURIComponent(itemKey(item))+'"><img class="poster-image" src="'+item.img+'" alt="'+item.title.replace(/"/g,"&quot;")+'" loading="lazy"><button class="poster-play" aria-label="More about '+item.title.replace(/"/g,"&quot;")+'">▶</button><div class="poster-name">'+item.title+'</div><p class="poster-sub">'+item.year+' · '+item.type+' · '+item.duration+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+progress+'%"></span></div>':'')+'</article>'}
 function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=catalogue.find(x=>itemKey(x)===key)||ugandaTvChannels.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key);if(item&&item.officialUrl){window.open(item.officialUrl,"_blank","noopener");return;}if(item&&item.type==="Live TV"){playTitle(item);return;}openDetails(item)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
+const internationalTvChannels=[
+ {id:"intl-zeeworld",title:"Zee World",url:"https://www.zeeworld.zeeafrica.tv/",language:"English-dubbed Indian dramas",publisher:"Zee Africa"}
+].map(ch=>({...ch,type:"Live TV",year:ch.language,duration:"Official site",genre:"International TV",desc:"Zee World Africa official website. Live viewing availability depends on Zee's authorised services and subscription.",img:"https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=600&q=70",group:["live","international-tv"],source:ch.publisher,officialUrl:ch.url}));
+function renderInternationalTv(){
+ const row=$("internationalTvRow");if(!row)return;
+ row.innerHTML=internationalTvChannels.map((item,i)=>cardMarkup(item,i)).join("");
+ bindCards(row);
+}
+renderInternationalTv();
 const ugandaTvChannels=[
  {id:"ugtv-bukedde1",title:"Bukedde TV 1",url:"https://www.newvision.co.ug/tv/4",language:"Luganda",publisher:"Vision Group"},
  {id:"ugtv-bukedde2",title:"Bukedde TV 2",url:"https://www.newvision.co.ug/tv/5",language:"Luganda / English",publisher:"Vision Group"},
