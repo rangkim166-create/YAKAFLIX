@@ -665,3 +665,7 @@ footer{background:#080808;border-color:#242424;color:#777}
 }
 @media(hover:none){.poster-card:hover{transform:none;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.poster-card{transition:none}}
+
+@media(min-width:761px){
+ .more-menu>a[href="#vj-zone"],.more-menu>a[href="#animation"],.more-menu>a[href="#east-africa"]{display:none}
+}
