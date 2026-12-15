@@ -779,3 +779,39 @@ footer .brand,footer .brand span{color:#e50914}
 }
 @media(hover:none){.poster-card:hover{transform:none;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.poster-card{transition:none}}
+
+
+/* YAKAFLIX human-led streaming layout: shelves first, navigation as plain text */
+.mobile-tabbar,.home-quick-links,.more-menu,.desktop-more{display:none!important}
+.app-nav{height:68px;gap:clamp(14px,2vw,30px);padding-inline:clamp(14px,3.5vw,54px)}
+.app-nav .primary-nav{display:flex;align-items:center;gap:clamp(10px,1.35vw,21px);min-width:0;flex:1;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.app-nav .primary-nav::-webkit-scrollbar{display:none}
+.app-nav .primary-nav a{flex:0 0 auto;text-decoration:none}
+.app-nav .nav-right{flex:0 0 auto;margin-left:0;gap:12px}
+.home-vj-section .dynamic-rows{margin:0;padding:0}
+.home-vj-section .dynamic-rows .row-section{padding:0;margin:0 0 12px}
+.home-vj-section .dynamic-rows .row-title{margin-bottom:9px}
+.home-tv-section .poster-row{padding-top:4px}
+.home-tv-section .channel-card{flex-basis:160px}
+.channel-card .channel-art{min-height:105px;display:grid;place-content:center;text-align:center}
+.channel-card .channel-art span{font-size:27px}
+.channel-card .channel-art small{font-size:8px;letter-spacing:1px}
+.channel-card .poster-name{margin-top:8px}
+@media(max-width:760px){
+ .app-nav{height:60px;padding-inline:12px;gap:13px}
+ .app-nav .brand{font-size:22px;flex:0 0 auto}
+ .app-nav .primary-nav{display:flex!important;position:static;min-width:0;flex:1;overflow-x:auto;flex-direction:row;align-items:center;gap:14px;padding:0;background:transparent}
+ .app-nav .primary-nav a{display:inline-flex!important;padding:21px 0 18px;font-size:10px}
+ .app-nav .nav-right{gap:5px}
+ .app-nav .nav-right .signin,.app-nav .nav-right .avatar{display:none}
+ .app-nav .search-icon{font-size:22px}
+ .home-content{margin-top:-52px}
+ .home-tv-section .channel-card{flex-basis:132px}
+ .home-vj-section .dynamic-rows .poster-card{flex-basis:126px}
+}
+@media(max-width:380px){
+ .app-nav{padding-inline:9px;gap:9px}
+ .app-nav .brand{font-size:20px}
+ .app-nav .primary-nav{gap:12px}
+ .app-nav .primary-nav a{font-size:9px}
+}
