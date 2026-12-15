@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const catalogue=[];
 const profiles=["Ash","Guest","Kids"];
 let activeProfile=localStorage.getItem("yaka-profile")||"Ash";
-let selected=null,activeGenre="All";
+let selected=null,activeGenre="All",featuredItem=null;
 let saved=JSON.parse(localStorage.getItem("yakaflix-list")||"[]");
 let watched=JSON.parse(localStorage.getItem("yaka-progress")||"{}");
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2500)}
@@ -114,6 +114,19 @@ function renderDiscoveryRows(){
  const eastMore=$("moreEastAfrica");if(eastMore){eastMore.hidden=regional.length<=(cataloguePages.eastAfrica||1)*24;eastMore.textContent="Load more regional titles ("+regional.length+" total)";}
  if(eastSection)eastSection.hidden=!regional.length;
  if(empty)empty.hidden=regional.length>0;
+}
+function renderEditorialHero(item){
+ featuredItem=item||null;
+ const title=$("heroTitle"),desc=$("heroDescription"),meta=$("heroMeta"),kicker=$("heroKicker"),credit=$("heroCredit"),backdrop=document.querySelector(".hero-backdrop");
+ if(!item){title.textContent="Stories worth staying in for.";desc.textContent="A hand-picked place to begin. Discover something worth watching.";meta.innerHTML="<span>Movies</span><span>Series</span><span>East African stories</span>";kicker.textContent="TONIGHT'S PICK";credit.textContent="YAKAFLIX · WATCH YOUR WORLD";backdrop.style.backgroundImage="none";return;}
+ title.textContent=item.title||"Tonight's pick";
+ desc.textContent=item.desc||"Discover this title in the YAKAFLIX collection.";
+ meta.replaceChildren();
+ [item.year,item.type,item.cast?"VJ "+item.cast:""].filter(Boolean).forEach(value=>{const span=document.createElement("span");span.textContent=value;meta.appendChild(span);});
+ kicker.textContent=item.type==="Series"?"SERIES SPOTLIGHT":"TONIGHT'S FEATURE";
+ credit.textContent=[item.source||"YAKAFLIX",item.quality||""].filter(Boolean).join(" · ");
+ const image=String(item.img||"");
+ try{const parsed=new URL(image,location.origin);backdrop.style.backgroundImage=parsed.protocol==="https:"?"url("+JSON.stringify(parsed.href)+")":"none";}catch{backdrop.style.backgroundImage="none";}
 }
 function renderFeatureRows(){
  const q=$("searchInput").value.trim().toLowerCase();
@@ -444,9 +457,9 @@ $("profileBtn").onclick=()=>{$("profileMenu").hidden=!$("profileMenu").hidden;re
 $("manageProfiles").onclick=()=>toast("Profile management will be connected to secure user accounts.");
 $("kidsToggle").onclick=()=>{activeProfile="Kids";localStorage.setItem("yaka-profile","Kids");$("profileMenu").hidden=true;$("profileBtn").textContent="K";renderProfiles();location.hash="#kids-zone";toast("Kids Zone opened.");};
 $("loginBtn").onclick=()=>toast("Sign-in and account creation will be connected with Supabase.");
-$("heroPlay").onclick=()=>{const first=catalogue.find(x=>x.type==="Movie"&&x.streamUrl)||catalogue.find(x=>x.streamUrl);if(first)openDetails(first);else toast("UG SHACKS catalogue is still loading. Please try again.");};
+$("heroPlay").onclick=()=>{if(featuredItem)openDetails(featuredItem);else toast("The catalogue is still loading. Please try again.");};
 $("modalPlay").onclick=()=>playTitle(selected);
-$("heroInfo").onclick=()=>{location.hash="#movies";};
+$("heroInfo").onclick=()=>{if(featuredItem)openDetails(featuredItem);else location.hash="#movies";};
 $("genreChips").querySelectorAll("[data-genre]").forEach(b=>b.onclick=()=>{activeGenre=b.dataset.genre;Object.keys(cataloguePages).forEach(key=>cataloguePages[key]=1);$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x===b));renderRows()});
 $("clearGenre").onclick=()=>{$("searchInput").value="";activeGenre="All";Object.keys(cataloguePages).forEach(key=>cataloguePages[key]=1);$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x.dataset.genre==="All"));renderRows()};
 ["Trending","Movies","Series"].forEach(label=>{const key=label.toLowerCase(),button=$("more"+label);if(button)button.onclick=()=>{cataloguePages[key]++;renderRows();};});
@@ -587,6 +600,7 @@ async function loadUGShacksCatalogue(){
       if(seen.has(key))return false;
       seen.add(key);return true;
     }));
+    renderEditorialHero(catalogue.find(x=>x.type==="Movie"&&x.img)||catalogue[0]);
     renderRows();
     if(status)status.textContent=catalogue.length+" UG SHACKS titles loaded · "+rows.length+" provider records";
     if(status)status.title=payload.note||"";
