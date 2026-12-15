@@ -176,7 +176,7 @@ function requireYakaMember(){
  return false;
 }
 function playLiveChannel(item){
- if(!item||!item.enabled||!item.playingurl)return;
+ if(!requireYakaMember()||!item||!item.enabled||!item.playingurl)return;
  const live=$("liveTvPlayer"),notice=$("livePlayerNotice");live.hidden=true;live.src="about:blank";if(notice)notice.hidden=true;
  const video=$("videoPlayer");video.hidden=false;
  $("playerTitle").textContent=item.name||item.title;
@@ -186,7 +186,7 @@ function playLiveChannel(item){
  playTitle({...item,title:item.name||item.title,streamUrl:item.playingurl,downloadUrl:""});
 }
 function playTitle(item){
- if(!item)return;
+ if(!requireYakaMember()||!item)return;
  const video=$("videoPlayer"),youtube=$("youtubePlayer"),download=$("downloadMovie"),message=$("playerMessage");
  youtube.hidden=true;youtube.src="about:blank";const live=$("liveTvPlayer");live.hidden=true;live.src="about:blank";const liveNotice=$("livePlayerNotice");if(liveNotice)liveNotice.hidden=true;video.hidden=false;
  if(item.youtubeId){
@@ -276,6 +276,7 @@ function enableDetailSwipe(){
  document.querySelectorAll(".detail-tab").forEach(tab=>tab.addEventListener("click",()=>showDetailPanel(tab.dataset.panel.replace("panel",""))));
 }
 async function openDetails(item){
+ if(!requireYakaMember())return;
  selected=item;
  $("modalTitle").textContent=item.title;
  $("modalYear").textContent=[item.year,item.duration,item.quality,item.size].filter(Boolean).join(" · ");
