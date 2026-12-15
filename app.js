@@ -8,7 +8,7 @@ let watched=JSON.parse(localStorage.getItem("yaka-progress")||"{}");
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2500)}
 function itemKey(item){return String(item.id||item.title)}
 function cardMarkup(item,index,progress){return '<article tabindex="0" role="button" class="poster-card vertical" data-key="'+encodeURIComponent(itemKey(item))+'"><img class="poster-image" src="'+item.img+'" alt="'+item.title.replace(/"/g,"&quot;")+'" loading="lazy"><button class="poster-play" aria-label="More about '+item.title.replace(/"/g,"&quot;")+'">▶</button><div class="poster-name">'+item.title+'</div><p class="poster-sub">'+item.year+' · '+item.type+' · '+item.duration+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+progress+'%"></span></div>':'')+'</article>'}
-function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};openDetails(catalogue.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key))};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
+function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=catalogue.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key);if(item&&item.type==="Live TV"){playTitle(item);return;}openDetails(item)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
 function filtered(items){return items.filter(x=>activeGenre==="All"||!x.genre||x.genre.toLowerCase().includes(activeGenre.toLowerCase()))}
 function renderDiscoveryRows(){
  const host=$("discoveryRows");if(!host)return;
@@ -39,7 +39,7 @@ function renderFeatureRows(){
  const render=(id,items)=>{const section=$(id+"Section"),row=$(id+"Row");if(!section||!row)return;section.hidden=!items.length;row.innerHTML=items.map((item,i)=>cardMarkup(item,i)).join("");bindCards(row);};
  render("new",newest);render("coming",coming);
 }
-function renderRows(){renderFeatureRows();["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");const items=filtered(catalogue.filter(x=>x.group.includes(group)));el.innerHTML=items.length?items.map((x,i)=>cardMarkup(x,i)).join(""):"<p class=\"catalogue-empty\">New titles will appear here when an authorised catalogue source is connected.</p>";bindCards(el)});renderSaved();renderContinue();renderDiscoveryRows()}
+function renderRows(){renderFeatureRows();["trending","movies","africa","series","original","live"].forEach(group=>{const el=$(group+"Row");const items=filtered(catalogue.filter(x=>x.group.includes(group)));el.innerHTML=items.length?items.map((x,i)=>cardMarkup(x,i)).join(""):"<p class=\"catalogue-empty\">New titles will appear here when an authorised catalogue source is connected.</p>";bindCards(el)});renderSaved();renderContinue();renderDiscoveryRows();const originals=$("originalAudioRow"),live=$("liveTvRow");if(originals){const rows=catalogue.filter(x=>x.group.includes("original"));originals.innerHTML=rows.map((x,i)=>cardMarkup(x,i)).join("");bindCards(originals)}if(live){const rows=catalogue.filter(x=>x.type==="Live TV");live.innerHTML=rows.map((x,i)=>cardMarkup(x,i)).join("");bindCards(live)}}
 function renderSaved(){const el=$("myListRow");el.innerHTML=saved.map(n=>catalogue.find(x=>itemKey(x)===n)||catalogue.find(x=>x.title===n)).filter(Boolean).map((x,i)=>cardMarkup(x,i)).join("");$("emptyList").hidden=saved.length>0;bindCards(el)}
 function renderContinue(){const entries=Object.entries(watched).filter(([title])=>catalogue.some(x=>x.title===title));$("continueSection").hidden=!entries.length;const el=$("continueRow");el.innerHTML=entries.map(([title,p],i)=>cardMarkup(catalogue.find(x=>x.title===title),i,p)).join("");bindCards(el)}
 function renderProfiles(){const el=$("profileChoices");el.innerHTML=profiles.map((p,i)=>'<button class="profile-choice '+(p===activeProfile?'selected':'')+'" data-profile="'+p+'"><span class="profile-icon">'+(p==="Kids"?"★":p[0])+'</span>'+p+(p===activeProfile?" ✓":"")+'</button>').join("");el.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>{activeProfile=b.dataset.profile;localStorage.setItem("yaka-profile",activeProfile);$("profileMenu").hidden=true;$("profileBtn").textContent=activeProfile[0];toast("Switched to "+activeProfile+" profile");renderProfiles()})}
@@ -426,7 +426,21 @@ async function loadUGShacksCatalogue(){
   }
 }
 
-async function initYakaSupabase(){
+
+async function loadFreeSource(kind){
+ const status=$(kind==="live"?"liveTvStatus":"freeMoviesStatus");
+ try{
+  if(status)status.textContent="Connecting…";
+  const response=await fetch("/api/free-sources?kind="+kind,{headers:{Accept:"application/json"}});
+  const payload=await response.json();if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
+  const rows=(payload.items||[]).filter(x=>x&&x.streamUrl);
+  const seen=new Set(catalogue.map(x=>x.id));
+  rows.forEach(item=>{if(!seen.has(item.id)){catalogue.push(item);seen.add(item.id)}});
+  renderRows();
+  if(status)status.textContent=rows.length+" "+(kind==="live"?"channels":"films")+" · "+payload.source;
+ }catch(error){if(status)status.textContent="Source unavailable · "+error.message;console.warn("Free source",kind,error)}
+}
+\nasync function initYakaSupabase(){
   buildAuthDialog();
   if(!window.supabase||!window.supabase.createClient){
     $("loginBtn").onclick=()=>toast("Could not load the secure sign-in service. Refresh and try again.");
@@ -450,4 +464,4 @@ async function initYakaSupabase(){
   };
 }
 initYakaSupabase();
-loadUGShacksCatalogue();
+loadUGShacksCatalogue();\nloadFreeSource("movies");\nloadFreeSource("live");
