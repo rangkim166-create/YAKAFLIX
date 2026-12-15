@@ -6,7 +6,7 @@ let selected=null,activeGenre="All";
 let saved=JSON.parse(localStorage.getItem("yakaflix-list")||"[]");
 let watched=JSON.parse(localStorage.getItem("yaka-progress")||"{}");
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2500)}
-function itemKey(item){return String(item.sourceUrl||item.id||item.title)}
+function itemKey(item){return String(item.id||item.title)}
 function cardMarkup(item,index,progress){return '<article tabindex="0" role="button" class="poster-card '+(index%3===0?'vertical':'')+'" data-key="'+encodeURIComponent(itemKey(item))+'"><img class="poster-image" src="'+item.img+'" alt="'+item.title.replace(/"/g,"&quot;")+'" loading="lazy"><button class="poster-play" aria-label="More about '+item.title.replace(/"/g,"&quot;")+'">▶</button><div class="poster-name">'+item.title+'</div><p class="poster-sub">'+item.year+' · '+item.type+' · '+item.duration+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+progress+'%"></span></div>':'')+'</article>'}
 function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};openDetails(catalogue.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key))};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
 function filtered(items){return items.filter(x=>activeGenre==="All"||!x.genre||x.genre.toLowerCase().includes(activeGenre.toLowerCase()))}
