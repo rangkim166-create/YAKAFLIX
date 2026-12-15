@@ -116,8 +116,9 @@ function showDetailPanel(name){
  panels.forEach(panel=>{const active=panel.id==="panel"+name;panel.classList.toggle("active",active);panel.hidden=!active;});
 }
 function setupDetailTabs(item){
+ const isSeries=String(item.type||"").trim().toLowerCase()==="series";
  const episodesTab=$("tabEpisodes");
- episodesTab.hidden=item.type!=="Series";
+ episodesTab.hidden=!isSeries;
  const similar=$("similarGrid");
  const related=catalogue.filter(x=>x!==item&&itemKey(x)!==itemKey(item)&&(
    (item.genre&&x.genre&&item.genre.toLowerCase()===x.genre.toLowerCase())||
@@ -125,7 +126,7 @@ function setupDetailTabs(item){
  )).slice(0,12);
  similar.innerHTML=related.length?related.map((x,i)=>cardMarkup(x,i)).join(""):'<p class="catalogue-empty">More titles will appear here as the catalogue grows.</p>';
  bindCards(similar);
- showDetailPanel("Overview");
+ showDetailPanel(isSeries?"Episodes":"Trailers");
 }
 function enableDetailSwipe(){
  const host=$("detailPanels");if(host.dataset.swipeBound)return;host.dataset.swipeBound="1";
@@ -159,6 +160,7 @@ async function openDetails(item){
  }
  $("modalImage").style.backgroundImage=item.img?'url("'+item.img+'")':"none";
  $("detailModal").hidden=false;document.body.style.overflow="hidden";
+ setupDetailTabs(item);enableDetailSwipe();
  $("addList").textContent=saved.includes(itemKey(item))||saved.includes(item.title)?"✓":"＋";
  $("episodeTools").hidden=item.type!=="Series";
  const episodeList=$("episodeList");
