@@ -144,42 +144,86 @@ async function openDetails(item){
      const episodes=Array.isArray(payload.episodes)?payload.episodes:[];
      if(!episodeList)return;
      episodeList.replaceChildren();
-     const codeCounts=new Map();
-     episodes.forEach(ep=>{
+     const seasonMap=new Map();
+     episodes.forEach((ep,index)=>{
+       const codeMatch=String(ep.code||"").match(/^S(\\d+)E(\\d+)$/i);
+       const titleEnd=String(ep.title||"").match(/(?:episode|ep)[\\s._-]*(\\d+)\\s*$/i)||String(ep.title||"").match(/(\\d+)\\s*$/);
+       const season=Number(ep.season||(codeMatch&&codeMatch[1])||1);
        const code=String(ep.code||"").toUpperCase();
-       if(code)codeCounts.set(code,(codeCounts.get(code)||0)+1);
+       const episode=Number(ep.episode||(codeMatch&&codeMatch[2])||(titleEnd&&titleEnd[1])||(index+1));
+       const normalized={...ep,season,episode};
+       if(!seasonMap.has(season))seasonMap.set(season,[]);
+       seasonMap.get(season).push(normalized);
      });
+     const seasons=[...seasonMap.entries()].sort((a,b)=>a[0]-b[0]);
      if(!episodes.length){
        episodeList.textContent="No episodes were returned for this series.";
      }else{
-       episodes.forEach((ep,index)=>{
-         const button=document.createElement("button");
-         button.type="button";
-         button.className="ug-episode-button";
-         const codeMatch=String(ep.code||"").match(/^S(\d+)E(\d+)$/i);
-         const titleEnd=String(ep.title||"").match(/(?:episode|ep)[\s._-]*(\d+)\s*$/i)||String(ep.title||"").match(/(\d+)\s*$/);
-         const season=Number(ep.season||(codeMatch&&codeMatch[1])||1);
-         const duplicateCode=codeCounts.get(String(ep.code||"").toUpperCase())>1;
-         const episode=Number((duplicateCode&&titleEnd&&titleEnd[1])||ep.episode||(codeMatch&&codeMatch[2])||(titleEnd&&titleEnd[1])||(index+1));
-         const label="S"+String(season).padStart(2,"0")+"E"+String(episode).padStart(2,"0");
-         button.textContent=label+" · "+(ep.title||("Episode "+(index+1)));
-         button.addEventListener("click",()=>{
-           const episodeTitle=(item.seriesTitle||item.title)+" — "+label;
-           selected={...item,id:"ugshacks-"+ep.id,providerId:ep.id,title:episodeTitle,
-             streamUrl:ep.streamUrl,downloadUrl:ep.downloadUrl,episode,season,episodeCode:label,
-             desc:ep.description||item.desc,img:ep.image||item.img};
-           $("modalTitle").textContent=episodeTitle;
-           $("modalYear").textContent=[item.cast,item.quality,label].filter(Boolean).join(" · ");
-           $("modalDescription").textContent=selected.desc||"";
-           $("modalImage").style.backgroundImage=selected.img?'url("'+selected.img.replace(/"/g,"%22")+'")':"none";
-           if(playbackNote)playbackNote.textContent="Selected UG SHACKS episode is ready to play inside YAKAFLIX.";
-           if(playLabel)playLabel.textContent="Play Episode";
-           episodeList.querySelectorAll("button").forEach(b=>b.classList.toggle("selected",b===button));
-         });
-         episodeList.appendChild(button);
+       const toolbar=document.createElement("div");
+       toolbar.className="series-season-toolbar";
+       const seasonLabel=document.createElement("label");
+       seasonLabel.textContent="Season";
+       const seasonSelect=document.createElement("select");
+       seasonSelect.className="series-season-select";
+       seasonSelect.setAttribute("aria-label","Choose season");
+       seasons.forEach(([season,items])=>{
+         const option=document.createElement("option");
+         option.value=String(season);
+         option.textContent="Season "+season+" · "+items.length+" episodes";
+         seasonSelect.appendChild(option);
        });
+       toolbar.append(seasonLabel,seasonSelect);
+       const episodeCards=document.createElement("div");
+       episodeCards.className="series-episode-cards";
+       episodeList.append(toolbar,episodeCards);
+       const renderSeason=()=>{
+         const selectedSeason=Number(seasonSelect.value);
+         const items=seasonMap.get(selectedSeason)||[];
+         episodeCards.replaceChildren();
+         items.forEach((ep,index)=>{
+           const button=document.createElement("button");
+           button.type="button";
+           button.className="series-episode-card";
+           const thumb=document.createElement("span");
+           thumb.className="series-episode-thumb";
+           if(ep.image){thumb.style.backgroundImage='url("'+String(ep.image).replace(/["\\\\]/g,"")+'")';}
+           else thumb.textContent="▶";
+           const info=document.createElement("span");
+           info.className="series-episode-info";
+           const title=document.createElement("strong");
+           title.textContent="Episode "+ep.episode;
+           const subtitle=document.createElement("small");
+           subtitle.textContent=ep.title||("Episode "+ep.episode);
+           const meta=document.createElement("small");
+           meta.className="series-episode-meta";
+           meta.textContent=ep.duration||("S"+String(selectedSeason).padStart(2,"0")+"E"+String(ep.episode).padStart(2,"0"));
+           info.append(title,subtitle,meta);
+           const playIcon=document.createElement("span");
+           playIcon.className="series-episode-play";
+           playIcon.textContent="▶";
+           button.append(thumb,info,playIcon);
+           button.addEventListener("click",()=>{
+             const episodeTitle=(item.seriesTitle||item.title)+" — S"+String(selectedSeason).padStart(2,"0")+"E"+String(ep.episode).padStart(2,"0");
+             selected={...item,id:"ugshacks-"+ep.id,providerId:ep.id,title:episodeTitle,
+               streamUrl:ep.streamUrl,downloadUrl:ep.downloadUrl,episode:ep.episode,season:selectedSeason,
+               episodeCode:"S"+String(selectedSeason).padStart(2,"0")+"E"+String(ep.episode).padStart(2,"0"),
+               desc:ep.description||item.desc,img:ep.image||item.img};
+             $("modalTitle").textContent=episodeTitle;
+             $("modalYear").textContent=[item.cast,item.quality,selected.episodeCode].filter(Boolean).join(" · ");
+             $("modalDescription").textContent=selected.desc||"";
+             $("modalImage").style.backgroundImage=selected.img?'url("'+selected.img.replace(/["\\\\]/g,"%22")+'")':"none";
+             if(playbackNote)playbackNote.textContent="Selected episode is ready to play inside YAKAFLIX.";
+             if(playLabel)playLabel.textContent="Play Episode";
+             episodeCards.querySelectorAll(".series-episode-card").forEach(card=>card.classList.toggle("selected",card===button));
+           });
+           episodeCards.appendChild(button);
+         });
+       };
+       seasonSelect.addEventListener("change",renderSeason);
+       renderSeason();
        const count=document.createElement("p");
-       count.textContent=episodes.length+" episodes available from UG SHACKS.";
+       count.className="series-episode-count";
+       count.textContent=episodes.length+" episodes available · "+seasons.length+" season"+(seasons.length===1?"":"s");
        episodeList.appendChild(count);
      }
    }catch(error){
