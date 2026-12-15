@@ -273,7 +273,7 @@ async function openDetails(item){
            const duplicateCode=ep.code&&episodes.filter(x=>x.code===ep.code).length>1;
            const suffix=(ep.title||"").match(/(?:episode|ep)?\s*(\d+)\s*$/i);
            const label=duplicateCode
-             ?"S"+String(ep.season||1).padStart(2,"0")+"E"+String(suffix?suffix[1]:index+1).padStart(2,"0")
+             ?"S"+String(ep.season||1).padStart(2,"0")+"E"+String(suffix?suffix[1]:(ep.episode||1)).padStart(2,"0")
              :(ep.code||("S"+String(ep.season||1).padStart(2,"0")+"E"+String(ep.episode||index+1).padStart(2,"0")));
            button.textContent=label+" · "+(ep.title||("Episode "+(index+1)));
            button.addEventListener("click",()=>{
