@@ -139,7 +139,7 @@ function renderPagedShelf(group,sectionId){
 }
 function renderGenreChips(){
  const host=$("genreChips");if(!host)return;
- const groups=groupByCategory(cataloguePool("Movie"));
+ const groups=groupByCategory(catalogue.filter(item=>item.type==="Movie"));
  const labels=groups.map(group=>group.label).filter(Boolean).slice(0,12);
  const available=["All",...labels];
  if(activeGenre!=="All"&&!available.includes(activeGenre))activeGenre="All";
