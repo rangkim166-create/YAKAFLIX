@@ -46,79 +46,127 @@ function getWidevineLicenseUrl(item){
  if(url.protocol!=="https:"||url.username||url.password)throw new Error("The DRM license server must use a secure HTTPS URL.");
  return url.href;
 }
-async function playWidevineStream(item,video,message){
- if(!window.shaka||!window.shaka.Player)throw new Error("The protected-playback engine did not load. Refresh and try again.");
- const licenseServerUrl=getWidevineLicenseUrl(item);
+function getSecureStreamUrl(raw){
+ if(typeof raw!=="string"||!raw.trim())throw new Error("The provider did not return a video stream URL.");
+ const url=new URL(raw,window.location.origin);
+ if(url.protocol!=="https:"||url.username||url.password)throw new Error("The video stream must use a secure HTTPS URL.");
+ return url.href;
+}
+function getStreamKind(item,url){
+ const declared=[item&&item.streamType,item&&item.mimeType,item&&item.contentType].filter(Boolean).join(" ").toLowerCase();
+ if(/dash|mpeg-dash|application\/dash\+xml/.test(declared)||/\.mpd(?:$|[?#])/i.test(url))return "dash";
+ if(/hls|mpegurl|application\/vnd\.apple\.mpegurl/.test(declared)||/\.m3u8(?:$|[?#])/i.test(url))return "hls";
+ return "file";
+}
+async function playShakaStream(item,video,message){
+ if(!window.shaka||!window.shaka.Player)throw new Error("The Shaka playback engine did not load. Refresh and try again.");
  window.shaka.polyfill.installAll();
- if(!window.shaka.Player.isBrowserSupported())throw new Error("This browser does not support the required protected playback system.");
+ if(!window.shaka.Player.isBrowserSupported())throw new Error("This browser does not support this stream format.");
  const player=new window.shaka.Player();
  yakaShakaPlayer=player;
  player.addEventListener("error",event=>{
-   console.warn("YAKAFLIX protected playback error:",event.detail);
-   message.textContent="Protected playback was refused. Check browser DRM support and the provider's playback entitlement.";
+   const detail=event.detail||{};
+   console.warn("YAKAFLIX Shaka playback error:",detail);
+   message.textContent=detail.code
+     ?"Playback failed (Shaka error "+detail.code+"). Check the stream, CORS and DRM licence settings."
+     :"Playback failed. Check the stream, CORS and DRM licence settings.";
  });
  await player.attach(video);
- player.configure({drm:{servers:{"com.widevine.alpha":licenseServerUrl}}});
- await player.load(String(item.streamUrl));
- message.textContent="Protected stream ready. Press Play if it does not start.";
- try{await video.play();}catch(error){message.textContent="Protected stream ready. Tap Play to start.";}
+ if(item.drm){
+   const licenseServerUrl=getWidevineLicenseUrl(item);
+   player.configure({drm:{servers:{"com.widevine.alpha":licenseServerUrl}}});
+ }
+ await player.load(item.streamUrl);
+ message.textContent="Stream loaded. Press Play if playback does not start.";
+ try{await video.play();}catch(error){message.textContent="Stream loaded. Tap Play to start.";}
+}
+async function fetchYakaPlayback(item){
+ if(item.sourceUrl)throw new Error("This is an external catalogue listing, not a YAKAFLIX-hosted video. Its provider has not supplied an authorised in-app stream.");
+ if(!yakaSupabase)throw new Error("YAKAFLIX playback service is not ready. Refresh and try again.");
+ const {data,error}=await yakaSupabase.auth.getSession();
+ if(error)throw new Error("Could not verify your YAKAFLIX sign-in.");
+ const token=data&&data.session&&data.session.access_token;
+ if(!token)throw new Error("Sign in to YAKAFLIX before playing this title.");
+ const response=await fetch("/api/playback",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"Accept":"application/json"},
+   body:JSON.stringify({titleId:item.id})
+ });
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(payload.error||("Playback request failed (HTTP "+response.status+")."));
+ if(!payload.streamUrl)throw new Error("The playback service returned no video stream.");
+ return {...item,streamUrl:payload.streamUrl,streamType:payload.mimeType||"video/mp4",downloadUrl:""};
 }
 async function playTitle(item){
  if(!item)return;
  const video=$("videoPlayer"),download=$("downloadMovie"),message=$("playerMessage");
  $("playerTitle").textContent=item.title;
  await resetYakaVideo();
- video.hidden=!item.streamUrl;
+ video.hidden=true;
+ video.removeAttribute("poster");
  message.style.cssText="";
  message.parentElement.style.cssText="";
- if(item.streamUrl){
-   if(item.drm){
-     download.removeAttribute("href");download.hidden=true;
-     message.textContent="Preparing protected playback…";
-     try{
-       await playWidevineStream(item,video,message);
-     }catch(error){
-       console.warn("YAKAFLIX protected playback:",error);
-       video.hidden=true;
-       message.textContent=error.message||"Protected playback is not available for this title.";
+ download.removeAttribute("href");download.hidden=true;
+ $("playerModal").hidden=false;document.body.style.overflow="hidden";
+ let playable=item;
+ if(!playable.streamUrl){
+   message.textContent="Checking YAKAFLIX playback access…";
+   try{playable=await fetchYakaPlayback(item);}
+   catch(error){
+     message.textContent=error.message||"No authorised playback source is connected for this title.";
+     message.style.cssText="font-size:16px;line-height:1.7;text-align:center;max-width:620px;padding:48px 24px;color:#eee";
+     message.parentElement.style.cssText="justify-content:center;min-height:260px;background:#080808";
+     return;
+   }
+ }
+ try{
+   playable.streamUrl=getSecureStreamUrl(playable.streamUrl);
+   video.hidden=false;
+   video.onerror=()=>{
+     const code=video.error&&video.error.code;
+     message.textContent="The video file could not be loaded"+(code?" (media error "+code+")":"")+". Check the media URL, file format and hosting permissions.";
+   };
+   const kind=getStreamKind(playable,playable.streamUrl);
+   if(playable.drm||kind==="dash"){
+     message.textContent=playable.drm?"Preparing protected playback…":"Preparing MPEG-DASH playback…";
+     await playShakaStream(playable,video,message);
+   }else if(kind==="hls"){
+     message.textContent="Loading HLS stream…";
+     if(window.Hls&&window.Hls.isSupported()){
+       yakaHlsInstance=new window.Hls({enableWorker:true,lowLatencyMode:false});
+       yakaHlsInstance.loadSource(playable.streamUrl);
+       yakaHlsInstance.attachMedia(video);
+       yakaHlsInstance.on(window.Hls.Events.MANIFEST_PARSED,()=>{
+         message.textContent="Stream loaded. Press Play if playback does not start.";
+         video.play().catch(()=>{message.textContent="Stream loaded. Tap Play to start.";});
+       });
+       yakaHlsInstance.on(window.Hls.Events.ERROR,(_event,data)=>{
+         if(data&&data.fatal){
+           console.warn("YAKAFLIX HLS playback error:",data.type,data.details);
+           message.textContent="HLS playback failed. Check the manifest, segment access and CORS settings.";
+           yakaHlsInstance.destroy();yakaHlsInstance=null;
+         }
+       });
+     }else if(video.canPlayType("application/vnd.apple.mpegurl")){
+       video.src=playable.streamUrl;video.load();
+       video.play().catch(()=>{message.textContent="Stream loaded. Tap Play to start.";});
+     }else{
+       await playShakaStream(playable,video,message);
      }
    }else{
-   message.textContent="Loading authorised stream…";
-   const stream=String(item.streamUrl);
-   const isHls=/\.m3u8(?:$|[?#])/i.test(stream);
-   if(isHls && window.Hls && window.Hls.isSupported()){
-     yakaHlsInstance=new window.Hls({enableWorker:true,lowLatencyMode:false});
-     yakaHlsInstance.loadSource(stream);
-     yakaHlsInstance.attachMedia(video);
-     yakaHlsInstance.on(window.Hls.Events.MANIFEST_PARSED,()=>{
-       message.textContent="If playback does not start, press Play.";
-       video.play().catch(()=>{message.textContent="Tap Play to start the authorised stream.";});
-     });
-     yakaHlsInstance.on(window.Hls.Events.ERROR,(_event,data)=>{
-       if(data&&data.fatal){message.textContent="This authorised stream could not be played. Please try again later.";resetYakaVideo();}
-     });
-   }else if(isHls && video.canPlayType("application/vnd.apple.mpegurl")){
-     video.src=stream;video.load();
-   }else if(isHls){
-     video.hidden=true;
-     message.textContent="This device cannot play this HLS stream. Please update the browser and try again.";
-   }else{
-     video.src=stream;video.load();
+     video.src=playable.streamUrl;video.load();
+     message.textContent="Loading video…";
+     try{await video.play();message.textContent="Playing in YAKAFLIX.";}
+     catch(error){message.textContent="Video loaded. Tap Play to start.";}
+     if(playable.downloadUrl&&!playable.drm){
+       const downloadUrl=getSecureStreamUrl(playable.downloadUrl);
+       download.href=downloadUrl;download.hidden=false;
+     }
    }
-   if(item.downloadUrl){download.href=item.downloadUrl;download.hidden=false}else{download.removeAttribute("href");download.hidden=true}
-   }
- }else{
-   download.removeAttribute("href");download.hidden=true;
-   message.textContent="This title is in the YAKAFLIX catalogue, but its authorised video stream has not been connected yet. It will play here once the provider supplies YAKAFLIX playback access.";
-   message.style.cssText="font-size:16px;line-height:1.7;text-align:center;max-width:620px;padding:70px 24px;color:#eee";
-   message.parentElement.style.cssText="justify-content:center;min-height:260px;background:#080808";
-   toast("Opened in YAKAFLIX. Playback access is not connected yet.");
- }
- $("playerModal").hidden=false;document.body.style.overflow="hidden";
- if(item.streamUrl && !item.drm && !/\.m3u8(?:$|[?#])/i.test(String(item.streamUrl))){
-   const playPromise=video.play();if(playPromise&&playPromise.catch)playPromise.catch(()=>{message.textContent="Tap Play to start the authorised stream.";});
- }else if(item.streamUrl && !item.drm && video.canPlayType("application/vnd.apple.mpegurl")){
-   video.play().catch(()=>{message.textContent="Tap Play to start the authorised stream.";});
+ }catch(error){
+   console.warn("YAKAFLIX playback:",error);
+   video.hidden=true;
+   message.textContent=error.message||"This stream could not be played.";
  }
 }
 function closePlayer(){resetYakaVideo();$("playerModal").hidden=true;document.body.style.overflow=""}
