@@ -453,7 +453,7 @@ function adultTitle(item){return String(item.title||item.name||item.label||"Unti
 function adultPoster(item){
  const value=item.poster||item.thumbnail||item.image||item.cover||item.thumb||"";
  if(typeof value!=="string")return "";
- try{const u=new URL(value,location.origin);return u.protocol==="https:"&&u.hostname==="movie-api.shacks.tech"&&u.pathname.startsWith("/api/adult/img/")?u.href:"";}catch{return "";}
+ try{const u=new URL(value,"https://movie-api.shacks.tech");return u.protocol==="https:"&&u.hostname==="movie-api.shacks.tech"&&u.pathname.startsWith("/api/adult/img/")?u.href:"";}catch{return "";}
 }
 function renderAdultCards(items){
  const host=$("adultResults");if(!host)return;
