@@ -20,13 +20,15 @@ function renderInternationalTv(){
 renderInternationalTv();
 
 const freeCinemaItems=[
- {id:"open-big-buck-bunny",title:"Big Buck Bunny",year:"2008",genre:"Animation · Comedy",type:"Movie",duration:"10 min",desc:"An openly licensed animated short from Blender Foundation. Licensed under Creative Commons Attribution 3.0; retain the creator credit and ending credits when sharing or screening.",img:"https://i.ytimg.com/vi/YE7VzlLtp-4/hqdefault.jpg",group:["free-cinema","movies"],source:"Blender Foundation · CC BY 3.0",youtubeId:"YE7VzlLtp-4",rating:"Family animation"}
+ {id:"open-big-buck-bunny",title:"Big Buck Bunny",year:"2008",genre:"Animation · Comedy",type:"Movie",duration:"10 min",desc:"An openly licensed animated short from Blender Foundation. Licensed under Creative Commons Attribution 3.0; retain the creator credit and ending credits when sharing or screening.",img:"https://i.ytimg.com/vi/YE7VzlLtp-4/hqdefault.jpg",group:["free-cinema","movies","kids"],source:"Blender Foundation · CC BY 3.0",youtubeId:"YE7VzlLtp-4",rating:"Family animation"},
+ {id:"open-sintel",title:"Sintel",year:"2010",genre:"Animation · Fantasy",type:"Movie",duration:"15 min",desc:"An open animated short produced by Blender Foundation. Watch the official Blender upload; check its creator credits and licence before reuse.",img:"https://i.ytimg.com/vi/eRsGyueVLvQ/hqdefault.jpg",group:["free-cinema","movies"],source:"Blender Foundation · CC BY 3.0",youtubeId:"eRsGyueVLvQ"}
 ];
 freeCinemaItems.forEach(item=>{if(!catalogue.some(x=>x.id===item.id))catalogue.push(item)});
 function renderFreeCinema(){const row=$("freeCinemaRow");if(!row)return;row.innerHTML=freeCinemaItems.map((item,i)=>cardMarkup(item,i)).join("");bindCards(row);}
 renderFreeCinema();
 
 const kidsZoneItems=[
+ freeCinemaItems[0],
  {id:"kids-pbs",title:"PBS KIDS",year:"Ages 2–8",genre:"Learning · Cartoons",type:"Kids Channel",duration:"Official channel",desc:"Official PBS KIDS videos, educational programmes and family-friendly episodes. Some PBS services may be region-limited.",img:"https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=600&q=75",group:["kids"],source:"PBS KIDS",officialUrl:"https://www.youtube.com/@PBSKIDS"},
  {id:"kids-sesame",title:"Sesame Street",year:"Preschool",genre:"Learning · Stories",type:"Kids Channel",duration:"Official channel",desc:"Official Sesame Workshop videos, songs and selected full episodes on YouTube.",img:"https://images.unsplash.com/photo-1560785496-3c9d27877182?auto=format&fit=crop&w=600&q=75",group:["kids"],source:"Sesame Workshop",officialUrl:"https://www.youtube.com/@SesameStreet"},
  {id:"kids-wildkratts",title:"Wild Kratts",year:"Kids · Nature",genre:"Animals · Science",type:"Kids Channel",duration:"Official channel",desc:"Official Wild Kratts videos about animals and nature. Full episode availability varies by region.",img:"https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=600&q=75",group:["kids"],source:"Wild Kratts",officialUrl:"https://www.youtube.com/@WildKratts"}
