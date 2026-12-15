@@ -33,3 +33,8 @@
 .auth-panel .auth-feedback{min-height:18px;margin:17px 0 0;color:#ddd;font-size:11px}
 .signout-action{color:#ff8585}
 @media(max-width:480px){.auth-panel{padding:30px 22px 22px}}
+
+/* UG SHACKS series episode selection */
+.ug-episode-button{display:block;width:100%;text-align:left;padding:10px 12px;background:#242424;border:1px solid #444;border-radius:5px;color:#eee;font:inherit;font-size:12px;cursor:pointer}
+.ug-episode-button:hover,.ug-episode-button.selected{background:#401719;border-color:#e50914}
+.episode-list p{grid-column:1/-1;color:#aaa;font-size:11px}

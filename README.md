@@ -1,57 +1,31 @@
 # YAKAFLIX
 
-Your movie world — a mobile-first streaming catalogue frontend.
+A mobile-first movie and series website with an in-page player and one catalogue source: **UG SHACKS**.
 
-## Current build
-- Responsive dark homepage and navigation
-- Demo movie/series catalogue cards
-- Search and category filters
-- Title details modal
-- Mobile menu
-- Login and watchlist interaction placeholders
+## Provider connection
 
-## Preview locally
-Open `index.html` in a browser or serve this folder with any static web server.
+- Catalogue feed: `GET https://movie-api.shacks.tech/dashboard`
+- Search endpoint: `GET https://movie-api.shacks.tech/search?q={title}`
+- Series episodes: `GET https://movie-api.shacks.tech/series/{sha-id}`
+- MP4 playback: `GET https://movie-api.shacks.tech/stream/{sha-id}`
+- Direct downloads: `GET https://movie-api.shacks.tech/download/{sha-id}`
 
-## Vercel deployment
-Import this GitHub repository into Vercel. This is a static frontend: use the repository root as the output and no build command is required.
+YAKAFLIX reads the catalogue through its same-origin Vercel functions:
+- `/api/ugshacks`
+- `/api/ugshacks-series?id=sha-123`
 
-## Supabase integration (next phase)
-When the new Supabase project is connected, add:
-1. Supabase Auth for account creation, sign-in, password reset and profiles.
-2. Database tables for titles, categories, genres, watchlists, favourites and viewing progress.
-3. Admin-only catalogue management with role checks enforced server-side.
-4. Payment provider integration and verified subscription/entitlement records.
-5. Authorized playback URLs and secure playback access checks.
+The frontend groups episode records into a single series card. Viewers select an episode from the detail panel and the existing YAKAFLIX player loads the provider stream URL. The direct-download link is shown for provider-supplied movie/episode download URLs.
 
-Never place Supabase service-role keys, payment secrets or provider credentials in browser code. Use server-side functions for privileged operations.
+## Local preview
 
-## Content rights
-The current catalogue entries and artwork are demo/sample content. There are no licensed films, channels, VJ narration tracks or playable streams in this initial build. Only publish content you own, have licensed, or are otherwise authorized to distribute. Do not bypass another service's access controls.
+Run the repository with Vercel CLI (`vercel dev`) to exercise the API functions. Opening `index.html` as a file will not run the server-side API routes.
 
+## Supabase
 
-## Production foundation added
-- A dedicated player shell now supports authorised stream URLs and optional download URLs when supplied in title data.
-- The player deliberately refuses to pretend sample catalogue entries are playable.
-- `supabase-schema.sql` defines the first production tables for profiles, titles, video assets, watchlists, viewing progress, entitlements and payment transactions.
-- Row-level security protects personal records. Video assets are not exposed through public read policies; a server-side entitlement check must issue playback/download access.
-- Payment status must be verified server-side with the payment provider before an entitlement is activated.
+Supabase remains connected for account authentication and viewer profiles. The homepage catalogue is sourced only from UG SHACKS; it no longer mixes published Supabase demo titles or other provider feeds.
 
-## Next connection steps
-1. Create/connect the dedicated YAKAFLIX Supabase project and run `supabase-schema.sql`.
-2. Configure Supabase Auth and a server-side admin role.
-3. Add licensed content assets and implement signed playback/download delivery.
-4. Connect a supported payment provider and verify callbacks/webhooks server-side.
+## Content and provider permissions
 
+Only use the provider catalogue, artwork, streams and downloads within the permission granted by UG SHACKS. This integration calls the documented catalogue, series, stream and download routes. It does not bypass login, payment, DRM or other provider access controls. Verify any additional redistribution, public playback or download rights directly with the provider before enabling those uses.
 
-## Live Supabase connection
-The browser app is configured to use the dedicated YAKAFLIX Supabase project:
-- Project ref: `mfihnxdnhurwiicobiti`
-- Authentication: email/password signup and sign-in via Supabase Auth
-- Publishable key: embedded in the frontend as intended; never use a service-role key in browser code
-- Published catalogue rows are loaded from `public.titles`
-- A viewer profile is created for the signed-in user in `public.profiles`
-
-For production, configure the Supabase Auth email confirmation and redirect URL for the deployed YAKAFLIX domain in Supabase Dashboard → Authentication → URL Configuration. Add the final custom domain there when it is ready.
-
-The catalogue currently contains demo entries until licensed titles are inserted and published. The website does not provide movie streams until authorized media assets and secure playback delivery are configured.
+Never place Supabase service-role keys, provider secrets or other privileged credentials in browser code.
