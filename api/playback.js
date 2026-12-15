@@ -8,11 +8,11 @@ function reply(res, status, body) {
   return res.status(status).json(body);
 }
 function activeNow(entitlement, now) {
-  const starts = entitlement.starts_at ? Date.parse(entitlement.starts_at) : 0;
-  const ends = entitlement.expires_at ? Date.parse(entitlement.expires_at) : Infinity;
+  const starts = entitlement.starts_at ? Date.parse(entitlement.starts_at) : null;
+  const ends = entitlement.expires_at ? Date.parse(entitlement.expires_at) : null;
   return entitlement.status === "active"
-    && (!starts || (Number.isFinite(starts) && starts <= now))
-    && (!ends || (Number.isFinite(ends) && ends > now));
+    && (starts === null || (Number.isFinite(starts) && starts <= now))
+    && (ends === null || (Number.isFinite(ends) && ends > now));
 }
 function objectPath(value) {
   const raw = String(value || "").trim().replace(/^\/+/, "");
@@ -63,11 +63,10 @@ module.exports = async function handler(req, res) {
     const user = await readJson(userResponse);
     if (!userResponse.ok || !user.id) return reply(res, 401, { error: "Your YAKAFLIX session has expired. Sign in again." });
 
-    const serviceHeaders = {
-      apikey: serviceKey,
-      Authorization: "Bearer " + serviceKey,
-      Accept: "application/json"
-    };
+    // New sb_secret_* keys belong on apikey only; legacy service_role JWTs
+    // also need Authorization so PostgREST evaluates them as service_role.
+    const serviceHeaders = { apikey: serviceKey, Accept: "application/json" };
+    if (!serviceKey.startsWith("sb_secret_")) serviceHeaders.Authorization = "Bearer " + serviceKey;
     const entitlementsUrl = new URL("/rest/v1/entitlements", base);
     entitlementsUrl.searchParams.set("select", "title_id,status,starts_at,expires_at,entitlement_type");
     entitlementsUrl.searchParams.set("user_id", "eq." + user.id);
