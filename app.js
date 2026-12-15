@@ -107,7 +107,7 @@ function renderDiscoveryRows(){
  renderGroupRows("seriesCategoryRows",groupByCategory(cataloguePool("Series")));
  const animationRe=/cartoon|animation|animated|anime/i;
  renderGroupRows("animationRows",[{label:"Cartoons & Animation",items:cataloguePool().filter(x=>animationRe.test([x.title,x.genre,x.desc].join(" ")))}]);
- const regionRe=/\\b(uganda|ugandan|east africa|kenya|kenyan|tanzania|tanzanian|rwanda|rwandan|burundi|ethiopia|kampala|luganda|swahili)\\b/i;
+ const regionRe=/(^|[^a-z])(uganda|ugandan|east africa(n)?|kenya|kenyan|tanzania|tanzanian|rwanda|rwandan|burundi|ethiopia|kampala|luganda|swahili)([^a-z]|$)/i;
  const regional=catalogue.filter(x=>x.type!=="Live TV"&&regionRe.test([x.title,x.genre,x.desc,x.country,x.language].join(" ")));
  const eastRow=$("africaRow"),eastSection=$("africa"),empty=$("eastAfricaEmpty");
  if(eastRow){eastRow.innerHTML=regional.map((x,i)=>cardMarkup(x,i)).join("");bindCards(eastRow);}
@@ -125,11 +125,11 @@ function renderFeatureRows(){
 }
 function renderRows(){
  renderFeatureRows();
- ["trending","movies","series"].forEach(group=>{
-  const el=$(group+"Row"),section=$(group);if(!el)return;
+ [["trending","trending"],["movies","movies"],["series","seriesSection"]].forEach(([group,sectionId])=>{
+  const el=$(group+"Row"),section=$(sectionId);if(!el)return;
   const items=filtered(catalogue.filter(x=>x.group.includes(group)));
   el.innerHTML=items.map((x,i)=>cardMarkup(x,i)).join("");bindCards(el);
-  if(section)section.hidden=!items.length;
+  section.hidden=!items.length;
  });
  renderSaved();renderContinue();renderDiscoveryRows();renderUgandaTv();renderInternationalTv();renderFreeCinema();renderKidsZone();
 }
@@ -390,7 +390,7 @@ $("addList").onclick=()=>{if(!selected)return;const key=itemKey(selected);if(sav
 $("searchToggle").onclick=()=>{$("searchBar").hidden=!$("searchBar").hidden;if(!$("searchBar").hidden)$("searchInput").focus()};
 $("clearSearch").onclick=()=>{$("searchInput").value="";search()};$("searchInput").addEventListener("input",search);
 // Hash-based page navigation and a touch-friendly More menu.
-const mobileMenu=$("mobileMenu"),moreMenu=$("moreMenu");
+const mobileMenu=$("mobileMenu"),desktopMore=$("desktopMore"),moreMenu=$("moreMenu");
 const routeAliases={"tvHub":"live-tv","ugandaTv":"live-tv","internationalTv":"live-tv","africa":"east-africa","freeCinema":"free-cinema","kidsZone":"kids-zone","mylist":"my-list","seriesSection":"series"};
 const pageTitles={"home":"Home","movies":"Movies","series":"Series","live-tv":"Live TV","vj-zone":"VJ Zone","animation":"Animation & Anime","east-africa":"East Africa","free-cinema":"Free Cinema","kids-zone":"Kids Zone","my-list":"My List"};
 function activePage(){
@@ -408,14 +408,17 @@ function showPage(){
  window.scrollTo({top:0,behavior:"auto"});
 }
 function closeMobileNav(){if(moreMenu)moreMenu.hidden=true;if(mobileMenu)mobileMenu.setAttribute("aria-expanded","false");}
-if(mobileMenu){
- mobileMenu.setAttribute("aria-expanded","false");
- mobileMenu.onclick=()=>{const open=moreMenu.hidden;moreMenu.hidden=!open;mobileMenu.setAttribute("aria-expanded",String(open));};
+function toggleMoreMenu(button){
+ const open=moreMenu.hidden;moreMenu.hidden=!open;
+ if(mobileMenu)mobileMenu.setAttribute("aria-expanded",String(open));
+ if(desktopMore)desktopMore.setAttribute("aria-expanded",String(open));
 }
+if(mobileMenu){mobileMenu.setAttribute("aria-expanded","false");mobileMenu.onclick=()=>toggleMoreMenu(mobileMenu);}
+if(desktopMore){desktopMore.setAttribute("aria-expanded","false");desktopMore.onclick=()=>toggleMoreMenu(desktopMore);}
 const closeMore=$("closeMoreMenu");if(closeMore)closeMore.onclick=closeMobileNav;
 document.querySelectorAll("[data-route-link]").forEach(link=>link.addEventListener("click",closeMobileNav));
 window.addEventListener("hashchange",showPage);
-document.addEventListener("click",e=>{if(moreMenu&&!moreMenu.hidden&&!moreMenu.contains(e.target)&&!mobileMenu.contains(e.target))closeMobileNav();});
+document.addEventListener("click",e=>{if(moreMenu&&!moreMenu.hidden&&!moreMenu.contains(e.target)&&(!mobileMenu||!mobileMenu.contains(e.target))&&(!desktopMore||!desktopMore.contains(e.target)))closeMobileNav();});
 if(!location.hash)history.replaceState(null,"","#home");
 showPage();
 $("tvCategoryTabs").querySelectorAll("[data-tv-filter]").forEach(button=>button.addEventListener("click",()=>{
@@ -547,7 +550,7 @@ async function loadUGShacksCatalogue(){
         id:row.id,title,year:"",genre:row.category||"UG SHACKS",type:row.type||"Movie",
         desc:row.description||"Catalogue listing supplied by UG SHACKS.",
         img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
-        group:(()=>{const regional=/\\b(uganda|ugandan|east africa|kenya|kenyan|tanzania|tanzanian|rwanda|rwandan|burundi|ethiopia|kampala|luganda|swahili)\\b/i.test([row.country,row.category,row.description,row.title,row.language].join(" "));return isSeries?(regional?["trending","series","africa"]:["trending","series"]):(regional?["trending","movies","africa"]:["trending","movies"]);})(),
+        group:(()=>{const regional=/(^|[^a-z])(uganda|ugandan|east africa(n)?|kenya|kenyan|tanzania|tanzanian|rwanda|rwandan|burundi|ethiopia|kampala|luganda|swahili)([^a-z]|$)/i.test([row.country,row.category,row.description,row.title,row.language].join(" "));return isSeries?(regional?["trending","series","africa"]:["trending","series"]):(regional?["trending","movies","africa"]:["trending","movies"]);})(),
         duration:row.duration||"",cast:row.vj||"",source:"UG SHACKS",
         addedAt:row.addedAt||row.createdAt||row.timestamp||"",releaseDate:row.releaseDate||"",isComingSoon:row.isComingSoon===true,
         streamUrl:row.streamUrl,downloadUrl:"https://movie-api.shacks.tech/download/"+row.providerId,
