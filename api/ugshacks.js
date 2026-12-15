@@ -65,7 +65,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
   const probeId = String(req.query.probe || "").trim();
   if (probeId) {
-    if (!/^sha-\\d+$/.test(probeId)) return res.status(400).json({ error: "Invalid provider movie ID" });
+    if (!/^sha-\d+$/.test(probeId)) return res.status(400).json({ error: "Invalid provider movie ID" });
     try {
       const upstream = await fetch(API_ROOT + "/stream/" + probeId, {
         method: "HEAD",
