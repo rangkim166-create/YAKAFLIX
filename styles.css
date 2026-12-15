@@ -1036,3 +1036,65 @@ footer p,footer small{font:400 11px Arial,sans-serif!important}
 .menu-links .adult-nav-link{color:#ffb4b4}
 .menu-divider{padding:17px 11px 6px;color:#777;font-size:9px;font-weight:800;letter-spacing:1.7px}
 @media(max-width:760px){.nav{height:60px;gap:11px}.mobile-menu{display:grid;order:0}.menu-scrim{inset:60px 0 0}.more-menu{top:60px;width:min(310px,88vw)}.nav-right{gap:11px}.brand{font-size:24px}}
+
+
+
+/* Mobile live-TV viewing: use the available screen instead of a small 16:9 modal. */
+@media(max-width:760px){
+  #playerModal.player-backdrop{
+    display:grid!important;
+    place-items:stretch!important;
+    padding:0!important;
+    background:#000!important;
+    height:100vh!important;
+    height:100dvh!important;
+    overflow:hidden!important;
+  }
+  #playerModal .player-shell{
+    display:flex!important;
+    flex-direction:column!important;
+    width:100vw!important;
+    height:100vh!important;
+    height:100dvh!important;
+    max-height:100vh!important;
+    max-height:100dvh!important;
+    min-height:0!important;
+    border:0!important;
+    border-radius:0!important;
+    overflow:hidden!important;
+    background:#000!important;
+  }
+  #playerModal .player-top{
+    flex:0 0 auto!important;
+    min-height:54px!important;
+    padding:8px 13px!important;
+    background:#101010!important;
+  }
+  #playerModal .player-kicker{font-size:8px!important;letter-spacing:1.5px!important}
+  #playerModal .player-top h2{font-size:15px!important;margin:2px 0 0!important}
+  #playerModal .close-player{width:34px!important;height:34px!important;flex:0 0 34px!important}
+  #playerModal #videoPlayer,
+  #playerModal #liveTvPlayer,
+  #playerModal #youtubePlayer{
+    display:block;
+    flex:1 1 auto!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    aspect-ratio:auto!important;
+    border:0!important;
+    background:#000!important;
+  }
+  #playerModal #liveTvPlayer[hidden],
+  #playerModal #youtubePlayer[hidden],
+  #playerModal #videoPlayer[hidden]{display:none!important}
+  #playerModal .player-bottom{
+    flex:0 0 auto!important;
+    min-height:38px!important;
+    padding:8px 12px!important;
+    background:#101010!important;
+    font-size:11px!important;
+  }
+  #playerModal .player-bottom p{line-height:1.35!important}
+}
