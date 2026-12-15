@@ -269,3 +269,37 @@ button{touch-action:manipulation}
  .series-episode-thumb{flex-basis:112px;width:112px}
 }
 @media(max-width:360px){.detail-tab{font-size:10px}.series-episode-thumb{flex-basis:92px;width:92px}}
+
+/* Compact MovieBox-inspired series browsing layout */
+@media(max-width:760px){
+ .detail-modal{max-height:calc(100dvh - 6px);overflow-y:auto}
+ .modal-image{height:clamp(150px,23vh,195px);background-position:center 30%}
+ .modal-content{margin-top:-22px;padding:0 15px 20px}
+ .modal-actions{margin-bottom:10px}
+ .modal-actions .play-btn{min-height:42px;padding:9px 18px;font-size:14px}
+ .round-btn{height:40px;width:40px}
+ .title-summary .modal-match{font-size:11px;margin:0 0 4px}
+ .title-summary h2{font-size:23px;margin:4px 0 6px}
+ .title-summary>p:not(.modal-match){font-size:12px;line-height:1.42;margin:6px 0}
+ .title-summary #modalDescription{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .title-summary #modalSource{display:inline-block!important;border:0;padding:0;margin:3px 0;color:#888!important;font-size:10px!important}
+ .title-summary #modalPlaybackNote{display:none}
+ .detail-tabs{margin:12px -2px 11px}
+ .detail-tab{padding:11px 3px 9px;font-size:11px}
+ .detail-panels{min-height:120px}
+ .episode-tools h3{font-size:14px;margin:0 0 9px}
+ .series-season-toolbar{margin-bottom:9px}
+ .series-season-select{min-height:36px;padding:7px 10px;font-size:12px}
+ .series-episode-cards{gap:7px;max-height:48dvh}
+ .series-episode-card{min-height:68px;padding:6px 8px;gap:8px}
+ .series-episode-thumb{flex-basis:88px;width:88px}
+ .series-episode-info strong{font-size:11px}
+ .series-episode-info small{font-size:9px}
+ .series-episode-play{width:25px;height:25px;flex-basis:25px;font-size:9px}
+ .series-episode-count{font-size:10px;margin-top:8px}
+}
+@media(max-width:380px){
+ .modal-image{height:145px}
+ .modal-content{padding-inline:12px}
+ .series-episode-thumb{flex-basis:78px;width:78px}
+}
