@@ -776,8 +776,9 @@ async function loadUGShacksCatalogue(){
 }
 
 
-function renderFreeCinema(){const host=$("freeCinemaRow"),section=$("freeCinema");if(!host)return;const items=catalogue.filter(item=>item.sourceKind==="movies"&&item.isFree);host.innerHTML=items.map((item,i)=>cardMarkup(item,i)).join("");bindCards(host);if(section)section.hidden=!items.length;}
-function renderKidsZone(){const host=$("kidsZoneRow");if(!host)return;const items=catalogue.filter(item=>item.isFree&&item.sourceKind==="movies"&&/cartoon|animation|animated|anime|family/i.test([item.title,item.genre,item.desc].join(" ")));host.innerHTML=items.map((item,i)=>cardMarkup(item,i)).join("");bindCards(host);}
+function removeBrokenPosterCards(host){host.querySelectorAll(".poster-card img").forEach(img=>{const card=img.closest(".poster-card");img.addEventListener("error",()=>card?.remove(),{once:true});if(img.complete&&img.naturalWidth===0)card?.remove();});}
+function renderFreeCinema(){const host=$("freeCinemaRow"),section=$("freeCinema");if(!host)return;const items=catalogue.filter(item=>item.sourceKind==="movies"&&item.isFree&&/^https:\/\//i.test(item.img||""));host.innerHTML=items.map((item,i)=>cardMarkup(item,i)).join("");bindCards(host);removeBrokenPosterCards(host);if(section)section.hidden=!items.length;}
+function renderKidsZone(){const host=$("kidsZoneRow");if(!host)return;const items=catalogue.filter(item=>item.isFree&&item.sourceKind==="movies"&&/^https:\/\//i.test(item.img||"")&&/cartoon|animation|animated|anime|family/i.test([item.title,item.genre,item.desc].join(" ")));host.innerHTML=items.map((item,i)=>cardMarkup(item,i)).join("");bindCards(host);removeBrokenPosterCards(host);}
 
 async function loadFreeSource(kind){
  const status=$(kind==="live"?"liveTvStatus":"freeMoviesStatus");
@@ -785,9 +786,9 @@ async function loadFreeSource(kind){
   if(status)status.textContent="Connecting…";
   const response=await fetch("/api/free-sources?kind="+kind,{headers:{Accept:"application/json"}});
   const payload=await response.json();if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
-  const rows=(payload.items||[]).filter(x=>x&&x.streamUrl);
+  const rows=(payload.items||[]).filter(x=>x&&x.streamUrl&&(kind!=="movies"||/^https:\/\//i.test(x.img||"")));
   const seen=new Set(catalogue.map(x=>x.id));
-  rows.forEach(item=>{if(kind==="movies"){item.isFree=true;item.translationLabel="NOT TRANSLATED";item.year=item.language||"Language not listed";item.desc+=" Language metadata: "+item.language+". Translation status is not independently verified by the playlist provider.";}if(!seen.has(item.id)){catalogue.push(item);seen.add(item.id)}});
+  rows.forEach(item=>{if(kind==="movies"){item.isFree=true;item.translationLabel="NOT TRANSLATED";item.year=item.language||"Language not listed";item.desc+=item.language?" Audio language: "+item.language+". No VJ translation is listed in this source.":" Audio language and translation status are not confirmed by the source.";}if(!seen.has(item.id)){catalogue.push(item);seen.add(item.id)}});
   renderRows();
   if(status)status.textContent=rows.length+" "+(kind==="live"?"channels":"films")+" · "+payload.source;
  }catch(error){if(status)status.textContent="Source unavailable · "+error.message;console.warn("Free source",kind,error)}
