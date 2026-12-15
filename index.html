@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="members-locked">
 <header class="nav app-nav" id="topNav">
 <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open navigation menu" aria-controls="moreMenu" aria-expanded="false">☰</button>
 <a class="brand" href="#home" aria-label="YAKAFLIX home">YAKA<span>FLIX</span></a>
@@ -40,6 +40,9 @@
   </nav>
 </aside>
 <section class="search-bar" id="searchBar" hidden><input id="searchInput" type="search" placeholder="Titles, people, genres" autocomplete="off"><button id="clearSearch">✕</button></section>
+<section id="memberGate" class="member-gate" aria-labelledby="memberGateTitle">
+  <div class="member-gate-card"><span class="member-gate-mark">Y</span><p class="eyebrow">WELCOME TO YAKAFLIX</p><h1 id="memberGateTitle">Your next favourite story is waiting.</h1><p>Create a free account or sign in to explore movies, series and live TV. YAKAFLIX is for members.</p><div class="member-gate-actions"><button id="memberSignUp" type="button">Create free account</button><button id="memberSignIn" type="button">Sign in</button></div><small>Your watch experience starts with a YAKAFLIX account.</small></div>
+</section>
 <main id="appMain">
 <section class="page-view active" id="page-home" data-page="home">
 <section class="hero">
