@@ -20,9 +20,23 @@ function resetYakaVideo(){
  if(yakaHlsInstance){yakaHlsInstance.destroy();yakaHlsInstance=null;}
  video.pause();video.removeAttribute("src");video.load();
 }
+function bindYakaPlayerStatus(){
+ const video=$("videoPlayer"),message=$("playerMessage");
+ const update=(text)=>{if(!$("playerModal").hidden)message.textContent=text;};
+ video.addEventListener("loadstart",()=>update("Connecting to UG SHACKS…"));
+ video.addEventListener("loadedmetadata",()=>update("Stream connected. Preparing playback…"));
+ video.addEventListener("canplay",()=>update("Video is ready. Starting playback…"));
+ video.addEventListener("playing",()=>update(""));
+ video.addEventListener("waiting",()=>update("The stream is responding, but video is buffering…"));
+ video.addEventListener("stalled",()=>update("The provider has paused sending data. Waiting for the stream…"));
+ video.addEventListener("error",()=>update("The video could not load. Please try again; the provider stream may be temporarily unavailable."));
+}
+bindYakaPlayerStatus();
 function playTitle(item){
  if(!item)return;
  const video=$("videoPlayer"),download=$("downloadMovie"),message=$("playerMessage");
+ // The user has explicitly pressed Play: allow the browser to fetch enough media to begin promptly.
+ video.preload="auto";
  $("playerTitle").textContent=item.title;
  resetYakaVideo();
  video.hidden=!item.streamUrl;
