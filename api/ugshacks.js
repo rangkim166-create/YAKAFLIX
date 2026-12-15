@@ -10,20 +10,41 @@ function cleanText(value, max=1600) {
   return String(value ?? "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,max);
 }
 function rowsFrom(payload) {
-  if (Array.isArray(payload)) return payload;
-  if (!payload || typeof payload !== "object") return [];
-  if (Array.isArray(payload.items)) return payload.items;
-  for (const key of ["data","results","movies","catalog","content","response"]) {
-    const found = rowsFrom(payload[key]);
-    if (found.length) return found;
+  const found = [];
+  const seenObjects = new Set();
+  const visit = (node, depth = 0) => {
+    if (!node || depth > 7) return;
+    if (Array.isArray(node)) {
+      for (const item of node) {
+        if (item && typeof item === "object" && !Array.isArray(item)) found.push(item);
+        else visit(item, depth + 1);
+      }
+      return;
+    }
+    if (typeof node !== "object" || seenObjects.has(node)) return;
+    seenObjects.add(node);
+    for (const key of ["items","results","movies","series","catalog","catalogue","content","titles","data","response"]) {
+      if (node[key]) visit(node[key], depth + 1);
+    }
+  };
+  visit(payload);
+  const unique = new Map();
+  for (const row of found) {
+    const id = String(row.id || row.vid || row.movie_id || "").trim();
+    if (/^sha-\d+$/.test(id)) unique.set(id, row);
   }
-  return [];
+  return [...unique.values()];
 }
 function safeImage(value) {
   try {
     const u = new URL(String(value || ""));
     return u.protocol === "https:" && !u.username && !u.password ? u.href : "";
   } catch { return ""; }
+}
+function positiveNumber(value) {
+  if (value === undefined || value === null || value === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? number : null;
 }
 function normalize(row) {
   if (!row || typeof row !== "object") return null;
@@ -33,7 +54,14 @@ function normalize(row) {
   const adult = /\badult\b/i.test(category) || row.is_adult === true || row.adult === true;
   const title = cleanText(row.title || row.name || "", 180);
   if (!title) return null;
-  const isSeries = row.is_series === true || /^(series|serie)$/i.test(String(row.media_type || row.type || ""));
+  const rawType = String(row.media_type || row.mediaType || row.content_type || row.type || row.kind || "").trim();
+  const seriesCodeRaw = row.series_code || row.seriesCode || row.series_id || row.parent_series_id || row.tv_series_id || "";
+  const seriesCode = /^sha-\d+$/.test(String(seriesCodeRaw).trim()) ? String(seriesCodeRaw).trim() : "";
+  const seriesTitle = cleanText(row.series_title || row.seriesTitle || row.parent_title || "", 180);
+  const hasSeriesPosition = row.season !== undefined || row.season_number !== undefined ||
+    row.episode !== undefined || row.episode_number !== undefined || row.episode_code || row.episodeCode;
+  const isSeries = row.is_series === true || row.isSeries === true ||
+    /series|serial|tv[ _-]?show|episode/i.test(rawType) || !!seriesCode || !!seriesTitle || !!hasSeriesPosition;
   const streamUrl = API_ROOT + "/stream/" + id;
   const rawAdded = row.added_at || row.created_at || row.uploaded_at || row.timestamp || "";
   const addedAt = typeof rawAdded === "number" || /^\d{10,13}$/.test(String(rawAdded))
@@ -59,11 +87,11 @@ function normalize(row) {
     size: cleanText(row.size || "", 40),
     quality: cleanText(row.quality || "", 40),
     type: isSeries ? "Series" : "Movie",
-    seriesCode: /^sha-\d+$/.test(String(row.series_code || "")) ? String(row.series_code) : "",
-    seriesTitle: cleanText(row.series_title || "", 180),
-    season: Number.isFinite(Number(row.season)) ? Number(row.season) : null,
-    episode: Number.isFinite(Number(row.episode)) ? Number(row.episode) : null,
-    episodeCode: cleanText(row.code || "", 30),
+    seriesCode,
+    seriesTitle,
+    season: positiveNumber(row.season ?? row.season_number ?? row.seasonNo),
+    episode: positiveNumber(row.episode ?? row.episode_number ?? row.episodeNo),
+    episodeCode: cleanText(row.code || row.episode_code || row.episodeCode || "", 30),
     streamUrl,
     streamType: "video/mp4",
     source: "UG SHACKS"
