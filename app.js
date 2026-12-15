@@ -271,17 +271,18 @@ $("closeModal").onclick=closeDetails;$("closePlayer").onclick=closePlayer;$("pla
 $("addList").onclick=()=>{if(!selected)return;const key=itemKey(selected);if(saved.includes(key)||saved.includes(selected.title)){saved=saved.filter(x=>x!==key&&x!==selected.title);toast("Removed from My List")}else{saved.push(key);toast("Added to My List")}localStorage.setItem("yakaflix-list",JSON.stringify(saved));$("addList").textContent=saved.includes(key)?"✓":"＋";renderSaved()};
 $("searchToggle").onclick=()=>{$("searchBar").hidden=!$("searchBar").hidden;if(!$("searchBar").hidden)$("searchInput").focus()};
 $("clearSearch").onclick=()=>{$("searchInput").value="";search()};$("searchInput").addEventListener("input",search);
-$("mobileMenu").onclick=()=> $("mainNav").classList.toggle("open");
-$("mainNav").addEventListener("click",e=>{if(e.target.closest("a")){$("mainNav").classList.remove("open");$("mobileMenu").setAttribute("aria-expanded","false");}});
-$("mobileMenu").setAttribute("aria-expanded","false");
-$("mobileMenu").onclick=()=>{const open=$("mainNav").classList.toggle("open");$("mobileMenu").setAttribute("aria-expanded",String(open));};
-window.addEventListener("hashchange",()=>{$("mainNav").classList.remove("open");$("mobileMenu").setAttribute("aria-expanded","false");});
-document.addEventListener("click",e=>{if(!$("mainNav").contains(e.target)&&e.target!==$("mobileMenu"))$("mainNav").classList.remove("open")});
-// Remove stray escaped-newline text nodes left by older cached homepage markup.
-(function cleanEscapedNewlines(){
- const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- const remove=[];while(walker.nextNode()){const node=walker.currentNode;if(node.nodeValue.trim()==="\\n")remove.push(node);}
- remove.forEach(node=>node.remove());
+// Mobile navigation: one explicit state, close on navigation, hash changes, and outside taps.
+const mobileNav=$("mainNav"),mobileMenu=$("mobileMenu");
+function closeMobileNav(){mobileNav.classList.remove("open");mobileMenu.setAttribute("aria-expanded","false");}
+mobileMenu.setAttribute("aria-expanded","false");
+mobileMenu.onclick=()=>{const open=!mobileNav.classList.contains("open");mobileNav.classList.toggle("open",open);mobileMenu.setAttribute("aria-expanded",String(open));};
+mobileNav.querySelectorAll("a").forEach(link=>link.addEventListener("click",closeMobileNav));
+window.addEventListener("hashchange",closeMobileNav);
+document.addEventListener("click",e=>{if(!mobileNav.contains(e.target)&&!mobileMenu.contains(e.target))closeMobileNav();});
+(function removeEscapedNewlineArtifacts(){
+ const clean=root=>{const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode()){if(walker.currentNode.nodeValue.trim()==="\\\\n")nodes.push(walker.currentNode);}nodes.forEach(n=>n.remove());};
+ clean(document.body);
+ new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===Node.TEXT_NODE){if(node.nodeValue.trim()==="\\\\n")node.remove();}else if(node.nodeType===Node.ELEMENT_NODE)clean(node);}))).observe(document.body,{childList:true,subtree:true});
 })();
 $("profileBtn").onclick=()=>{$("profileMenu").hidden=!$("profileMenu").hidden;renderProfiles()};
 $("manageProfiles").onclick=()=>toast("Profile management will be connected to secure user accounts.");
