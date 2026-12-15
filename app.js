@@ -440,7 +440,7 @@ async function loadFreeSource(kind){
   if(status)status.textContent=rows.length+" "+(kind==="live"?"channels":"films")+" · "+payload.source;
  }catch(error){if(status)status.textContent="Source unavailable · "+error.message;console.warn("Free source",kind,error)}
 }
-\nasync function initYakaSupabase(){
+async function initYakaSupabase(){
   buildAuthDialog();
   if(!window.supabase||!window.supabase.createClient){
     $("loginBtn").onclick=()=>toast("Could not load the secure sign-in service. Refresh and try again.");
@@ -464,4 +464,6 @@ async function loadFreeSource(kind){
   };
 }
 initYakaSupabase();
-loadUGShacksCatalogue();\nloadFreeSource("movies");\nloadFreeSource("live");
+loadUGShacksCatalogue();
+loadFreeSource("movies");
+loadFreeSource("live");
