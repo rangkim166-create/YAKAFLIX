@@ -124,7 +124,10 @@ async function playTitle(item){
    video.hidden=false;
    video.onerror=()=>{
      const code=video.error&&video.error.code;
-     message.textContent="The video file could not be loaded"+(code?" (media error "+code+")":"")+". Check the media URL, file format and hosting permissions.";
+     console.error("YAKAFLIX media source failed:",{code,source:video.currentSrc});
+     message.textContent=code===4
+       ?"This video source was rejected by the browser (media error 4). The host may be returning an unavailable file, unsupported format or blocked response."
+       :"The video could not be loaded"+(code?" (media error "+code+")":"")+". Check the media host and file permissions.";
    };
    const kind=getStreamKind(playable,playable.streamUrl);
    if(playable.drm||kind==="dash"){
@@ -498,7 +501,7 @@ function loadYakaOpenMovieDemo(){
     duration:"10 min",
     source:"Blender Foundation",
     rightsCredit:"© 2008 Blender Foundation / www.bigbuckbunny.org · CC BY 3.0",
-    streamUrl:"https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4",
+    streamUrl:"https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
     streamType:"video/mp4"
   };
   const exists=catalogue.some(x=>x.id===yakaDemoFilm.id);
