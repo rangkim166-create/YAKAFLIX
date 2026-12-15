@@ -20,31 +20,17 @@
 <a href="#animation" data-route-link="animation">Animation</a>
 <a href="#east-africa" data-route-link="east-africa">East Africa</a>
 <a href="#live-tv" data-route-link="live-tv">Live TV</a>
+<a href="#free-cinema" data-route-link="free-cinema">Free Cinema</a>
+<a href="#kids-zone" data-route-link="kids-zone">Kids</a>
+<a href="#my-list" data-route-link="my-list">My List</a>
 </nav>
 <div class="nav-right">
 <button class="search-icon" id="searchToggle" aria-label="Search">⌕</button>
-<button class="desktop-more" id="desktopMore" type="button" aria-controls="moreMenu" aria-expanded="false">More <span>⌄</span></button>
 <button class="signin" id="loginBtn">Sign In</button>
 <button class="avatar" id="profileBtn" aria-label="Choose profile">Y</button>
 <div class="profile-menu" id="profileMenu" hidden><p>Who is watching?</p><div id="profileChoices"></div><button id="manageProfiles">Manage profiles</button><button id="kidsToggle">Open Kids Zone</button></div>
 </div>
 </header>
-<nav class="mobile-tabbar" aria-label="Mobile navigation">
-<a href="#home" data-route-link="home"><span class="tab-icon">⌂</span><span>Home</span></a>
-<a href="#movies" data-route-link="movies"><span class="tab-icon">▣</span><span>Movies</span></a>
-<a href="#series" data-route-link="series"><span class="tab-icon">▤</span><span>Series</span></a>
-<a href="#live-tv" data-route-link="live-tv"><span class="tab-icon">◉</span><span>Live TV</span></a>
-<button id="mobileMenu" type="button" aria-controls="moreMenu" aria-expanded="false"><span class="tab-icon">☰</span><span>More</span></button>
-</nav>
-<div id="moreMenu" class="more-menu" hidden>
-<div class="more-menu-heading"><strong>Explore YAKAFLIX</strong><button type="button" id="closeMoreMenu" aria-label="Close menu">✕</button></div>
-<a href="#vj-zone" data-route-link="vj-zone">VJ Zone <span>Browse by narrator</span></a>
-<a href="#animation" data-route-link="animation">Animation & Anime <span>Cartoons and animated titles</span></a>
-<a href="#east-africa" data-route-link="east-africa">East Africa <span>Regional stories</span></a>
-<a href="#free-cinema" data-route-link="free-cinema">Free Cinema <span>Openly licensed films</span></a>
-<a href="#kids-zone" data-route-link="kids-zone">Kids Zone <span>Family and learning</span></a>
-<a href="#my-list" data-route-link="my-list">My List <span>Your saved titles</span></a>
-</div>
 <section class="search-bar" id="searchBar" hidden><input id="searchInput" type="search" placeholder="Titles, people, genres" autocomplete="off"><button id="clearSearch">✕</button></section>
 <main id="appMain">
 <section class="page-view active" id="page-home" data-page="home">
@@ -64,14 +50,18 @@
 <section class="row-section feature-row" id="newSection" hidden><div class="row-title"><h2>New on YAKAFLIX</h2><span class="row-hint">Recently added · dated catalogue entries</span></div><div class="poster-row" id="newRow"></div></section>
 <section class="row-section feature-row" id="comingSection" hidden><div class="row-title"><h2>Coming Soon</h2><span class="row-hint">Confirmed upcoming titles</span></div><div class="poster-row" id="comingRow"></div></section>
 <section class="row-section" id="trending"><div class="row-title"><h2>Discover on YAKAFLIX</h2><a class="row-link" href="#movies">Browse movies <span>→</span></a></div><div class="poster-row" id="trendingRow"></div><button class="load-more" id="moreTrending" hidden>Load more</button></section>
-<nav class="home-quick-links" aria-label="Browse collections">
-<a href="#vj-zone">VJ Zone</a>
-<a href="#animation">Animation & Anime</a>
-<a href="#east-africa">East African Stories</a>
-<a href="#live-tv">TV Channels</a>
-<a href="#free-cinema">Free Cinema</a>
-<a href="#kids-zone">Kids Zone</a>
-</nav>
+<section class="row-section home-vj-section" id="homeVjSection" hidden>
+<div class="row-title"><h2>VJ Collections</h2><a class="row-link" href="#vj-zone">Explore VJ Zone <span>→</span></a></div>
+<div class="dynamic-rows" id="homeVjRows"></div>
+</section>
+<section class="row-section home-tv-section" id="homeTvSection">
+<div class="row-title"><h2>Ugandan TV Channels</h2><a class="row-link" href="#live-tv">All channels <span>→</span></a></div>
+<div class="poster-row channel-grid" id="homeUgandaTvRow"></div>
+</section>
+<section class="row-section home-tv-section" id="homeInternationalTvSection">
+<div class="row-title"><h2>International TV</h2><a class="row-link" href="#live-tv">All channels <span>→</span></a></div>
+<div class="poster-row channel-grid" id="homeInternationalTvRow"></div>
+</section>
 </div>
 </section>
 
