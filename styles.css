@@ -312,3 +312,9 @@ button{touch-action:manipulation}
  .series-episode-thumb{flex-basis:82px;width:82px}
  .detail-tab{font-size:10px}
 }
+
+/* Free source shelves */
+#originalAudio,#liveTv{scroll-margin-top:90px}
+#liveTv .poster-card{position:relative}
+#liveTv .poster-card:after{content:"LIVE";position:absolute;top:8px;left:8px;background:#d20b20;color:#fff;font-size:9px;font-weight:800;letter-spacing:.6px;padding:4px 6px;border-radius:3px}
+#originalAudio .poster-sub,#liveTv .poster-sub{font-size:10px}
