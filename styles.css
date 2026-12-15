@@ -145,3 +145,4 @@ button{touch-action:manipulation}
  html{scroll-behavior:auto}
  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
 }
+\n/* New and Coming Soon home shelves */\n.feature-row{position:relative}.feature-row .row-title h2{font-size:clamp(18px,1.7vw,23px)}.feature-row .poster-card{position:relative}.feature-row .poster-card:focus-visible{outline:2px solid #fff;outline-offset:3px}\n
