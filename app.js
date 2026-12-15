@@ -223,7 +223,7 @@ async function openDetails(item){
        renderSeason();
        const count=document.createElement("p");
        count.className="series-episode-count";
-       count.textContent=episodes.length+" episodes available · "+seasons.length+" season"+(seasons.length===1?"":"s");
+       count.textContent=episodes.length+" "+(episodes.length===1?"episode":"episodes")+" available · "+seasons.length+" "+(seasons.length===1?"season":"seasons");
        episodeList.appendChild(count);
      }
    }catch(error){
