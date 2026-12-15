@@ -38,7 +38,7 @@
 <section class="row-section" id="seriesSection"><div class="row-title"><h2>Series</h2><span class="row-hint">Browse available episodes</span></div><div class="poster-row" id="seriesRow"></div></section>
 <section class="row-section" id="freeCinema"><div class="row-title"><h2>Free Cinema</h2><span class="row-hint">Openly licensed films · official creator uploads</span></div><div class="poster-row" id="freeCinemaRow"></div></section>
 <section class="row-section kids-zone" id="kidsZone"><div class="kids-zone-heading"><div><span class="kids-kicker">YAKAFLIX FAMILY</span><h2>Kids Zone</h2><p>Cartoons, stories and learning from official kids channels.</p></div><span class="kids-star">★</span></div><div class="poster-row" id="kidsZoneRow"></div></section>
-<section class="row-section" id="tvHub"><div class="row-title"><h2>TV & Channels</h2><span class="row-hint">Official broadcaster pages</span></div><div class="tv-hub-grid"><a href="#ugandaTv">Ugandan TV</a><a href="#internationalTv">International TV</a></div></section>
+<section class="row-section" id="tvHub"><div class="row-title"><h2>TV & Channels</h2><span class="row-hint">Watch live inside YAKAFLIX</span></div><div class="tv-hub-grid"><a href="#ugandaTv">Ugandan TV</a><a href="#internationalTv">International TV</a></div></section>
 <section class="row-section" id="ugandaTv"><div class="row-title"><h2>Ugandan TV Channels 🇺🇬</h2><span class="row-hint" id="ugandaTvStatus">Official broadcaster viewing pages</span></div><div class="poster-row" id="ugandaTvRow"></div></section>
 <section class="row-section" id="internationalTv"><div class="row-title"><h2>International Entertainment</h2><span class="row-hint">Official channel websites</span></div><div class="poster-row" id="internationalTvRow"></div></section>
 <section class="row-section" id="mylist"><div class="row-title"><h2>My List</h2></div><div class="empty-list" id="emptyList">Your saved titles will appear here when you sign in.</div><div class="poster-row" id="myListRow"></div></section>
@@ -50,6 +50,7 @@
   <div class="player-shell" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
     <div class="player-top"><div><span class="player-kicker">YAKAFLIX PLAYER</span><h2 id="playerTitle">Now playing</h2></div><button id="closePlayer" class="close-player" aria-label="Close player">✕</button></div>
     <video id="videoPlayer" controls playsinline preload="metadata"></video>
+    <iframe id="liveTvPlayer" title="Live television channel" hidden allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <iframe id="youtubePlayer" title="Official video player" hidden allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div class="player-bottom"><p id="playerMessage">Playback is available for titles with an authorised video source.</p><a id="downloadMovie" class="download-btn" hidden download>↓ Download</a></div>
   </div>
