@@ -67,6 +67,19 @@ module.exports = async function handler(req, res) {
     // also need Authorization so PostgREST evaluates them as service_role.
     const serviceHeaders = { apikey: serviceKey, Accept: "application/json" };
     if (!serviceKey.startsWith("sb_secret_")) serviceHeaders.Authorization = "Bearer " + serviceKey;
+
+    const titleUrl = new URL("/rest/v1/titles", base);
+    titleUrl.searchParams.set("select", "id");
+    titleUrl.searchParams.set("id", "eq." + titleId);
+    titleUrl.searchParams.set("is_published", "eq.true");
+    titleUrl.searchParams.set("limit", "1");
+    const titleResponse = await fetch(titleUrl, { headers: serviceHeaders });
+    const titleRows = await readJson(titleResponse);
+    if (!titleResponse.ok || !Array.isArray(titleRows)) {
+      return reply(res, 502, { error: "YAKAFLIX could not verify the published title." });
+    }
+    if (!titleRows.length) return reply(res, 404, { error: "This title is not published in YAKAFLIX." });
+
     const entitlementsUrl = new URL("/rest/v1/entitlements", base);
     entitlementsUrl.searchParams.set("select", "title_id,status,starts_at,expires_at,entitlement_type");
     entitlementsUrl.searchParams.set("user_id", "eq." + user.id);
