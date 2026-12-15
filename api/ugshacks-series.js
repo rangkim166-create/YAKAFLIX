@@ -53,7 +53,7 @@ function flatten(payload) {
     if(code)codeCounts.set(code,(codeCounts.get(code)||0)+1);
   }
   const inferredEpisode=item=>{
-    const match=String(item.title||"").match(/(\\d+)\\s*$/);
+    const match=String(item.title||"").match(/(\d+)\s*$/);
     return match?Number(match[1]):null;
   };
   return items.sort((a,b)=>{
