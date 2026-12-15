@@ -490,6 +490,45 @@ async function loadPearlPlayCatalogue(){
     if(status)status.textContent="PearlPlay catalogue unavailable · "+error.message;
   }
 }
+async function loadPearlStreamCatalogue(){
+  const status=document.querySelector(".disclaimer");
+  try{
+    if(status)status.textContent="Connecting PearlStream Uganda free catalogue…";
+    const response=await fetch("/api/pearlstream?limit=200",{headers:{Accept:"application/json"}});
+    const payload=await response.json();
+    if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
+    const remote=(payload.titles||[]).map(row=>({
+      id:row.id,
+      title:row.title,
+      year:"",
+      genre:row.category||"PearlStream",
+      type:row.type||"Movie",
+      desc:row.description||"Free catalogue listing from PearlStream Uganda.",
+      img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
+      group:row.type==="Series"?["trending","series"]:["trending","movies","africa"],
+      duration:"",
+      cast:"",
+      source:"PearlStream Uganda",
+      streamUrl:row.streamUrl,
+      streamType:row.streamType||""
+    }));
+    const known=new Set(catalogue.map(x=>(x.id||x.sourceUrl||x.title).toLowerCase()));
+    remote.reverse().forEach(item=>{
+      const key=String(item.id||item.sourceUrl||item.title).toLowerCase();
+      if(!known.has(key)){catalogue.unshift(item);known.add(key);}
+    });
+    renderRows();
+    if(status)status.textContent=remote.length
+      ?remote.length+" PearlStream free titles loaded"
+      :"PearlStream connected but returned no playable free titles";
+    if(status)status.title=(payload.categories||[]).map(x=>x.category+": "+x.records).join(" · ")
+      +(payload.failures?.length?" · "+payload.failures.map(x=>x.category+" unavailable").join(", "):"");
+  }catch(error){
+    console.warn("PearlStream catalogue connector:",error);
+    if(status)status.textContent="PearlStream catalogue unavailable · "+error.message;
+  }
+}
+
 async function loadPearlPixCatalogue(){
   const status=$("pearlPixStatus");
   try{
@@ -600,6 +639,7 @@ async function initYakaSupabase(){
 }
 initYakaSupabase();
 loadYakaOpenCinema();
+loadPearlStreamCatalogue();
 loadKawogoCatalogue();
 loadMunoWatchCatalogue();
 loadPearlPlayCatalogue();
