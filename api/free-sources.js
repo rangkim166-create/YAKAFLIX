@@ -56,14 +56,14 @@ async function searchCollection(collection){
  params.set("q","collection:"+collection+" AND mediatype:movies AND licenseurl:*publicdomain*");
  FIELDS.forEach(field=>params.append("fl[]",field));
  params.set("rows","12");params.set("page","1");params.set("output","json");
- const data=await getJson(IA_SEARCH+"?"+params.toString(),9000);
+ const data=await getJson(IA_SEARCH+"?"+params.toString(),4000);
  return data?.response?.docs||[];
 }
 async function mapItem(doc){
  const identifier=String(doc.identifier||"");
  if(!/^[a-zA-Z0-9_-]{5,100}$/.test(identifier))return null;
  try{
-  const meta=await getJson("https://archive.org/metadata/"+encodeURIComponent(identifier),8500);
+  const meta=await getJson("https://archive.org/metadata/"+encodeURIComponent(identifier),4000);
   const metadata=meta.metadata||{},licenseUrl=metadata.licenseurl||doc.licenseurl||"";
   if(!isPublicDomainMarked(licenseUrl))return null;
   const video=pickVideo(meta.files);if(!video)return null;
@@ -108,7 +108,7 @@ module.exports=async function handler(req,res){
   for(const collection of collections)for(const doc of collection){
    if(!seen.has(doc.identifier)){seen.add(doc.identifier);docs.push(doc);}
   }
-  const items=await mapLimit(docs.slice(0,30),8,mapItem);
+  const items=await mapLimit(docs.slice(0,12),8,mapItem);
   return res.status(200).json({source:"Internet Archive · public-domain-marked films",count:items.length,items,
    updatedAt:new Date().toISOString(),
    note:"Internet Archive says uploader-supplied rights metadata is not guaranteed. Each item is marked public domain in its metadata; review its rights record before commercial or territory-specific use."});
