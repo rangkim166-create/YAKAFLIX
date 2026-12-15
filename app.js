@@ -30,7 +30,16 @@ function renderDiscoveryRows(){
  groups.forEach(group=>{const section=document.createElement("section");section.className="row-section discovery-section";const heading=document.createElement("div");heading.className="row-title";const title=document.createElement("h2");title.textContent=group.label;const hint=document.createElement("span");hint.className="row-hint";hint.textContent=group.items.length+" titles";heading.append(title,hint);const row=document.createElement("div");row.className="poster-row";row.innerHTML=group.items.map((item,i)=>cardMarkup(item,i)).join("");section.append(heading,row);host.appendChild(section);bindCards(row);});
  host.hidden=!groups.length;
 }
-function renderFeatureRows(){\n const q=$("searchInput").value.trim().toLowerCase();\n const pool=catalogue.filter(item=>{const hay=[item.title,item.genre,item.type,item.cast,item.desc].join(" ").toLowerCase();return (!q||hay.includes(q))&&(activeGenre==="All"||!item.genre||item.genre.toLowerCase().includes(activeGenre.toLowerCase()));});\n const dated=pool.filter(x=>x.addedAt).sort((a,b)=>new Date(b.addedAt)-new Date(a.addedAt));\n const newest=dated.length?dated.slice(0,24):pool.slice(0,24);\n const coming=pool.filter(x=>x.isComingSoon).sort((a,b)=>(a.releaseDate||"").localeCompare(b.releaseDate||""));\n const render=(id,items)=>{const section=$(id+"Section"),row=$(id+"Row");if(!section||!row)return;section.hidden=!items.length;row.innerHTML=items.map((item,i)=>cardMarkup(item,i)).join("");bindCards(row);};\n render("new",newest);render("coming",coming);\n}\nfunction renderRows(){renderFeatureRows();["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");const items=filtered(catalogue.filter(x=>x.group.includes(group)));el.innerHTML=items.length?items.map((x,i)=>cardMarkup(x,i)).join(""):"<p class=\"catalogue-empty\">New titles will appear here when an authorised catalogue source is connected.</p>";bindCards(el)});renderSaved();renderContinue();renderDiscoveryRows()}
+function renderFeatureRows(){
+ const q=$("searchInput").value.trim().toLowerCase();
+ const pool=catalogue.filter(item=>{const hay=[item.title,item.genre,item.type,item.cast,item.desc].join(" ").toLowerCase();return (!q||hay.includes(q))&&(activeGenre==="All"||!item.genre||item.genre.toLowerCase().includes(activeGenre.toLowerCase()));});
+ const dated=pool.filter(x=>x.addedAt).sort((a,b)=>new Date(b.addedAt)-new Date(a.addedAt));
+ const newest=dated.length?dated.slice(0,24):pool.slice(0,24);
+ const coming=pool.filter(x=>x.isComingSoon).sort((a,b)=>(a.releaseDate||"").localeCompare(b.releaseDate||""));
+ const render=(id,items)=>{const section=$(id+"Section"),row=$(id+"Row");if(!section||!row)return;section.hidden=!items.length;row.innerHTML=items.map((item,i)=>cardMarkup(item,i)).join("");bindCards(row);};
+ render("new",newest);render("coming",coming);
+}
+function renderRows(){renderFeatureRows();["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");const items=filtered(catalogue.filter(x=>x.group.includes(group)));el.innerHTML=items.length?items.map((x,i)=>cardMarkup(x,i)).join(""):"<p class=\"catalogue-empty\">New titles will appear here when an authorised catalogue source is connected.</p>";bindCards(el)});renderSaved();renderContinue();renderDiscoveryRows()}
 function renderSaved(){const el=$("myListRow");el.innerHTML=saved.map(n=>catalogue.find(x=>itemKey(x)===n)||catalogue.find(x=>x.title===n)).filter(Boolean).map((x,i)=>cardMarkup(x,i)).join("");$("emptyList").hidden=saved.length>0;bindCards(el)}
 function renderContinue(){const entries=Object.entries(watched).filter(([title])=>catalogue.some(x=>x.title===title));$("continueSection").hidden=!entries.length;const el=$("continueRow");el.innerHTML=entries.map(([title,p],i)=>cardMarkup(catalogue.find(x=>x.title===title),i,p)).join("");bindCards(el)}
 function renderProfiles(){const el=$("profileChoices");el.innerHTML=profiles.map((p,i)=>'<button class="profile-choice '+(p===activeProfile?'selected':'')+'" data-profile="'+p+'"><span class="profile-icon">'+(p==="Kids"?"★":p[0])+'</span>'+p+(p===activeProfile?" ✓":"")+'</button>').join("");el.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>{activeProfile=b.dataset.profile;localStorage.setItem("yaka-profile",activeProfile);$("profileMenu").hidden=true;$("profileBtn").textContent=activeProfile[0];toast("Switched to "+activeProfile+" profile");renderProfiles()})}
@@ -306,7 +315,8 @@ async function loadUGShacksCatalogue(){
         desc:row.description||"Catalogue listing supplied by UG SHACKS.",
         img:row.poster||"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80",
         group:isSeries?["trending","series","africa"]:["trending","movies","africa"],
-        duration:row.duration||"",cast:row.vj||"",source:"UG SHACKS",\n        addedAt:row.addedAt||row.createdAt||row.timestamp||"",releaseDate:row.releaseDate||"",isComingSoon:row.isComingSoon===true,
+        duration:row.duration||"",cast:row.vj||"",source:"UG SHACKS",
+        addedAt:row.addedAt||row.createdAt||row.timestamp||"",releaseDate:row.releaseDate||"",isComingSoon:row.isComingSoon===true,
         streamUrl:row.streamUrl,downloadUrl:"https://movie-api.shacks.tech/download/"+row.providerId,
         providerId:row.providerId,seriesCode:isSeries?row.seriesCode:"",seriesTitle:title,
         season:row.season,episode:row.episode,episodeCode:row.episodeCode,
