@@ -48,7 +48,7 @@ function normalize(row) {
     providerId: id,
     title,
     description: cleanText(row.description || "", 1800),
-    poster: safeImage(row.image || row.backdrop),
+    poster: safeImage(row.image || row.poster || row.backdrop || row.thumbnail),
     category,
     adult,
     addedAt,
