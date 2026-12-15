@@ -1041,7 +1041,7 @@ footer p,footer small{font:400 11px Arial,sans-serif!important}
 
 /* Mobile live-TV viewing: use the available screen instead of a small 16:9 modal. */
 @media(max-width:760px){
-  #playerModal.player-backdrop{
+  #playerModal.player-backdrop:not([hidden]){
     display:grid!important;
     place-items:stretch!important;
     padding:0!important;
