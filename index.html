@@ -32,6 +32,11 @@
 <section class="row-section" id="movies"><div class="row-title"><h2>Popular Movies</h2><span class="row-hint">Explore all ›</span></div><div class="poster-row" id="moviesRow"></div></section>
 <section class="row-section" id="africa"><div class="row-title"><h2>VJ Translated Movies</h2><span class="row-hint">Kawogo · PearlPlay · PearlPix · MunoWatch <span id="munoStatus">Checking…</span> · <span id="pearlStatus">Checking…</span> · <span id="pearlPixStatus">Checking…</span> · <span id="ugShacksStatus">Checking…</span></span></div><div class="poster-row" id="africaRow"></div></section>
 <section class="row-section"><div class="row-title"><h2>Binge-worthy Series</h2><span class="row-hint">Explore all ›</span></div><div class="poster-row" id="seriesRow"></div></section>
+<section class="row-section adult-section" id="adultSection">
+  <div class="row-title"><h2>Adult · 18+</h2><button class="adult-unlock" id="adultUnlockBtn" type="button">Unlock 18+ catalogue</button><span class="row-hint" id="adultStatus">Age-restricted titles are kept separate.</span></div>
+  <p class="adult-gate-copy" id="adultGateCopy">Adult catalogue titles remain hidden until age verification. They never appear in the general movie shelves.</p>
+  <div class="poster-row" id="adultRow" hidden></div>
+</section>
 <section class="row-section" id="mylist"><div class="row-title"><h2>My List</h2></div><div class="empty-list" id="emptyList">Your saved titles will appear here when you sign in.</div><div class="poster-row" id="myListRow"></div></section>
 </div>
 </main>
@@ -42,6 +47,18 @@
     <div class="player-top"><div><span class="player-kicker">YAKAFLIX PLAYER</span><h2 id="playerTitle">Now playing</h2></div><button id="closePlayer" class="close-player" aria-label="Close player">✕</button></div>
     <video id="videoPlayer" controls playsinline preload="metadata"></video>
     <div class="player-bottom"><p id="playerMessage">Playback is available for titles with an authorised video source.</p><a id="downloadMovie" class="download-btn" hidden download>↓ Download</a></div>
+  </div>
+</section>
+<section class="age-gate-backdrop" id="adultGate" hidden>
+  <div class="age-gate-dialog" role="dialog" aria-modal="true" aria-labelledby="adultGateTitle">
+    <button class="close" id="adultGateClose" type="button" aria-label="Close">✕</button>
+    <p class="adult-kicker">YAKAFLIX · RESTRICTED AREA</p>
+    <h2 id="adultGateTitle">Adults only · 18+</h2>
+    <p>Enter your date of birth to confirm that you are at least 18 years old. Your date is checked in this browser and is not sent to YAKAFLIX.</p>
+    <label for="adultBirthDate">Date of birth</label>
+    <input id="adultBirthDate" type="date" autocomplete="bday">
+    <div class="age-gate-actions"><button id="adultVerifyBtn" type="button">Verify age</button><button id="adultCancelBtn" type="button">Cancel</button></div>
+    <p id="adultGateFeedback" role="status" aria-live="polite"></p>
   </div>
 </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
