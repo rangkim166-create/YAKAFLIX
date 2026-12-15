@@ -60,3 +60,9 @@ The browser app is configured to use the dedicated YAKAFLIX Supabase project:
 For production, configure the Supabase Auth email confirmation and redirect URL for the deployed YAKAFLIX domain in Supabase Dashboard → Authentication → URL Configuration. Add the final custom domain there when it is ready.
 
 The catalogue currently contains demo entries until licensed titles are inserted and published. The website does not provide movie streams until authorized media assets and secure playback delivery are configured.
+
+## First content source: Open Cinema
+- Three Blender Foundation open movies are connected to the in-app player: Big Buck Bunny, Sintel and Elephants Dream.
+- Their CC BY license credits and official license links are shown in each title's details.
+- Keep these Open Cinema titles free and do not add DRM or extra access restrictions that conflict with their licenses.
+- See `docs/OPEN_CINEMA_PROVIDER.md` for the title list, source URLs and license notes.
