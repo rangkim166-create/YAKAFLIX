@@ -441,7 +441,7 @@ window.yakaAdultLoaded=false;
 function adultRows(payload){
  if(Array.isArray(payload))return payload;
  if(!payload||typeof payload!=="object")return [];
- for(const key of ["videos","items","results","titles","data","trending","releases","shelves"]){
+ for(const key of ["videos","items","results","titles","data","trending","releases","trending_releases","popular","categories","popular_categories","shelves"]){
   const value=payload[key];
   if(Array.isArray(value))return value;
   if(value&&typeof value==="object"){const nested=adultRows(value);if(nested.length)return nested;}
@@ -453,7 +453,7 @@ function adultTitle(item){return String(item.title||item.name||item.label||"Unti
 function adultPoster(item){
  const value=item.poster||item.thumbnail||item.image||item.cover||item.thumb||"";
  if(typeof value!=="string")return "";
- try{const u=new URL(value);return u.protocol==="https:"?u.href:"";}catch{return "";}
+ try{const u=new URL(value,location.origin);return u.protocol==="https:"&&u.hostname==="movie-api.shacks.tech"&&u.pathname.startsWith("/api/adult/img/")?u.href:"";}catch{return "";}
 }
 function renderAdultCards(items){
  const host=$("adultResults");if(!host)return;
@@ -481,7 +481,7 @@ async function loadAdultDashboard(){
   const categoryItems=adultRows(categories);
   const chipHost=$("adultCategoryChips");
   if(chipHost){
-   const list=categoryItems.map(x=>({slug:String(x.slug||x.category_slug||x.id||"").trim(),name:String(x.name||x.title||x.label||x.slug||"").trim()})).filter(x=>x.slug&&x.name);
+   const list=categoryItems.map(x=>typeof x==="string"?({slug:x,name:x.replace(/[-_]/g," ")}):({slug:String(x.slug||x.category_slug||x.id||"").trim(),name:String(x.name||x.title||x.label||x.slug||"").trim()})).filter(x=>x.slug&&x.name);
    chipHost.innerHTML=list.map(x=>'<button type="button" class="adult-filter" data-adult-category="'+encodeURIComponent(x.slug)+'">'+escapeHTML(x.name)+'</button>').join("");
    chipHost.querySelectorAll("[data-adult-category]").forEach(button=>button.addEventListener("click",()=>loadAdultCategory(decodeURIComponent(button.dataset.adultCategory))));
   }
