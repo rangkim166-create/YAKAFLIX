@@ -35,6 +35,14 @@ function normalize(row) {
   if (!title) return null;
   const isSeries = row.is_series === true || /^(series|serie)$/i.test(String(row.media_type || row.type || ""));
   const streamUrl = API_ROOT + "/stream/" + id;
+  const rawAdded = row.added_at || row.created_at || row.uploaded_at || row.timestamp || "";
+  const addedAt = typeof rawAdded === "number" || /^\\d{10,13}$/.test(String(rawAdded))
+    ? new Date(Number(rawAdded) * (Number(rawAdded) < 1e12 ? 1000 : 1)).toISOString()
+    : cleanText(rawAdded, 50);
+  const releaseDate = cleanText(row.release_date || row.releaseDate || "", 30);
+  const comingSoon = row.coming_soon === true || row.is_coming_soon === true ||
+    /coming[ _-]?soon|upcoming/i.test(String(row.status || "")) ||
+    (!!releaseDate && Number.isFinite(Date.parse(releaseDate)) && Date.parse(releaseDate) > Date.now());
   return {
     id: "ugshacks-" + id,
     providerId: id,
@@ -43,6 +51,9 @@ function normalize(row) {
     poster: safeImage(row.image || row.backdrop),
     category,
     adult,
+    addedAt,
+    releaseDate,
+    isComingSoon: comingSoon,
     vj: cleanText(row.vj || "", 80),
     duration: cleanText(row.duration || "", 40),
     size: cleanText(row.size || "", 40),
