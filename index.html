@@ -16,8 +16,10 @@
 <a href="#home" data-route-link="home">Home</a>
 <a href="#movies" data-route-link="movies">Movies</a>
 <a href="#series" data-route-link="series">Series</a>
-<a href="#live-tv" data-route-link="live-tv">Live TV</a>
+<a href="#vj-zone" data-route-link="vj-zone">VJ Zone</a>
+<a href="#animation" data-route-link="animation">Animation</a>
 <a href="#east-africa" data-route-link="east-africa">East Africa</a>
+<a href="#live-tv" data-route-link="live-tv">Live TV</a>
 </nav>
 <div class="nav-right">
 <button class="search-icon" id="searchToggle" aria-label="Search">⌕</button>
@@ -46,25 +48,20 @@
 <section class="search-bar" id="searchBar" hidden><input id="searchInput" type="search" placeholder="Titles, people, genres" autocomplete="off"><button id="clearSearch">✕</button></section>
 <main id="appMain">
 <section class="page-view active" id="page-home" data-page="home">
-<section class="hero">
-<div class="hero-backdrop"></div><div class="hero-vignette"></div>
-<div class="hero-copy"><p class="top-ten"><span>Y</span> YOUR NEXT WATCH STARTS HERE</p><p class="series-label">WELCOME TO</p>
-<h1>YAKA<br>FLIX</h1><div class="hero-meta"><span>Movies</span><span>Series</span><span>East African stories</span></div>
-<p class="hero-description">Discover films and series from UG SHACKS and trusted open-film creators. Browse a catalogue built for your next watch.</p>
-<div class="hero-actions"><button class="play-btn" id="heroPlay">▶ <span>Play</span></button><button class="info-btn" id="heroInfo">ⓘ <span>Explore</span></button></div>
-</div><div class="hero-rating">YAKAFLIX · WATCH YOUR WORLD</div>
+<section class="hero" aria-label="Featured title">
+<div class="hero-backdrop" id="heroBackdrop"></div><div class="hero-vignette"></div>
+<div class="hero-copy"><p class="top-ten"><span>Y</span> FEATURED ON YAKAFLIX</p><p class="series-label" id="heroKicker">YOUR NEXT WATCH</p>
+<h1 id="heroTitle">Find your<br>next story</h1><div class="hero-meta" id="heroMeta"><span>Movies</span><span>Series</span><span>East African stories</span></div>
+<p class="hero-description" id="heroDescription">Discover movies and series from your favourite categories, VJs and regions.</p>
+<div class="hero-actions"><button class="play-btn" id="heroPlay">▶ <span>Play</span></button><button class="info-btn" id="heroInfo">ⓘ <span>More Info</span></button></div>
+</div><div class="hero-rating" id="heroSource">YAKAFLIX ORIGINAL DISCOVERY</div>
 </section>
 <div class="page-content home-content">
 <section class="row-section" id="continueSection" hidden><div class="row-title"><h2>Continue Watching</h2><span class="row-hint">Pick up where you left off</span></div><div class="poster-row" id="continueRow"></div></section>
 <section class="row-section feature-row" id="newSection" hidden><div class="row-title"><h2>New on YAKAFLIX</h2><span class="row-hint">Recently added · dated catalogue entries</span></div><div class="poster-row" id="newRow"></div></section>
 <section class="row-section feature-row" id="comingSection" hidden><div class="row-title"><h2>Coming Soon</h2><span class="row-hint">Confirmed upcoming titles</span></div><div class="poster-row" id="comingRow"></div></section>
 <section class="row-section" id="trending"><div class="row-title"><h2>Discover on YAKAFLIX</h2><a class="row-link" href="#movies">Browse movies <span>→</span></a></div><div class="poster-row" id="trendingRow"></div><button class="load-more" id="moreTrending" hidden>Load more</button></section>
-<div class="home-quick-links">
-<a href="#vj-zone"><span>VJ</span><strong>VJ Zone</strong><small>Browse narrated titles</small></a>
-<a href="#animation"><span>✦</span><strong>Animation</strong><small>Cartoons and anime</small></a>
-<a href="#live-tv"><span>TV</span><strong>Live TV</strong><small>Channel guide</small></a>
-<a href="#free-cinema"><span>▶</span><strong>Free Cinema</strong><small>Open-film collection</small></a>
-</div>
+<div class="home-browse-links"><span>EXPLORE</span><a href="#vj-zone">VJ collections</a><a href="#animation">Cartoons & anime</a><a href="#east-africa">East African stories</a><a href="#live-tv">TV channels</a></div>
 </div>
 </section>
 
@@ -140,7 +137,7 @@
 </section>
 </main>
 <footer><a class="brand" href="#home">YAKA<span>FLIX</span></a><p>Stories without borders.</p><small>© <span id="year"></span> YAKAFLIX. All rights reserved.</small><small class="disclaimer">Catalogue supplied by UG SHACKS · Stream availability depends on the provider</small></footer>
-<div class="modal-backdrop" id="detailModal" hidden><section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeModal" aria-label="Close">✕</button><div class="modal-image" id="modalImage"></div><div class="modal-content"><div class="modal-actions"><button class="play-btn" id="modalPlay">▶ <span>Play</span></button><button class="round-btn" id="addList" aria-label="Add to My List">＋</button></div><div class="title-summary"><p class="modal-match">98% Match <span id="modalYear"></span> <span class="age">16+</span></p><h2 id="modalTitle"></h2><p id="modalDescription"></p></div><div class="detail-tabs" role="tablist" aria-label="Title sections"><button class="detail-tab active" id="tabEpisodes" role="tab" aria-selected="true" data-panel="panelEpisodes">Episodes</button><button class="detail-tab" id="tabTrailers" role="tab" aria-selected="false" data-panel="panelTrailers">Trailers & More</button><button class="detail-tab" id="tabSimilar" role="tab" aria-selected="false" data-panel="panelSimilar">More Like This</button></div><div class="detail-panels" id="detailPanels"><section class="detail-panel active" id="panelEpisodes" role="tabpanel" aria-labelledby="tabEpisodes"><div class="episode-tools" id="episodeTools" hidden><h3>Seasons & episodes</h3><div class="episode-list" id="episodeList">Loading episode information…</div></div></section><section class="detail-panel" id="panelTrailers" role="tabpanel" aria-labelledby="tabTrailers" hidden><div class="extras-panel"><h3>Trailers & More</h3><p id="extrasMessage">Trailers, clips and bonus videos will appear here when the catalogue provider supplies them.</p></div></section><section class="detail-panel" id="panelSimilar" role="tabpanel" aria-labelledby="tabSimilar" hidden><div class="similar-grid" id="similarGrid"></div></section></div></div></section></div>
+<div class="modal-backdrop" id="detailModal" hidden><section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeModal" aria-label="Close">✕</button><div class="modal-image" id="modalImage"></div><div class="modal-content"><div class="modal-actions"><button class="play-btn" id="modalPlay">▶ <span>Play</span></button><button class="round-btn" id="addList" aria-label="Add to My List">＋</button></div><div class="title-summary"><p class="modal-match"><span id="modalYear"></span></p><h2 id="modalTitle"></h2><p id="modalDescription"></p></div><div class="detail-tabs" role="tablist" aria-label="Title sections"><button class="detail-tab active" id="tabEpisodes" role="tab" aria-selected="true" data-panel="panelEpisodes">Episodes</button><button class="detail-tab" id="tabTrailers" role="tab" aria-selected="false" data-panel="panelTrailers">Trailers & More</button><button class="detail-tab" id="tabSimilar" role="tab" aria-selected="false" data-panel="panelSimilar">More Like This</button></div><div class="detail-panels" id="detailPanels"><section class="detail-panel active" id="panelEpisodes" role="tabpanel" aria-labelledby="tabEpisodes"><div class="episode-tools" id="episodeTools" hidden><h3>Seasons & episodes</h3><div class="episode-list" id="episodeList">Loading episode information…</div></div></section><section class="detail-panel" id="panelTrailers" role="tabpanel" aria-labelledby="tabTrailers" hidden><div class="extras-panel"><h3>Trailers & More</h3><p id="extrasMessage">Trailers, clips and bonus videos will appear here when the catalogue provider supplies them.</p></div></section><section class="detail-panel" id="panelSimilar" role="tabpanel" aria-labelledby="tabSimilar" hidden><div class="similar-grid" id="similarGrid"></div></section></div></div></section></div>
 <section class="player-backdrop" id="playerModal" hidden>
   <div class="player-shell" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
     <div class="player-top"><div><span class="player-kicker">YAKAFLIX PLAYER</span><h2 id="playerTitle">Now playing</h2></div><button id="closePlayer" class="close-player" aria-label="Close player">✕</button></div>
