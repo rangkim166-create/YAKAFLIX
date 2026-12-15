@@ -75,7 +75,6 @@ async function mapItem(doc){
    type:"Movie",desc:safeText(metadata.description||doc.description||"Public-domain-marked film from the Internet Archive.",450),
    img:"https://archive.org/services/img/"+encodeURIComponent(identifier),
    streamUrl:"https://archive.org/download/"+encodeURIComponent(identifier)+"/"+filename,
-   officialUrl:"https://archive.org/details/"+encodeURIComponent(identifier),
    language,translationLabel:"NOT TRANSLATED",isFree:true,sourceKind:"movies",
    source:"Internet Archive · public-domain marked",licenseUrl,archiveIdentifier:identifier,
    group:["movies","trending","original"]};
