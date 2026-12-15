@@ -58,7 +58,7 @@
 <section class="row-section" id="continueSection" hidden><div class="row-title"><h2>Continue Watching</h2><span class="row-hint">Pick up where you left off</span></div><div class="poster-row" id="continueRow"></div></section>
 <section class="row-section feature-row" id="newSection" hidden><div class="row-title"><h2>New on YAKAFLIX</h2><span class="row-hint">Recently added · dated catalogue entries</span></div><div class="poster-row" id="newRow"></div></section>
 <section class="row-section feature-row" id="comingSection" hidden><div class="row-title"><h2>Coming Soon</h2><span class="row-hint">Confirmed upcoming titles</span></div><div class="poster-row" id="comingRow"></div></section>
-<section class="row-section" id="trending"><div class="row-title"><h2>Discover on YAKAFLIX</h2><a class="row-link" href="#movies">Browse movies <span>→</span></a></div><div class="poster-row" id="trendingRow"></div></section>
+<section class="row-section" id="trending"><div class="row-title"><h2>Discover on YAKAFLIX</h2><a class="row-link" href="#movies">Browse movies <span>→</span></a></div><div class="poster-row" id="trendingRow"></div><button class="load-more" id="moreTrending" hidden>Load more</button></section>
 <div class="home-quick-links">
 <a href="#vj-zone"><span>VJ</span><strong>VJ Zone</strong><small>Browse narrated titles</small></a>
 <a href="#animation"><span>✦</span><strong>Animation</strong><small>Cartoons and anime</small></a>
@@ -70,9 +70,9 @@
 
 <section class="page-view" id="page-movies" data-page="movies">
 <div class="page-content">
-<header class="page-heading"><p class="eyebrow">THE MOVIE LIBRARY</p><h1>Movies</h1><p>Explore the catalogue by genre and find your next film.</p></header>
+<header class="page-heading"><p class="eyebrow">THE MOVIE LIBRARY</p><h1>Movies</h1><p>Explore the catalogue by genre and find your next film.</p><p class="catalogue-status">UG SHACKS catalogue: <span id="ugShacksStatus">Connecting…</span></p></header>
 <section class="genre-tools"><div class="genre-heading"><h2>Browse by genre</h2><button id="clearGenre">Clear filters</button></div><div class="genre-chips" id="genreChips"><button class="genre-chip active" data-genre="All">All</button><button class="genre-chip" data-genre="Action">Action</button><button class="genre-chip" data-genre="Drama">Drama</button><button class="genre-chip" data-genre="Adventure">Adventure</button><button class="genre-chip" data-genre="Sci-Fi">Sci-Fi</button><button class="genre-chip" data-genre="Crime">Crime</button><button class="genre-chip" data-genre="Romance">Romance</button><button class="genre-chip" data-genre="Documentary">Documentary</button></div></section>
-<section class="row-section" id="movies"><div class="row-title"><h2>All Movies</h2><span class="row-hint">From connected catalogue sources</span></div><div class="poster-row" id="moviesRow"></div></section>
+<section class="row-section" id="movies"><div class="row-title"><h2>All Movies</h2><span class="row-hint">From connected catalogue sources</span></div><div class="poster-row" id="moviesRow"></div><button class="load-more" id="moreMovies" hidden>Load more movies</button></section>
 <div id="movieCategoryRows" class="dynamic-rows"></div>
 </div>
 </section>
@@ -80,7 +80,7 @@
 <section class="page-view" id="page-series" data-page="series">
 <div class="page-content">
 <header class="page-heading"><p class="eyebrow">SEASON BY SEASON</p><h1>Series</h1><p>Browse available series and open a title to choose its season and episode.</p></header>
-<section class="row-section" id="seriesSection"><div class="row-title"><h2>Available Series</h2><span class="row-hint">Seasons and episodes where supplied</span></div><div class="poster-row" id="seriesRow"></div></section>
+<section class="row-section" id="seriesSection"><div class="row-title"><h2>Available Series</h2><span class="row-hint">Seasons and episodes where supplied</span></div><div class="poster-row" id="seriesRow"></div><button class="load-more" id="moreSeries" hidden>Load more series</button></section>
 <div id="seriesCategoryRows" class="dynamic-rows"></div>
 </div>
 </section>
@@ -102,7 +102,7 @@
 <section class="page-view" id="page-east-africa" data-page="east-africa">
 <div class="page-content">
 <header class="page-heading"><p class="eyebrow">REGIONAL STORIES</p><h1>East Africa</h1><p>Titles carrying Uganda or East African country, language or regional metadata.</p></header>
-<section class="row-section" id="africa"><div class="row-title"><h2>Ugandan & East African Titles</h2><span class="row-hint">Region-tagged catalogue entries</span></div><div class="poster-row" id="africaRow"></div></section>
+<section class="row-section" id="africa"><div class="row-title"><h2>Ugandan & East African Titles</h2><span class="row-hint">Region-tagged catalogue entries</span></div><div class="poster-row" id="africaRow"></div><button class="load-more" id="moreEastAfrica" hidden>Load more regional titles</button></section>
 <p class="empty-page-state" id="eastAfricaEmpty" hidden>No titles in the current catalogue are tagged with East African metadata yet.</p>
 </div>
 </section>
@@ -146,6 +146,7 @@
     <div class="player-top"><div><span class="player-kicker">YAKAFLIX PLAYER</span><h2 id="playerTitle">Now playing</h2></div><button id="closePlayer" class="close-player" aria-label="Close player">✕</button></div>
     <video id="videoPlayer" controls playsinline preload="metadata"></video>
     <iframe id="liveTvPlayer" title="Live television channel" hidden allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div id="livePlayerNotice" class="live-player-notice" hidden><span class="live-notice-icon">TV</span><strong>Official in-app stream not connected</strong><p>YAKAFLIX will not send you to another website or substitute an unverified feed. This channel needs an authorised embeddable player.</p></div>
     <iframe id="youtubePlayer" title="Official video player" hidden allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div class="player-bottom"><p id="playerMessage">Playback is available for titles with an authorised video source.</p><a id="downloadMovie" class="download-btn" hidden download>↓ Download</a></div>
   </div>
