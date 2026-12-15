@@ -122,11 +122,32 @@ async function playTitle(item){
  try{
    playable.streamUrl=getSecureStreamUrl(playable.streamUrl);
    video.hidden=false;
+   let triedFallback=false;
    video.onerror=()=>{
      const code=video.error&&video.error.code;
      console.error("YAKAFLIX media source failed:",{code,source:video.currentSrc});
+     if(code===4&&!triedFallback&&playable.fallbackStreamUrl&&window.Hls&&window.Hls.isSupported()){
+       triedFallback=true;
+       message.textContent="The MP4 host failed. Switching to the adaptive HLS backup…";
+       video.pause();video.removeAttribute("src");video.load();
+       yakaHlsInstance=new window.Hls({enableWorker:true,lowLatencyMode:false});
+       yakaHlsInstance.loadSource(getSecureStreamUrl(playable.fallbackStreamUrl));
+       yakaHlsInstance.attachMedia(video);
+       yakaHlsInstance.on(window.Hls.Events.MANIFEST_PARSED,()=>{
+         message.textContent="Backup stream loaded. Press Play if it does not start.";
+         video.play().catch(()=>{message.textContent="Backup stream loaded. Tap Play to start.";});
+       });
+       yakaHlsInstance.on(window.Hls.Events.ERROR,(_event,data)=>{
+         if(data&&data.fatal){
+           console.warn("YAKAFLIX HLS backup failed:",data.type,data.details);
+           message.textContent="Both video sources failed. Try again later or send us this error.";
+           yakaHlsInstance.destroy();yakaHlsInstance=null;
+         }
+       });
+       return;
+     }
      message.textContent=code===4
-       ?"This video source was rejected by the browser (media error 4). The host may be returning an unavailable file, unsupported format or blocked response."
+       ?"The MP4 and backup stream were rejected by the browser. Check source availability and media format."
        :"The video could not be loaded"+(code?" (media error "+code+")":"")+". Check the media host and file permissions.";
    };
    const kind=getStreamKind(playable,playable.streamUrl);
@@ -501,7 +522,8 @@ function loadYakaOpenMovieDemo(){
     duration:"10 min",
     source:"Blender Foundation",
     rightsCredit:"© 2008 Blender Foundation / www.bigbuckbunny.org · CC BY 3.0",
-    streamUrl:"https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+    streamUrl:"https://uploads.video-commander.com/sample/BigBuckBunny.mp4",
+    fallbackStreamUrl:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
     streamType:"video/mp4"
   };
   const exists=catalogue.some(x=>x.id===yakaDemoFilm.id);
