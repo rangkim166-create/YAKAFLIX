@@ -777,7 +777,7 @@ async function loadUGShacksCatalogue(){
 
 
 function renderFreeCinema(){const host=$("freeCinemaRow"),section=$("freeCinema");if(!host)return;const items=catalogue.filter(item=>item.sourceKind==="movies"&&item.isFree);host.innerHTML=items.map((item,i)=>cardMarkup(item,i)).join("");bindCards(host);if(section)section.hidden=!items.length;}
-function renderKidsZone(){const host=$("kidsZoneRow");if(!host)return;const items=catalogue.filter(item=>item.type!=="Live TV"&&/cartoon|animation|animated|anime|family/i.test([item.title,item.genre,item.desc].join(" ")));host.innerHTML=items.map((item,i)=>cardMarkup(item,i)).join("");bindCards(host);}
+function renderKidsZone(){const host=$("kidsZoneRow");if(!host)return;const items=catalogue.filter(item=>item.isFree&&item.sourceKind==="movies"&&/cartoon|animation|animated|anime|family/i.test([item.title,item.genre,item.desc].join(" ")));host.innerHTML=items.map((item,i)=>cardMarkup(item,i)).join("");bindCards(host);}
 
 async function loadFreeSource(kind){
  const status=$(kind==="live"?"liveTvStatus":"freeMoviesStatus");
