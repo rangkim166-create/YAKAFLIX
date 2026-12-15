@@ -1,6 +1,6 @@
 // UG SHACKS public catalogue connector.
 // Uses only the provider's documented catalogue/search endpoints and its own stream URL.
-// Adult category rows are excluded. No login, payment, DRM or provider access checks are bypassed.
+// Adult catalogue rows are included but marked for the separate 18+ frontend shelf. No provider access controls are bypassed.
 const API_ROOT = "https://movie-api.shacks.tech";
 const HEADERS = {
   "Accept": "application/json",
@@ -30,7 +30,7 @@ function normalize(row) {
   const id = String(row.id || "").trim();
   if (!/^sha-\d+$/.test(id)) return null;
   const category = cleanText(row.category_name || row.category || "", 100);
-  if (/\badult\b/i.test(category)) return null;
+  const adult = /\badult\b/i.test(category) || row.is_adult === true || row.adult === true;
   const title = cleanText(row.title || row.name || "", 180);
   if (!title) return null;
   const isSeries = row.is_series === true || /^(series|serie)$/i.test(String(row.media_type || row.type || ""));
@@ -42,6 +42,7 @@ function normalize(row) {
     description: cleanText(row.description || "", 1800),
     poster: safeImage(row.image || row.backdrop),
     category,
+    adult,
     vj: cleanText(row.vj || "", 80),
     duration: cleanText(row.duration || "", 40),
     size: cleanText(row.size || "", 40),
@@ -106,14 +107,14 @@ module.exports = async function handler(req, res) {
     catch { throw new Error("UG SHACKS did not return JSON"); }
     const titles = rowsFrom(payload).map(normalize).filter(Boolean);
     const unique = [...new Map(titles.map(item => [item.providerId, item])).values()];
-    const limit = Math.max(1, Math.min(250, Number(req.query.limit) || 180));
+    const limit = Math.max(1, Math.min(1000, Number(req.query.limit) || 1000));
     return res.status(200).json({
       provider: "UG SHACKS",
       query: q,
       total: Number(payload.total) || unique.length,
       count: Math.min(unique.length, limit),
       titles: unique.slice(0, limit),
-      note: "Catalogue metadata and provider stream URLs only. Confirm written embedding/redistribution permission with UG SHACKS before public launch. Adult category rows are excluded."
+      note: "Catalogue metadata and provider stream URLs. Adult category records are included and marked ageRestricted for the frontend 18+ gate."
     });
   } catch (error) {
     return res.status(502).json({
