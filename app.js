@@ -45,8 +45,8 @@ function renderRows(){
  $("adultGateCopy").hidden=adultUnlocked;
  renderSaved();renderContinue();
 }
-function renderSaved(){const el=$("myListRow");el.innerHTML=saved.map(n=>catalogue.find(x=>itemKey(x)===n)||catalogue.find(x=>x.title===n)).filter(Boolean).map((x,i)=>cardMarkup(x,i)).join("");$("emptyList").hidden=saved.length>0;bindCards(el)}
-function renderContinue(){const entries=Object.entries(watched).filter(([title])=>catalogue.some(x=>x.title===title));$("continueSection").hidden=!entries.length;const el=$("continueRow");el.innerHTML=entries.map(([title,p],i)=>cardMarkup(catalogue.find(x=>x.title===title),i,p)).join("");bindCards(el)}
+function renderSaved(){const el=$("myListRow");const adultUnlocked=sessionStorage.getItem("yaka-adult-verified")==="yes"&&activeProfile!=="Kids";const items=saved.map(n=>catalogue.find(x=>itemKey(x)===n)||catalogue.find(x=>x.title===n)).filter(x=>x&&(!x.adult||adultUnlocked));el.innerHTML=items.map((x,i)=>cardMarkup(x,i)).join("");$("emptyList").hidden=items.length>0;bindCards(el)}
+function renderContinue(){const adultUnlocked=sessionStorage.getItem("yaka-adult-verified")==="yes"&&activeProfile!=="Kids";const entries=Object.entries(watched).filter(([title])=>catalogue.some(x=>x.title===title&&(!x.adult||adultUnlocked)));$("continueSection").hidden=!entries.length;const el=$("continueRow");el.innerHTML=entries.map(([title,p],i)=>cardMarkup(catalogue.find(x=>x.title===title),i,p)).join("");bindCards(el)}
 function renderProfiles(){const el=$("profileChoices");el.innerHTML=profiles.map((p,i)=>'<button class="profile-choice '+(p===activeProfile?'selected':'')+'" data-profile="'+p+'"><span class="profile-icon">'+(p==="Kids"?"★":p[0])+'</span>'+p+(p===activeProfile?" ✓":"")+'</button>').join("");el.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>{activeProfile=b.dataset.profile;localStorage.setItem("yaka-profile",activeProfile);$("profileMenu").hidden=true;$("profileBtn").textContent=activeProfile[0];toast("Switched to "+activeProfile+" profile");renderProfiles();renderRows()})}
 let yakaHlsInstance=null;
 let yakaShakaPlayer=null;
@@ -218,6 +218,7 @@ async function playTitle(item){
 }
 function closePlayer(){resetYakaVideo();$("playerModal").hidden=true;document.body.style.overflow=""}
 async function openDetails(item){
+ if(item&&item.adult&&(sessionStorage.getItem("yaka-adult-verified")!=="yes"||activeProfile==="Kids")){toast("Verify 18+ access to view this title.");return;}
  selected=item;
  $("modalTitle").textContent=item.title;
  $("modalYear").textContent=item.year+" · "+item.duration;
@@ -351,7 +352,7 @@ async function openDetails(item){
  }
 }
 function closeDetails(){$("detailModal").hidden=true;document.body.style.overflow=""}
-function search(){const q=$("searchInput").value.trim().toLowerCase();if(!q){renderRows();return}["trending","movies","africa","series"].forEach(group=>{const el=$(group+"Row");el.innerHTML=catalogue.filter(x=>x.group.includes(group)&&(x.title+" "+x.genre+" "+x.type+" "+x.cast).toLowerCase().includes(q)).map((x,i)=>cardMarkup(x,i)).join("");bindCards(el)});$("continueSection").hidden=true}
+function search(){const q=$("searchInput").value.trim().toLowerCase();if(!q){renderRows();return}const groups=["trending","movies","africa","series"];if(sessionStorage.getItem("yaka-adult-verified")==="yes"&&activeProfile!=="Kids")groups.push("adult");groups.forEach(group=>{const el=$(group==="adult"?"adultRow":group+"Row");if(group==="adult")el.hidden=false;el.innerHTML=catalogue.filter(x=>x.group.includes(group)&&(x.title+" "+x.genre+" "+x.type+" "+x.cast).toLowerCase().includes(q)).map((x,i)=>cardMarkup(x,i)).join("");bindCards(el)});$("continueSection").hidden=true}
 $("closeModal").onclick=closeDetails;$("closePlayer").onclick=closePlayer;$("playerModal").addEventListener("click",e=>{if(e.target===$("playerModal"))closePlayer()});$("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))closeDetails()});document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePlayer();closeDetails();$("profileMenu").hidden=true;$("searchBar").hidden=true}});
 $("addList").onclick=()=>{if(!selected)return;const key=itemKey(selected);if(saved.includes(key)||saved.includes(selected.title)){saved=saved.filter(x=>x!==key&&x!==selected.title);toast("Removed from My List")}else{saved.push(key);toast("Added to My List")}localStorage.setItem("yakaflix-list",JSON.stringify(saved));$("addList").textContent=saved.includes(key)?"✓":"＋";renderSaved()};
 $("searchToggle").onclick=()=>{$("searchBar").hidden=!$("searchBar").hidden;if(!$("searchBar").hidden)$("searchInput").focus()};
