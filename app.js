@@ -110,6 +110,37 @@ function playTitle(item){
  }
 }
 function closePlayer(){resetYakaVideo();$("playerModal").hidden=true;document.body.style.overflow=""}
+function showDetailPanel(name){
+ const tabs=[...document.querySelectorAll(".detail-tab")],panels=[...document.querySelectorAll(".detail-panel")];
+ tabs.forEach(tab=>{const active=tab.dataset.panel==="panel"+name;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});
+ panels.forEach(panel=>{const active=panel.id==="panel"+name;panel.classList.toggle("active",active);panel.hidden=!active;});
+}
+function setupDetailTabs(item){
+ const episodesTab=$("tabEpisodes");
+ episodesTab.hidden=item.type!=="Series";
+ const similar=$("similarGrid");
+ const related=catalogue.filter(x=>x!==item&&itemKey(x)!==itemKey(item)&&(
+   (item.genre&&x.genre&&item.genre.toLowerCase()===x.genre.toLowerCase())||
+   (item.type&&x.type===item.type)
+ )).slice(0,12);
+ similar.innerHTML=related.length?related.map((x,i)=>cardMarkup(x,i)).join(""):'<p class="catalogue-empty">More titles will appear here as the catalogue grows.</p>';
+ bindCards(similar);
+ showDetailPanel("Overview");
+}
+function enableDetailSwipe(){
+ const host=$("detailPanels");if(host.dataset.swipeBound)return;host.dataset.swipeBound="1";
+ let startX=0,startY=0;
+ host.addEventListener("touchstart",e=>{const t=e.touches[0];startX=t.clientX;startY=t.clientY;},{passive:true});
+ host.addEventListener("touchend",e=>{
+  const t=e.changedTouches[0],dx=t.clientX-startX,dy=t.clientY-startY;
+  if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;
+  const order=[...document.querySelectorAll(".detail-tab:not([hidden])")];
+  const active=Math.max(0,order.findIndex(x=>x.classList.contains("active")));
+  const next=order[Math.max(0,Math.min(order.length-1,active+(dx<0?1:-1)))];
+  if(next)showDetailPanel(next.dataset.panel.replace("panel",""));
+ },{passive:true});
+ document.querySelectorAll(".detail-tab").forEach(tab=>tab.addEventListener("click",()=>showDetailPanel(tab.dataset.panel.replace("panel",""))));
+}
 async function openDetails(item){
  selected=item;
  $("modalTitle").textContent=item.title;
