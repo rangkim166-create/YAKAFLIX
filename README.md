@@ -66,3 +66,8 @@ The catalogue currently contains demo entries until licensed titles are inserted
 - Their CC BY license credits and official license links are shown in each title's details.
 - Keep these Open Cinema titles free and do not add DRM or extra access restrictions that conflict with their licenses.
 - See `docs/OPEN_CINEMA_PROVIDER.md` for the title list, source URLs and license notes.
+
+## PearlStream Uganda source
+- A server-side connector has been added for the APK's non-Premium movie categories.
+- The connector filters rows marked Premium/not free and only exposes HTTPS streams to the player.
+- See `docs/PEARLSTREAM_API.md` for recovered endpoint fields, categories and verification limits.
