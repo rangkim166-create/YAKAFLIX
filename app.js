@@ -23,6 +23,7 @@ function renderUgandaTv(){
  row.innerHTML=ugandaTvChannels.map((item,i)=>cardMarkup(item,i)).join("");
  bindCards(row);
 }
+renderUgandaTv();
 function filtered(items){return items.filter(x=>activeGenre==="All"||!x.genre||x.genre.toLowerCase().includes(activeGenre.toLowerCase()))}
 function renderDiscoveryRows(){
  const host=$("discoveryRows");if(!host)return;
