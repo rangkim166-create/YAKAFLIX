@@ -165,3 +165,51 @@ button{touch-action:manipulation}
 .series-episode-play{flex:0 0 30px;width:30px;height:30px;border:1px solid #555;border-radius:50%;display:grid;place-items:center;font-size:11px}
 .series-episode-count{margin:12px 0 0;color:#999;font-size:11px}
 @media(max-width:480px){.series-episode-thumb{flex-basis:94px;width:94px}.series-episode-card{gap:9px;padding:8px}.series-episode-info strong{font-size:12px}.series-episode-info small{font-size:10px}}
+
+
+/* Refined mobile series details: compact artwork, clear hierarchy, usable episode list */
+.detail-modal{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#555 transparent}
+.detail-modal::-webkit-scrollbar{width:5px}
+.detail-modal::-webkit-scrollbar-thumb{background:#555;border-radius:8px}
+.modal-image{background-position:center 35%}
+.modal-content{padding-bottom:26px}
+.modal-content .modal-match{margin:0 0 7px}
+.modal-content h2{margin:8px 0 10px;line-height:1.15}
+.episode-tools{margin-top:20px;padding-top:18px}
+.episode-tools h3{font-size:18px;margin-bottom:14px}
+.series-season-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.series-season-toolbar label{font-size:12px;color:#aaa}
+.series-season-select{min-height:42px;min-width:0;max-width:100%;font-size:14px}
+.series-episode-cards{max-height:390px;gap:8px}
+.series-episode-card{min-height:88px;padding:8px 10px}
+.series-episode-thumb{flex-basis:116px;width:116px}
+.series-episode-info strong{font-size:13px}
+.series-episode-info small{line-height:1.35}
+.series-episode-play{background:#151515}
+.series-episode-count{margin-top:12px}
+@media(max-width:760px){
+ .modal-backdrop{padding:0;place-items:end center;background:rgba(0,0,0,.82)}
+ .detail-modal{width:100%;max-width:680px;max-height:calc(100dvh - 12px);height:auto;border-radius:16px 16px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+ .modal-image{height:clamp(145px,28vh,205px);background-position:center 30%}
+ .modal-content{margin-top:-30px;padding:0 18px 22px}
+ .modal-actions{margin-bottom:13px}
+ .modal-actions .play-btn{min-height:44px;padding:10px 20px}
+ .modal-content h2{font-size:25px}
+ .modal-content>p:not(.modal-match){font-size:13px;line-height:1.5;margin:10px 0}
+ .episode-tools{margin-top:17px;padding-top:15px}
+ .episode-tools h3{font-size:17px;margin-bottom:12px}
+ .series-episode-cards{max-height:34vh;max-height:34dvh}
+ .series-episode-card{min-height:78px;gap:10px;padding:7px}
+ .series-episode-thumb{flex-basis:100px;width:100px}
+ .series-episode-info{gap:3px}
+ .series-episode-info strong{font-size:12px}
+ .series-episode-info small{font-size:10px}
+ .series-episode-play{width:28px;height:28px;flex-basis:28px}
+ .series-episode-count{font-size:10px}
+}
+@media(max-width:380px){
+ .modal-content{padding-inline:14px}
+ .series-episode-thumb{flex-basis:84px;width:84px}
+ .series-season-toolbar{align-items:flex-start;flex-direction:column;gap:6px}
+ .series-season-select{width:100%}
+}
