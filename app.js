@@ -40,8 +40,11 @@ const ugandaTvChannels=[
  {id:"ugtv-bukedde2",title:"Bukedde TV 2",url:"https://www.newvision.co.ug/tv/5",embedUrl:"https://www.newvision.co.ug/tv/5",language:"Luganda / English",publisher:"Vision Group"},
  {id:"ugtv-tvwest",title:"TV West",url:"https://www.newvision.co.ug/tv/6",embedUrl:"https://www.newvision.co.ug/tv/6",language:"Runyankole / Rukiga",publisher:"Vision Group"},
  {id:"ugtv-wanluo",title:"Wan Luo TV",url:"https://www.newvision.co.ug/tv/11",embedUrl:"https://www.newvision.co.ug/tv/11",language:"Luo",publisher:"Vision Group"},
- {id:"ugtv-rt",title:"RT",url:"https://www.newvision.co.ug/tv/33",embedUrl:"https://www.newvision.co.ug/tv/12",language:"English",publisher:"Vision Group"},
- {id:"ugtv-janan",title:"Janan Schools TV",url:"https://www.newvision.co.ug/tv/36",embedUrl:"https://www.newvision.co.ug/tv/13",language:"English",publisher:"Vision Group"},
+ {id:"ugtv-rt",title:"RT",url:"https://www.newvision.co.ug/tv/33",embedUrl:"https://www.newvision.co.ug/tv/33",language:"English",publisher:"Vision Group"},
+ {id:"ugtv-janan",title:"Janan Schools TV",url:"https://www.newvision.co.ug/tv/36",embedUrl:"https://www.newvision.co.ug/tv/36",language:"English",publisher:"Vision Group"},
+ {id:"ugtv-bbs",title:"BBS Terefayina",url:"https://bbstv.ug/",embedUrl:"https://bbstv.ug/",language:"Luganda",publisher:"BBS Terefayina"},
+ {id:"ugtv-salt",title:"SALT TV",url:"https://saltmedia.ug/en/",embedUrl:"https://saltmedia.ug/en/",language:"English / Luganda",publisher:"Salt Media"},
+ {id:"ugtv-spark",title:"Spark TV",url:"https://sparktv.kfm.co.ug/",embedUrl:"https://sparktv.kfm.co.ug/",language:"English / Luganda",publisher:"Nation Media Group"},
  {id:"ugtv-ntv",title:"NTV Uganda",url:"https://ntv.co.ug/live-tv",embedUrl:"https://player.restream.io/?token=7add7c1deb104b678beea4dfec142acc",language:"English",publisher:"Nation Media Group"},
  {id:"ugtv-nbs",title:"NBS TV",url:"https://nbs.ug/test-page/",language:"English / Luganda",publisher:"Next Media"},
  {id:"ugtv-ubc",title:"UBC Television",url:"https://www.youtube.com/@UBCTELEVISIONUGLIVE/live",embedUrl:"https://www.youtube-nocookie.com/embed/live_stream?channel=UCSFyGP1K6-cujRgGpzZwiiA",language:"English / Luganda",publisher:"Uganda Broadcasting Corporation"}
