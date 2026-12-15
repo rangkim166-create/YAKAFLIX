@@ -38,3 +38,110 @@
 .ug-episode-button{display:block;width:100%;text-align:left;padding:10px 12px;background:#242424;border:1px solid #444;border-radius:5px;color:#eee;font:inherit;font-size:12px;cursor:pointer}
 .ug-episode-button:hover,.ug-episode-button.selected{background:#401719;border-color:#e50914}
 .episode-list p{grid-column:1/-1;color:#aaa;font-size:11px}
+
+
+/* YAKAFLIX UI refresh — responsive, touch-first catalogue */
+:root{--bg:#090909;--panel:#171717;--red:#e50914;--muted:#a9a9a9;--line:rgba(255,255,255,.1)}
+html{scroll-padding-top:76px;background:var(--bg)}
+body{background:linear-gradient(180deg,#111 0,#090909 42rem);color:#f7f7f7;min-height:100vh}
+.nav{height:70px;padding-inline:clamp(16px,4vw,64px);gap:clamp(16px,2.6vw,40px);background:linear-gradient(180deg,rgba(0,0,0,.92),rgba(0,0,0,.38));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.nav.solid{background:rgba(9,9,9,.96);box-shadow:0 1px 0 var(--line)}
+.brand{font-size:clamp(23px,2.2vw,30px);letter-spacing:-1.3px}
+.nav nav{gap:clamp(12px,1.8vw,25px)}
+.nav nav a{font-size:13px;color:#c9c9c9;transition:color .18s}
+.nav nav a:hover,.nav nav a.active{color:#fff}
+.nav-right{gap:clamp(9px,1.4vw,18px)}
+.search-icon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center}
+.search-icon:hover,.avatar:hover{background:#292929}
+.signin{padding:9px 16px;border-radius:5px}
+.hero{height:min(760px,88svh);min-height:560px;background:#111}
+.hero-backdrop{background-image:linear-gradient(90deg,rgba(0,0,0,.25),transparent),url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=2000&q=85");background-position:center 42%;filter:saturate(.72) brightness(.78)}
+.hero-vignette{background:linear-gradient(90deg,#090909 0%,rgba(9,9,9,.88) 25%,rgba(9,9,9,.22) 75%,rgba(9,9,9,.12)),linear-gradient(0deg,#090909 0%,rgba(9,9,9,.08) 42%,rgba(0,0,0,.28) 100%)}
+.hero-copy{margin-left:clamp(18px,5vw,76px);max-width:590px}
+.top-ten{color:#f2f2f2;font-size:11px;letter-spacing:2.2px}
+.hero h1{font-size:clamp(58px,8vw,100px);line-height:.88;letter-spacing:-4px}
+.hero-description{font-size:clamp(13px,1.15vw,16px);color:#e1e1e1;max-width:480px}
+.hero-actions button{min-height:46px;padding:12px 23px;border-radius:5px}
+.play-btn{background:#fff;color:#111}
+.info-btn{background:rgba(75,75,75,.82)}
+.catalogue{margin-top:-76px;padding-bottom:48px}
+.genre-tools{padding-inline:clamp(16px,4.2vw,64px)}
+.genre-heading h2{font-size:18px}
+.genre-chip{padding:9px 16px;background:#1c1c1c;border-color:#393939;font-size:12px}
+.row-section{padding-inline:clamp(16px,4.2vw,64px);margin-bottom:34px}
+.row-title{margin-bottom:13px}
+.row-title h2{font-size:clamp(17px,1.5vw,21px);letter-spacing:-.2px}
+.row-hint{opacity:1;color:#aaa;font-size:11px}
+.poster-row{gap:12px;padding:8px 3px 18px;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.poster-card{flex:0 0 174px;scroll-snap-align:start;border-radius:7px;overflow:hidden;background:#151515;transition:transform .2s,box-shadow .2s}
+.poster-card:hover{transform:translateY(-4px) scale(1.025);box-shadow:0 12px 28px rgba(0,0,0,.48)}
+.poster-image{aspect-ratio:2/3!important;object-fit:cover;border-radius:0;background:linear-gradient(135deg,#222,#101010)}
+.poster-name{font-size:12px;line-height:1.35;margin:9px 9px 4px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:32px}
+.poster-sub{font-size:10px;line-height:1.4;margin:0 9px 10px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster-play{opacity:1;right:8px;top:8px;width:34px;height:34px;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.72);box-shadow:0 2px 8px #0007}
+.poster-progress{margin:0 9px 10px}
+.empty-list,.catalogue-empty{color:#aaa;font-size:13px;padding:20px 0}
+footer{background:#070707;border-top:1px solid var(--line);padding:30px clamp(16px,4.2vw,64px) 38px}
+.detail-modal,.player-shell,.auth-panel{border:1px solid rgba(255,255,255,.12);border-radius:12px}
+.detail-modal{background:#151515}
+.modal-image{background-color:#242424}
+.modal-content{padding-inline:clamp(18px,4vw,30px)}
+.modal-content h2{font-size:clamp(24px,4vw,32px)}
+.modal-actions .play-btn{min-height:42px}
+.episode-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.ug-episode-button{min-height:46px}
+.search-bar{border:1px solid #444;border-radius:8px;box-shadow:0 12px 30px #0009;backdrop-filter:blur(14px)}
+.search-bar input{min-width:0}
+.toast{max-width:calc(100vw - 32px);width:max-content;text-align:center;border-radius:8px;box-shadow:0 8px 28px #0008}
+button,a,.poster-card{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+@media(min-width:1200px){.poster-card{flex-basis:188px}.poster-row{gap:14px}}
+@media(max-width:760px){
+ .nav{height:62px;padding:0 15px;gap:12px}
+ .nav nav{top:62px;padding:16px;background:rgba(10,10,10,.98);border-bottom:1px solid var(--line);box-shadow:0 14px 28px #0008}
+ .nav nav a{font-size:14px;padding:5px 0}
+ .mobile-menu{order:0;width:34px;height:38px;border-radius:6px}
+ .brand{order:1}
+ .nav-right{order:2;margin-left:auto;gap:9px}
+ .search-icon{font-size:25px;width:34px;height:34px}
+ .signin{padding:8px 11px;font-size:11px}
+ .hero{height:78svh;min-height:530px;max-height:720px;align-items:flex-end}
+ .hero-backdrop{background-position:57% center}
+ .hero-vignette{background:linear-gradient(0deg,#090909 0%,rgba(9,9,9,.92) 28%,rgba(9,9,9,.18) 100%),linear-gradient(90deg,rgba(0,0,0,.28),transparent)}
+ .hero-copy{margin:0 18px 112px}
+ .series-label{margin-top:16px;font-size:10px}
+ .hero h1{font-size:clamp(54px,15vw,70px);margin-bottom:17px}
+ .hero-meta{gap:9px;flex-wrap:wrap;font-size:11px}
+ .hero-description{font-size:13px;line-height:1.5;margin:13px 0 17px;max-width:370px}
+ .hero-actions button{min-height:42px;padding:10px 18px;font-size:14px}
+ .hero-rating{bottom:76px;right:0;font-size:9px;padding:8px 14px 8px 10px}
+ .catalogue{margin-top:-56px}
+ .genre-tools{padding:0 16px 19px}
+ .genre-heading h2{font-size:16px}
+ .genre-chips{gap:7px}
+ .genre-chip{padding:8px 13px;font-size:11px}
+ .row-section{padding:0 16px;margin-bottom:25px}
+ .row-title{margin-bottom:9px}
+ .row-title h2{font-size:16px}
+ .row-hint{font-size:10px}
+ .poster-row{gap:9px;padding:6px 2px 14px}
+ .poster-card{flex:0 0 132px;border-radius:6px}
+ .poster-card.vertical{flex-basis:132px}
+ .poster-name{font-size:11px;margin:7px 7px 3px;min-height:29px}
+ .poster-sub{font-size:9px;margin:0 7px 8px}
+ .poster-play{width:31px;height:31px;right:6px;top:6px}
+ footer{padding:25px 16px 32px;gap:12px}
+ .row-section:hover .row-hint{opacity:1}
+}
+@media(max-width:380px){
+ .nav{padding-inline:11px;gap:8px}
+ .brand{font-size:21px}
+ .nav-right{gap:6px}
+ .signin{padding:7px 9px}
+ .poster-card,.poster-card.vertical{flex-basis:118px}
+ .hero-copy{margin-inline:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
+}
