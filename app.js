@@ -225,7 +225,7 @@ function renderRows(){
  const homeVj=$("homeVjSection");if(homeVj)homeVj.hidden=$("homeVjRows").hidden;
  const homeUganda=$("homeUgandaTvRow");if(homeUganda){homeUganda.innerHTML=ugandaTvChannels.map((item,i)=>cardMarkup(item,i)).join("");bindCards(homeUganda);}
  const homeInternational=$("homeInternationalTvRow");if(homeInternational){homeInternational.innerHTML=internationalTvChannels.map((item,i)=>cardMarkup(item,i)).join("");bindCards(homeInternational);}
- renderUgandaTv();renderInternationalTv();renderFreeCinema();renderKidsZone();
+ renderUgandaTv();renderInternationalTv();renderFreeCinema();renderKidsZone();renderPearlStreamRows();
 }
 function renderSaved(){const el=$("myListRow");el.innerHTML=saved.map(n=>catalogue.find(x=>itemKey(x)===n)||catalogue.find(x=>x.title===n)).filter(Boolean).map((x,i)=>cardMarkup(x,i)).join("");$("emptyList").hidden=saved.length>0;bindCards(el)}
 function renderContinue(){const entries=Object.entries(watched).filter(([title])=>catalogue.some(x=>x.title===title));$("continueSection").hidden=!entries.length;const el=$("continueRow");el.innerHTML=entries.map(([title,p],i)=>cardMarkup(catalogue.find(x=>x.title===title),i,p)).join("");bindCards(el)}
@@ -440,8 +440,8 @@ async function openDetails(item){
  if(playLabel)playLabel.textContent="Play";
  const playbackNote=$("modalPlaybackNote");
  if(playbackNote)playbackNote.textContent=item.streamUrl
-   ?"This UG SHACKS title is ready to play inside YAKAFLIX."
-   :"UG SHACKS has not supplied a playable stream for this title.";
+   ?("This "+(item.source||"provider")+" title is ready to play inside YAKAFLIX.")
+   :(item.source||"The provider")+" has not supplied a browser-playable stream for this title.";
  $("modalDescription").textContent=(item.desc||"Loading title information…")+(item.cast?" VJ: "+item.cast+".":"");
  const sourceLink=$("modalSource");
  if(sourceLink){
@@ -452,7 +452,7 @@ async function openDetails(item){
  $("detailModal").hidden=false;document.body.style.overflow="hidden";
  setupDetailTabs(item);enableDetailSwipe();
  $("addList").textContent=saved.includes(itemKey(item))||saved.includes(item.title)?"✓":"＋";
- $("episodeTools").hidden=item.type!=="Series";
+ $("episodeTools").hidden=item.type!=="Series"||item.source!=="UG SHACKS";
  const episodeList=$("episodeList");
  if(episodeList)episodeList.textContent=item.type==="Series"?"Loading seasons and episodes…":"";
 
@@ -962,7 +962,8 @@ async function loadUGShacksCatalogue(){
       }else catalogueRows.push(item);
     }
     const seen=new Set();
-    catalogue.splice(0,catalogue.length,...catalogueRows.filter(item=>{
+    const otherSources=catalogue.filter(item=>item.source!=="UG SHACKS");
+    catalogue.splice(0,catalogue.length,...otherSources,...catalogueRows.filter(item=>{
       const key=String(item.id||item.title).toLowerCase();
       if(seen.has(key))return false;
       seen.add(key);return true;
@@ -977,6 +978,41 @@ async function loadUGShacksCatalogue(){
   }
 }
 
+
+async function loadPearlStreamCatalogue(){
+ const status=$("pearlStreamStatus");
+ try{
+  if(status)status.textContent="Checking Pearl Stream free categories…";
+  const response=await fetch("/api/pearlstream?limit=800",{headers:{Accept:"application/json"}});
+  const payload=await response.json();
+  if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
+  const mapped=(Array.isArray(payload.titles)?payload.titles:[]).filter(row=>row&&row.isFree===true).map(row=>{
+   const isSeries=row.type==="Series",category=String(row.category||"Pearl Stream").trim(),title=String(row.title||"").trim();
+   if(!title)return null;
+   return {id:String(row.id||("pearlstream-"+title.toLowerCase().replace(/[^a-z0-9]+/g,"-"))),
+    title,year:String(row.year||""),genre:category,type:isSeries?"Series":"Movie",
+    desc:row.description||"Free-category listing supplied by Pearl Stream Uganda.",
+    img:row.poster||"",group:["trending",isSeries?"series":"movies","pearlstream"],
+    duration:row.duration||"",cast:row.vj||"",translationLabel:row.vj?"VJ TRANSLATED":"NOT TRANSLATED",
+    isFree:true,sourceKind:isSeries?"series":"movies",source:"Pearl Stream Uganda",
+    streamUrl:row.streamUrl||"",downloadUrl:"",providerId:row.providerId||"",
+    quality:row.quality||"",size:row.size||"",accessLabel:"FREE · NON-PREMIUM CATEGORY"};
+  }).filter(Boolean);
+  const retained=catalogue.filter(item=>item.source!=="Pearl Stream Uganda"),seen=new Set(retained.map(item=>String(item.id||item.title).toLowerCase()));
+  const unique=mapped.filter(item=>{const key=String(item.id||item.title).toLowerCase();if(seen.has(key))return false;seen.add(key);return true;});
+  catalogue.splice(0,catalogue.length,...retained,...unique);
+  renderRows();
+  if(status){const n=(payload.categories||[]).filter(item=>item&&item.count>0).length;status.textContent=unique.length+" free titles · "+n+" categories loaded";status.title=payload.note||"";}
+ }catch(error){if(status)status.textContent="Pearl Stream is temporarily unavailable · "+error.message;console.warn("Pearl Stream free catalogue:",error);}
+}
+function renderPearlStreamRows(){
+ const section=$("pearlStreamSection"),host=$("pearlStreamRows");
+ if(!section||!host)return;
+ const items=catalogue.filter(item=>item.source==="Pearl Stream Uganda"&&item.isFree===true);
+ if(!items.length){section.hidden=true;return;}
+ const groups=groupByCategory(items).map(group=>({label:"Pearl Stream · "+group.label,items:group.items}));
+ renderGroupRows("pearlStreamRows",groups,10);section.hidden=!groups.length;
+}
 
 function removeBrokenPosterCards(host){host.querySelectorAll(".poster-card img").forEach(img=>{const card=img.closest(".poster-card");img.addEventListener("error",()=>card?.remove(),{once:true});if(img.complete&&img.naturalWidth===0)card?.remove();});}
 function renderFreeCinema(){const host=$("freeCinemaRow"),section=$("freeCinema");if(!host)return;const items=catalogue.filter(item=>item.sourceKind==="movies"&&item.isFree&&/^https:\/\//i.test(item.img||""));host.innerHTML=items.map((item,i)=>cardMarkup(item,i)).join("");bindCards(host);removeBrokenPosterCards(host);if(section)section.hidden=!items.length;}
@@ -1032,6 +1068,7 @@ async function initYakaSupabase(){
 }
 initYakaSupabase();
 loadUGShacksCatalogue();
+loadPearlStreamCatalogue();
 loadFreeSource("movies");
 
 
