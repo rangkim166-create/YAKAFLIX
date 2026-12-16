@@ -86,6 +86,7 @@ async function findAuthorisedMedia(key, providerId, requestedCategory) {
       const row = entry.row;
       const id = text(field(row, ["id", "movie_id", "movieId", "video_id", "content_id", "movie_code", "code"]), 100);
       if (id !== providerId) continue;
+      if (!isFree(row, entry.category)) throw new Error("This title is marked paid or locked by the provider");
       const raw = field(row, ["live_url", "liveUrl", "streamurl", "stream_url", "video_url", "videoUrl", "movie_url", "file_url", "file", "stream", "video"]);
       const url = validPublicMediaUrl(raw);
       if (!url) throw new Error("This free title has no valid public media URL");
