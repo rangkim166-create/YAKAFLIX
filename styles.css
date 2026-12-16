@@ -1150,3 +1150,14 @@ body.members-locked #appMain,body.members-locked footer{display:none!important}
 .support-acknowledge input{width:18px;height:18px;flex:0 0 18px;margin:0;accent-color:#e50914}
 .member-gate-actions button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.5)}
 @media(max-width:760px){.server-support-notice{padding:13px}.server-support-notice p{font-size:10px}.support-acknowledge{font-size:11px}}
+
+
+/* Official broadcaster live-player cards and source fallback. */
+.channel-card .channel-art{width:100%;aspect-ratio:16/9;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:linear-gradient(145deg,#282828,#121212);border:1px solid #444;border-radius:4px;overflow:hidden}
+.channel-card .channel-art span{font:800 clamp(19px,4vw,30px)/1 Arial,sans-serif;letter-spacing:.7px;color:#fff;text-align:center;padding:0 8px}
+.channel-card .channel-art small{font:700 8px Arial,sans-serif;letter-spacing:1.6px;color:#aaa}
+.channel-card .channel-state{background:#242424;color:#d9d9d9;border:1px solid #4b4b4b}
+.official-source-link{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 13px;border:1px solid #666;border-radius:5px;background:#242424;color:#fff;text-decoration:none;font-size:12px;font-weight:700}
+.official-source-link[hidden]{display:none!important}
+#playerModal #liveTvPlayer{width:100%;height:auto;min-height:230px;aspect-ratio:16/9;border:0;background:#000}
+@media(max-width:760px){#playerModal #liveTvPlayer{flex:1 1 auto;width:100%;height:auto;min-height:0;aspect-ratio:auto}}
