@@ -228,7 +228,7 @@ function renderRows(){
  const homeVj=$("homeVjSection");if(homeVj)homeVj.hidden=$("homeVjRows").hidden;
  const homeUganda=$("homeUgandaTvRow");if(homeUganda){homeUganda.innerHTML=ugandaTvChannels.map((item,i)=>cardMarkup(item,i)).join("");bindCards(homeUganda);}
  const homeInternational=$("homeInternationalTvRow");if(homeInternational){homeInternational.innerHTML=internationalTvChannels.map((item,i)=>cardMarkup(item,i)).join("");bindCards(homeInternational);}
- renderUgandaTv();renderInternationalTv();renderFreeCinema();renderKidsZone();renderPearlStreamRows();
+ renderUgandaTv();renderInternationalTv();renderFreeCinema();renderKidsZone();
 }
 function renderSaved(){const el=$("myListRow");el.innerHTML=saved.map(n=>catalogue.find(x=>itemKey(x)===n)||catalogue.find(x=>x.title===n)).filter(Boolean).map((x,i)=>cardMarkup(x,i)).join("");$("emptyList").hidden=saved.length>0;bindCards(el)}
 function renderContinue(){const entries=Object.entries(watched).filter(([title])=>catalogue.some(x=>x.title===title));$("continueSection").hidden=!entries.length;const el=$("continueRow");el.innerHTML=entries.map(([title,p],i)=>cardMarkup(catalogue.find(x=>x.title===title),i,p)).join("");bindCards(el)}
@@ -1086,7 +1086,6 @@ async function initYakaSupabase(){
 }
 initYakaSupabase();
 loadUGShacksCatalogue();
-loadPearlStreamCatalogue();
 loadFreeSource("movies");
 
 
