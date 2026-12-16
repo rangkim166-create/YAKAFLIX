@@ -229,7 +229,7 @@ function renderRows(){
 }
 function renderSaved(){const el=$("myListRow");el.innerHTML=saved.map(n=>catalogue.find(x=>itemKey(x)===n)||catalogue.find(x=>x.title===n)).filter(Boolean).map((x,i)=>cardMarkup(x,i)).join("");$("emptyList").hidden=saved.length>0;bindCards(el)}
 function renderContinue(){const entries=Object.entries(watched).filter(([title])=>catalogue.some(x=>x.title===title));$("continueSection").hidden=!entries.length;const el=$("continueRow");el.innerHTML=entries.map(([title,p],i)=>cardMarkup(catalogue.find(x=>x.title===title),i,p)).join("");bindCards(el)}
-function renderProfiles(){const el=$("profileChoices");el.innerHTML=profiles.map((p,i)=>'<button class="profile-choice '+(p===activeProfile?'selected':'')+'" data-profile="'+p+'"><span class="profile-icon">'+(p==="Kids"?"★":p[0])+'</span>'+p+(p===activeProfile?" ✓":"")+'</button>').join("");el.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>{activeProfile=b.dataset.profile;localStorage.setItem("yaka-profile",activeProfile);$("profileMenu").hidden=true;$("profileBtn").textContent=activeProfile[0];toast("Switched to "+activeProfile+" profile");renderProfiles()})}
+function renderProfiles(){const el=$("profileChoices");el.innerHTML=profiles.map((p,i)=>'<button class="profile-choice '+(p===activeProfile?'selected':'')+'" data-profile="'+p+'"><span class="profile-icon">'+(p==="Kids"?"★":p[0])+'</span>'+p+(p===activeProfile?" ✓":"")+'</button>').join("");const kidsActive=activeProfile==="Kids";document.querySelectorAll(".adult-nav-link").forEach(link=>{link.hidden=kidsActive;link.style.display=kidsActive?"none":"";link.setAttribute("aria-hidden",String(kidsActive));});el.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>{activeProfile=b.dataset.profile;localStorage.setItem("yaka-profile",activeProfile);$("profileMenu").hidden=true;$("profileBtn").textContent=activeProfile[0];renderProfiles();if(activeProfile==="Kids"&&activePage()==="adult")location.hash="#kids-zone";toast("Switched to "+activeProfile+" profile")})}
 let yakaHlsInstance=null;
 function resetYakaVideo(){
  const video=$("videoPlayer");
@@ -751,6 +751,7 @@ function activePage(){
 }
 function showPage(){
  const route=activePage();
+  if(route==="adult"&&activeProfile==="Kids"){location.hash="#kids-zone";return;}
  if(route==="adult"&&!sessionStorage.getItem("yaka-adult-confirmed")){
   $("adultAgeGate").hidden=false;
   document.body.style.overflow="hidden";
