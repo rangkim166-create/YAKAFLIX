@@ -1180,3 +1180,12 @@ body.members-locked #appMain,body.members-locked footer{display:none!important}
 .low-data-mode *, .low-data-mode *::before, .low-data-mode *::after{transition:none!important;animation:none!important}
 .low-data-mode .poster-placeholder{background:#1b2029}
 @media(max-width:600px){.data-saver-toggle{padding:7px 8px;font-size:9px}.nav-right{gap:7px}}
+
+/* Player quality controls for limited data connections */
+.player-quality-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;background:#101217;color:#e7e9ed;font-size:12px}
+.player-quality-row label{font-weight:700}
+.player-quality-row select{max-width:180px;background:#202631;color:#fff;border:1px solid #48505c;border-radius:8px;padding:8px 10px;font:inherit}
+.player-quality-row select:disabled{opacity:.55}
+.player-quality-row span{color:#aab1bd;font-size:11px}
+.low-data-mode .player-quality-row{background:#080a0e}
+@media(max-width:600px){.player-quality-row{gap:7px;padding:8px 10px}.player-quality-row span{width:100%}}

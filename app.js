@@ -230,7 +230,55 @@ function resetYakaVideo(){
  const video=$("videoPlayer");
  if(yakaHlsInstance){yakaHlsInstance.destroy();yakaHlsInstance=null;}
  video.pause();video.removeAttribute("src");video.load();
+ resetPlayerQuality();
 }
+let hlsLibraryPromise=null;
+function ensureHlsLibrary(){
+ if(window.Hls)return Promise.resolve(window.Hls);
+ if(!hlsLibraryPromise){
+  hlsLibraryPromise=new Promise((resolve,reject)=>{
+   const script=document.createElement("script");
+   script.src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js";
+   script.async=true;
+   script.onload=()=>window.Hls?resolve(window.Hls):reject(new Error("HLS player unavailable"));
+   script.onerror=()=>{hlsLibraryPromise=null;reject(new Error("Could not load HLS playback support"));};
+   document.head.appendChild(script);
+  });
+ }
+ return hlsLibraryPromise;
+}
+function resetPlayerQuality(){
+ const select=$("playerQuality");
+ if(!select)return;
+ select.innerHTML='<option value="auto">Auto quality</option>';
+ select.disabled=true;
+ select.title="Quality options appear when the stream provides multiple resolutions.";
+}
+function setPlayerQualityLevels(hls){
+ const select=$("playerQuality");
+ if(!select)return;
+ const levels=hls.levels||[];
+ select.innerHTML='<option value="auto">Auto quality</option>';
+ levels.forEach((level,index)=>{
+  const height=Number(level.height)||0;
+  const bitrate=Number(level.bitrate)||0;
+  const label=height?height+"p":(bitrate?Math.round(bitrate/1000)+" kbps":"Level "+(index+1));
+  const option=document.createElement("option");option.value=String(index);option.textContent=label;select.appendChild(option);
+ });
+ select.disabled=levels.length===0;
+ select.onchange=()=>{
+  if(!yakaHlsInstance)return;
+  if(select.value==="auto"){
+   yakaHlsInstance.autoLevelCapping=lowDataMode?0:-1;
+   yakaHlsInstance.currentLevel=-1;
+  }else{
+   yakaHlsInstance.autoLevelCapping=-1;
+   yakaHlsInstance.currentLevel=Number(select.value);
+  }
+ };
+ select.title=levels.length>1?"Choose a resolution supplied by this stream.":"This stream supplies one quality level.";
+}
+
 function bindYakaPlayerStatus(){
  const video=$("videoPlayer"),message=$("playerMessage");
  const update=(text)=>{if(!$("playerModal").hidden)message.textContent=text;};
@@ -287,19 +335,43 @@ function playTitle(item){
    message.textContent="Loading authorised stream…";
    const stream=String(item.streamUrl);
    const isHls=/\.m3u8(?:$|[?#])/i.test(stream);
-   if(isHls && window.Hls && window.Hls.isSupported()){
-     yakaHlsInstance=new window.Hls({enableWorker:true,lowLatencyMode:false});
-     yakaHlsInstance.loadSource(stream);
-     yakaHlsInstance.attachMedia(video);
-     yakaHlsInstance.on(window.Hls.Events.MANIFEST_PARSED,()=>{
+   if(isHls && video.canPlayType("application/vnd.apple.mpegurl") && !window.Hls){
+     video.src=stream;video.load();message.textContent="Using your browser's native HLS player. Quality is controlled by the stream.";
+   }else if(isHls){
+     message.textContent="Preparing stream for your connection…";
+     ensureHlsLibrary().then(Hls=>{
+      if(!Hls.isSupported()){
+       if(video.canPlayType("application/vnd.apple.mpegurl")){video.src=stream;video.load();return;}
+       video.hidden=true;message.textContent="This device cannot play this HLS stream. Please update the browser and try again.";return;
+      }
+      const hls=new Hls({
+       enableWorker:true,lowLatencyMode:false,
+       startLevel:lowDataMode?0:-1,
+       autoStartLoad:true,
+       maxBufferLength:lowDataMode?10:20,
+       maxMaxBufferLength:lowDataMode?18:35,
+       maxBufferSize:lowDataMode?12*1000*1000:30*1000*1000,
+       backBufferLength:lowDataMode?8:20,
+       capLevelToPlayerSize:true
+      });
+      yakaHlsInstance=hls;
+      hls.loadSource(stream);hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED,()=>{
+       setPlayerQualityLevels(hls);
+       hls.autoLevelCapping=lowDataMode?0:-1;
        message.textContent="If playback does not start, press Play.";
        video.play().catch(()=>{message.textContent="Tap Play to start the authorised stream.";});
-     });
-     yakaHlsInstance.on(window.Hls.Events.ERROR,(_event,data)=>{
-       if(data&&data.fatal){message.textContent="This authorised stream could not be played. Please try again later.";resetYakaVideo();}
-     });
+      });
+      hls.on(Hls.Events.LEVELS_UPDATED,()=>setPlayerQualityLevels(hls));
+      hls.on(Hls.Events.ERROR,(_event,data)=>{
+       if(!data||!data.fatal)return;
+       if(data.type===Hls.ErrorTypes.NETWORK_ERROR){message.textContent="Network interrupted. Reconnecting to the stream…";hls.startLoad();}
+       else if(data.type===Hls.ErrorTypes.MEDIA_ERROR){message.textContent="Recovering video playback…";hls.recoverMediaError();}
+       else{message.textContent="This authorised stream could not be played. Please try again later.";hls.destroy();if(yakaHlsInstance===hls)yakaHlsInstance=null;}
+      });
+     }).catch(()=>{message.textContent="Could not load HLS playback support. Check your connection and try again.";});
    }else if(isHls && video.canPlayType("application/vnd.apple.mpegurl")){
-     video.src=stream;video.load();
+     video.src=stream;video.load();message.textContent="Using your browser's native HLS player. Quality is controlled by the stream.";
    }else if(isHls){
      video.hidden=true;
      message.textContent="This device cannot play this HLS stream. Please update the browser and try again.";
