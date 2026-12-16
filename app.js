@@ -447,9 +447,9 @@ async function openDetails(item){
  const playLabel=$("modalPlay").querySelector("span");
  if(playLabel)playLabel.textContent="Play";
  const playbackNote=$("modalPlaybackNote");
- if(playbackNote)playbackNote.textContent=item.streamUrl
-   ?("This "+(item.source||"provider")+" title is ready to play inside YAKAFLIX.")
-   :(item.source||"The provider")+" has not supplied a browser-playable stream for this title.";
+ if(playbackNote)playbackNote.textContent=item.source==="PearlPix"&&item.accessLabel!=="FREE"
+   ?(item.accessLabel==="PAID"?"PearlPix marks this title as PAID. Playback requires the provider's own paid entitlement.":"PearlPix has not confirmed free access for this title.")
+   :(item.streamUrl?("This "+(item.source||"provider")+" title is ready to play inside YAKAFLIX."):((item.source||"The provider")+" has not supplied a browser-playable stream for this title."));
  $("modalDescription").textContent=(item.desc||"Loading title information…")+(item.cast?" VJ: "+item.cast+".":"");
  const sourceLink=$("modalSource");
  if(sourceLink){
@@ -820,7 +820,7 @@ $("accountSignOut").onclick=async()=>{
 };
 $("loginBtn").onclick=()=>toast("Sign-in and account creation will be connected with Supabase.");
 $("heroPlay").onclick=()=>{if(featuredItem)openDetails(featuredItem);else toast("The catalogue is still loading. Please try again.");};
-$("modalPlay").onclick=async()=>{if(selected?.source!=="PearlPix"){playTitle(selected);return;}const button=$("modalPlay"),label=button.querySelector("span");button.disabled=true;if(label)label.textContent="Preparing…";try{const playable=await resolvePearlPixMovie(selected);selected=playable;playTitle(playable);}catch(error){$("modalPlaybackNote").textContent=error.message;toast(error.message);}finally{button.disabled=false;if(label)label.textContent="Play";}};
+$("modalPlay").onclick=async()=>{if(selected?.source!=="PearlPix"){playTitle(selected);return;}if(selected.accessLabel!=="FREE"){$("modalPlaybackNote").textContent=selected.accessLabel==="PAID"?"PearlPix marks this title as PAID. Playback requires the provider's own paid entitlement; YAKAFLIX will not bypass it.":"PearlPix has not confirmed free access for this title.";return;}const button=$("modalPlay"),label=button.querySelector("span");button.disabled=true;if(label)label.textContent="Preparing…";try{const playable=await resolvePearlPixMovie(selected);selected=playable;playTitle(playable);}catch(error){$("modalPlaybackNote").textContent=error.message;toast(error.message);}finally{button.disabled=false;if(label)label.textContent="Play";}};
 $("heroInfo").onclick=()=>{if(featuredItem)openDetails(featuredItem);else location.hash="#movies";};
 $("genreChips").querySelectorAll("[data-genre]").forEach(b=>b.onclick=()=>{activeGenre=b.dataset.genre;Object.keys(cataloguePages).forEach(key=>cataloguePages[key]=1);$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x===b));renderRows()});
 $("clearGenre").onclick=()=>{$("searchInput").value="";activeGenre="All";Object.keys(cataloguePages).forEach(key=>cataloguePages[key]=1);$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x.dataset.genre==="All"));renderRows()};
