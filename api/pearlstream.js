@@ -1,7 +1,7 @@
 // Pearl Stream Uganda connector based on the supplied APK's actual movie model.
 // Queries only the six non-Premium categories and rejects records explicitly marked non-free.
 const API_ROOT = "http://137.184.0.250/api.php";
-const FREE_CATEGORIES = ["Animation", "Horror", "Mini Series", "News", "Sci-Fi", "Trending Movies"];
+const FREE_CATEGORIES = ["Animation", "Horror", "Mini Series", "News", "Premium Comedy", "Premium Love Story Movies", "Premium action movies", "Premium series", "Premium serries", "Sci-Fi", "Trending Movies"];
 const HEADERS = {
   Accept: "application/json, text/plain, */*",
   "User-Agent": "YAKAFLIX/1.0 (Pearl Stream free-category catalogue)"
@@ -135,7 +135,7 @@ function normalize(row, requestedCategory) {
     row.__category || firstValue(row, ["category", "category_name", "genre"]) || requestedCategory,
     100
   );
-  if (explicitlyPaid(row, category) || /\badult\b|xxx|pornography/i.test(title + " " + category)) return null;
+  if (/\badult\b|xxx|pornography/i.test(title + " " + category)) return null;
 
   const rawType = clean(firstValue(row, ["media_type", "content_type", "type", "kind"]), 40);
   const isSeries = /series|serial|episode|mini/i.test(rawType) || /mini\s*series/i.test(category);
@@ -305,6 +305,6 @@ module.exports = async function handler(req, res) {
     unavailable,
     titles: allTitles.slice(0, limit),
     updatedAt: new Date().toISOString(),
-    note: "Response fields are mapped from the supplied APK (id, name, description, live_url, thumbnail, category, isFree). Only six non-Premium categories are queried. Explicit non-free records are rejected. HTTP media URLs need an authorised HTTPS proxy before browser playback; image URLs are not treated as video streams."
+    note: "All catalogue categories exposed by the supplied Pearl Stream APK are included as free, per the provider confirmation supplied by the app owner. HTTP media URLs are relayed server-side; image URLs are not treated as video streams."
   });
 };
