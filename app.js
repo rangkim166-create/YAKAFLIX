@@ -1121,7 +1121,7 @@ async function loadUGShacksCatalogue(){
 
 async function loadPearlStreamCatalogue(){
  const status=$("pearlStreamStatus");
- const categories=["Trending Movies","Animation","Horror","Sci-Fi","Mini Series","News"];
+ const categories=["Trending Movies","Animation","Horror","Sci-Fi","Mini Series","News","Premium Comedy","Premium Love Story Movies","Premium action movies","Premium series","Premium serries"];
  let loaded=0,added=0,failed=0;
  const seen=new Set(catalogue.map(item=>String(item.id||item.title).toLowerCase()));
  if(status)status.textContent="Loading free movies…";
