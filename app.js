@@ -1127,7 +1127,7 @@ async function loadPearlStreamCatalogue(){
  if(status)status.textContent="Loading free movies…";
  const loadCategory=async providerCategory=>{
   try{
-   const response=await fetch("/api/pearlstream?category="+encodeURIComponent(providerCategory)+"&limit=500",{headers:{Accept:"application/json"}});
+   const response=await fetch("/api/pearlstream?category="+encodeURIComponent(providerCategory)+"&limit=1200",{headers:{Accept:"application/json"}});
    const payload=await response.json();
    if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
    const mapped=(Array.isArray(payload.titles)?payload.titles:[]).filter(row=>row&&row.isFree===true).map(row=>{
@@ -1167,7 +1167,12 @@ async function loadPearlStreamCatalogue(){
  // Start with the main movie shelf; add other categories as soon as each responds.
  await loadCategory(categories[0]);
  renderRows(); // Show the first posters as soon as the lead category arrives.
- await Promise.all(categories.slice(1).map(loadCategory));
+ // Keep provider load controlled: fetch the remaining shelves in small waves
+ // so one slow category does not create eleven simultaneous requests.
+ const remaining=categories.slice(1);
+ for(let i=0;i<remaining.length;i+=3){
+  await Promise.all(remaining.slice(i,i+3).map(loadCategory));
+ }
  renderRows(); // One batched refresh for the remaining categories.
  if(status)status.textContent=added+" free titles loaded · "+(categories.length-failed)+"/"+categories.length+" categories ready";
 }
