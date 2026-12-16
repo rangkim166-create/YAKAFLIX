@@ -1289,3 +1289,13 @@ body{font-family:Arial,Helvetica,sans-serif;background:#141414;color:#f5f5f1}
 .hero-backdrop{background-image:none!important;background-color:#171b22!important}
 .poster-placeholder{width:100%;aspect-ratio:2/3;display:grid;place-items:center;background:linear-gradient(145deg,#242a34,#101319 72%);color:#c5cbd4;overflow:hidden}
 .poster-placeholder span{font:800 clamp(24px,4vw,42px)/1 Arial,sans-serif;letter-spacing:-2px;color:#e50914;opacity:.9}
+
+/* Persistent YAKAFLIX on-screen identity over every in-app video surface. */
+.yaka-player-stage{position:relative;width:100%;isolation:isolate;background:#000;overflow:hidden}
+.yaka-player-stage #videoPlayer,.yaka-player-stage #liveTvPlayer,.yaka-player-stage #youtubePlayer{position:relative;z-index:1;width:100%;display:block;background:#000}
+.yaka-player-stage #videoPlayer{max-height:68vh;aspect-ratio:16/9}
+.yaka-player-stage #liveTvPlayer,.yaka-player-stage #youtubePlayer{aspect-ratio:16/9;min-height:220px;max-height:70vh;border:0}
+.yaka-player-stage .live-player-notice{position:relative;z-index:1}
+.yaka-video-watermark{position:absolute;z-index:5;right:14px;bottom:48px;pointer-events:none;user-select:none;padding:6px 10px;border:1px solid rgba(255,255,255,.28);border-radius:4px;background:rgba(0,0,0,.42);color:rgba(255,255,255,.82);font:900 13px/1 Arial,Helvetica,sans-serif;letter-spacing:1.5px;text-shadow:0 1px 3px #000;opacity:.78}
+.yaka-video-watermark span{color:#e50914}
+@media(max-width:600px){.yaka-player-stage #videoPlayer{max-height:55vh}.yaka-player-stage #liveTvPlayer,.yaka-player-stage #youtubePlayer{min-height:210px;max-height:60vh}.yaka-video-watermark{right:9px;bottom:40px;font-size:11px;padding:5px 7px}}
