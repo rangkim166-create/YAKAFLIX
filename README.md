@@ -1,6 +1,6 @@
 # YAKAFLIX
 
-A mobile-first movie and series website with an in-page player and one catalogue source: **UG SHACKS**.
+A mobile-first movie and series website with an in-page player and catalogue sources including **UG SHACKS** and eligible **Pearl Stream Uganda** free categories.
 
 ## Provider connection
 
@@ -23,6 +23,17 @@ Run the repository with Vercel CLI (`vercel dev`) to exercise the API functions.
 ## Supabase
 
 Supabase remains connected for account authentication and viewer profiles. The homepage catalogue is sourced only from UG SHACKS; it no longer mixes published Supabase demo titles or other provider feeds.
+
+
+### Pearl Stream Uganda (free categories only)
+
+- Server-side connector: \`/api/pearlstream\`
+- The supplied APK names these non-Premium catalogue categories: Animation, Horror, Mini Series, News, Sci-Fi and Trending Movies.
+- Categories marked Premium/Paid/Subscription/VIP are not queried. Records with paid, premium, locked or positive-price markers are rejected.
+- The connector requires \`PEARLSTREAM_API_KEY\` in the Vercel environment; never put the key in browser code or commit it.
+- The APK's legacy catalogue endpoint is plain HTTP. The YAKAFLIX route keeps the key server-side, but the upstream transport itself is not encrypted. Prefer a provider HTTPS endpoint when one is made available.
+- Direct playback is accepted only when a provider record supplies an HTTPS media URL. A title without one can appear as catalogue metadata but is not presented as playable.
+- The upstream endpoint refused the initial integration checks. Live catalogue counts and playback must be verified after deployment before describing the feed as operational.
 
 ## Content and provider permissions
 
