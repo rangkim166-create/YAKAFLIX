@@ -20,7 +20,7 @@ function deviceCapabilityLabel(){
  return parts.length?parts.join(" · "):"Device capability details unavailable";
 }
 function autoLowResourceMode(){return connectionIsSlow()||deviceIsLimited();}
-let lowDataMode=savedDataMode==="on"||(savedDataMode==="auto"&&autoLowResourceMode());
+let lowDataMode=savedDataMode==="on"||autoLowResourceMode();
 function updateDeviceNotice(){
  const el=$("deviceCapabilityNotice");
  if(el)el.textContent="Automatic device check: "+deviceCapabilityLabel()+". "+(autoLowResourceMode()?"YAKAFLIX is using lighter artwork and playback settings.":"YAKAFLIX is using standard playback settings.")+" No mining or background processing.";
@@ -41,7 +41,7 @@ function toggleDataSaver(){
  toast(lowDataMode?"Data Saver enabled · less artwork data":"Data Saver disabled · full artwork restored");
 }
 if(yakaConnection&&yakaConnection.addEventListener)yakaConnection.addEventListener("change",()=>{
- if((localStorage.getItem("yaka-data-mode")||"auto")==="auto"){lowDataMode=autoLowResourceMode();updateDataSaverUI();}
+ lowDataMode=(localStorage.getItem("yaka-data-mode")||"auto")==="on"||autoLowResourceMode();updateDataSaverUI();updateDeviceNotice();
 });
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2500)}
 function itemKey(item){return String(item.id||item.title)}
