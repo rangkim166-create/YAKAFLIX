@@ -29,7 +29,7 @@ Supabase remains connected for account authentication and viewer profiles. The h
 
 - Server-side connector: `/api/pearlstream`
 - The supplied APK names these non-Premium catalogue categories: Animation, Horror, Mini Series, News, Sci-Fi and Trending Movies.
-- Categories marked Premium/Paid/Subscription/VIP are not queried. Records with paid, premium, locked or positive-price markers are rejected.
+- Categories marked Premium/Paid/Subscription/VIP are not queried. The connector also rejects rows whose APK isFree flag is false, and any record marked paid, premium, locked or with a positive price.
 - The connector requires `PEARLSTREAM_API_KEY` in the Vercel environment; never put the key in browser code or commit it.
 - The APK's legacy catalogue endpoint is plain HTTP. The YAKAFLIX route keeps the key server-side, but the upstream transport itself is not encrypted. Prefer a provider HTTPS endpoint when one is made available.
 - Direct playback is accepted only when a provider record supplies an HTTPS media URL. A title without one can appear as catalogue metadata but is not presented as playable.
@@ -40,3 +40,8 @@ Supabase remains connected for account authentication and viewer profiles. The h
 Only use the provider catalogue, artwork, streams and downloads within the permission granted by UG SHACKS. This integration calls the documented catalogue, series, stream and download routes. It does not bypass login, payment, DRM or other provider access controls. Verify any additional redistribution, public playback or download rights directly with the provider before enabling those uses.
 
 Never place Supabase service-role keys, provider secrets or other privileged credentials in browser code.
+
+
+### APK endpoint findings
+
+The supplied APK's movie catalogue calls `http://137.184.0.250/api.php` with `id=1` and a category name. The app's movie model uses `id`, `name`, `description`, `live_url`, `thumbnail`, `category` and `isFree`. Its separate Retrofit TV service points at `http://45.79.210.38:8111/api` but the annotated route is the literal placeholder `your_endpoint_here`; it is not a verified live channel endpoint. Do not use it as a fallback until the developer supplies a real path. The old catalogue host refused connection during the current checks, so successful feed delivery remains dependent on that host coming back online or the owner sharing a replacement HTTPS endpoint.
