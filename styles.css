@@ -1189,3 +1189,62 @@ body.members-locked #appMain,body.members-locked footer{display:none!important}
 .player-quality-row span{color:#aab1bd;font-size:11px}
 .low-data-mode .player-quality-row{background:#080a0e}
 @media(max-width:600px){.player-quality-row{gap:7px;padding:8px 10px}.player-quality-row span{width:100%}}
+
+
+/* YAKAFLIX editorial pass — restrained Netflix-style navigation and artwork rails */
+:root{--bg:#141414;--red:#e50914;--yaka-line:#292929}
+body{font-family:Arial,Helvetica,sans-serif;background:#141414;color:#f5f5f1}
+.app-nav{background:linear-gradient(180deg,rgba(0,0,0,.92),rgba(0,0,0,.38) 72%,transparent);padding-inline:clamp(18px,4vw,64px);gap:30px}
+.app-nav.solid{background:#141414}
+.app-nav .brand{font-family:Arial,Helvetica,sans-serif;font-weight:900;letter-spacing:-1.8px;font-size:30px}
+.app-nav .nav-right{gap:16px}
+.more-menu{position:fixed!important;z-index:120!important;top:60px!important;left:0!important;right:auto!important;bottom:0!important;width:min(300px,86vw)!important;max-height:calc(100dvh - 60px)!important;overflow-y:auto!important;overscroll-behavior:contain;background:#111!important;border:0!important;border-right:1px solid #303030!important;border-radius:0 5px 0 0!important;box-shadow:18px 0 55px #000b!important;padding:0 18px 28px!important}
+.more-menu[hidden]{display:none!important}
+.more-menu-head{position:sticky;top:0;z-index:2;background:#111;padding:22px 4px 18px!important;border-bottom:1px solid #333!important}
+.more-menu-head strong{font-family:Arial,Helvetica,sans-serif;font-size:23px;letter-spacing:-.7px}
+.more-menu-head button{width:32px!important;height:32px!important;border-radius:3px!important;background:#262626!important}
+.menu-links{gap:1px!important;padding-top:12px!important}
+.menu-links a{position:relative;min-height:42px!important;gap:12px!important;padding:8px 10px 8px 12px!important;border-radius:3px!important;background:transparent!important;color:#c9c9c9!important;font-size:14px!important;font-weight:500!important;letter-spacing:.05px}
+.menu-links a>span{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 22px!important;width:22px!important;height:22px!important;border-radius:0!important;background:transparent!important;color:#858585!important;font-size:11px!important;font-weight:700!important}
+.menu-links a:hover{color:#fff!important;background:#202020!important}
+.menu-links a.active{color:#fff!important;background:#242424!important;font-weight:700!important}
+.menu-links a.active:before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;background:#e50914}
+.menu-links a.active>span{background:transparent!important;color:#fff!important}
+.menu-divider{padding:18px 10px 7px!important;color:#777!important;font-size:9px!important;letter-spacing:2px!important}
+.menu-links .adult-nav-link{color:#e8a4a4!important}
+.menu-scrim{background:rgba(0,0,0,.62)!important;backdrop-filter:none!important}
+.poster-row{gap:14px!important;padding:9px 3px 20px!important}
+.poster-card{flex:0 0 176px!important;border-radius:2px!important;transform:none!important;transition:transform .18s ease!important}
+.poster-card:hover{transform:scale(1.045)!important;z-index:5}
+.poster-card .poster-image{display:block;width:100%;aspect-ratio:2/3!important;object-fit:cover!important;border-radius:2px!important;background:#222!important}
+.poster-card .poster-placeholder{aspect-ratio:2/3!important;border-radius:2px!important}
+.poster-card .poster-name{font-size:13px!important;font-weight:700!important;line-height:1.35!important;margin:9px 1px 3px!important;min-height:0!important;color:#f2f2f2!important}
+.poster-card .poster-sub{font-size:10px!important;line-height:1.4!important;color:#929292!important;margin:0 1px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster-play{width:34px!important;height:34px!important;right:9px!important;top:9px!important;background:#e50914!important;border:0!important;opacity:0!important}
+.poster-card:hover .poster-play,.poster-card:focus-within .poster-play{opacity:1!important}
+.row-title{margin-bottom:13px!important}
+.row-title h2{font-family:Arial,Helvetica,sans-serif!important;font-size:20px!important;font-weight:700!important;letter-spacing:-.25px!important}
+.row-hint{font-size:10px!important;color:#999!important}
+.page-heading h1{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:-1.1px!important}
+@media(min-width:1100px){
+ .poster-card{flex-basis:190px!important}
+ .more-menu{width:290px!important}
+}
+@media(max-width:760px){
+ .app-nav{height:60px!important;padding:0 14px!important;gap:10px!important}
+ .app-nav .brand{font-size:23px!important;letter-spacing:-1.2px!important}
+ .app-nav .nav-right{gap:7px!important}
+ .more-menu{top:60px!important;width:min(300px,86vw)!important;max-height:calc(100dvh - 60px)!important;padding:0 14px 22px!important}
+ .more-menu-head{padding:16px 3px 14px!important}
+ .more-menu-head strong{font-size:20px!important}
+ .menu-links{padding-top:8px!important}
+ .menu-links a{min-height:39px!important;padding:6px 9px!important;font-size:13px!important;gap:9px!important}
+ .menu-links a>span{flex-basis:19px!important;width:19px!important;font-size:10px!important}
+ .menu-divider{padding:13px 9px 5px!important}
+ .poster-row{gap:10px!important;padding:6px 2px 14px!important}
+ .poster-card{flex:0 0 126px!important}
+ .poster-card .poster-name{font-size:11px!important;margin-top:7px!important}
+ .poster-card .poster-sub{font-size:9px!important}
+ .poster-play{opacity:1!important;width:29px!important;height:29px!important;right:6px!important;top:6px!important}
+}
+@media(prefers-reduced-motion:reduce){.poster-card,.poster-card:hover{transition:none!important;transform:none!important}}
