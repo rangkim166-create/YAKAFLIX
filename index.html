@@ -78,9 +78,9 @@
 
 <section class="page-view" id="page-movies" data-page="movies">
 <div class="page-content">
-<header class="page-heading"><p class="eyebrow">THE MOVIE LIBRARY</p><h1>Movies</h1><p>Explore the catalogue by genre and find your next film.</p><p class="catalogue-status">UG SHACKS catalogue: <span id="ugShacksStatus">Connecting…</span></p></header>
+<header class="page-heading"><p class="eyebrow">THE MOVIE LIBRARY</p><h1>Movies</h1><p>Explore the catalogue by genre and find your next film.</p><p class="catalogue-status">YAKAFLIX catalogue: <span id="ugShacksStatus">Preparing…</span></p></header>
 <section class="genre-tools"><div class="genre-heading"><h2>Browse by genre</h2><button id="clearGenre">Clear filters</button></div><div class="genre-chips" id="genreChips"><button class="genre-chip active" data-genre="All">All</button><button class="genre-chip" data-genre="Action">Action</button><button class="genre-chip" data-genre="Drama">Drama</button><button class="genre-chip" data-genre="Adventure">Adventure</button><button class="genre-chip" data-genre="Sci-Fi">Sci-Fi</button><button class="genre-chip" data-genre="Crime">Crime</button><button class="genre-chip" data-genre="Romance">Romance</button><button class="genre-chip" data-genre="Documentary">Documentary</button></div></section>
-<section class="row-section" id="movies"><div class="row-title"><h2>All Movies</h2><span class="row-hint">From connected catalogue sources</span></div><div class="poster-row" id="moviesRow"></div><button class="load-more" id="moreMovies" hidden>Load more movies</button></section>
+<section class="row-section" id="movies"><div class="row-title"><h2>All Movies</h2><span class="row-hint">Your YAKAFLIX collection</span></div><div class="poster-row" id="moviesRow"></div><button class="load-more" id="moreMovies" hidden>Load more movies</button></section>
 <div id="movieCategoryRows" class="dynamic-rows"></div>
 </div>
 </section>
@@ -95,7 +95,7 @@
 
 <section class="page-view" id="page-vj-zone" data-page="vj-zone">
 <div class="page-content">
-<header class="page-heading"><p class="eyebrow">UG SHACKS COLLECTIONS</p><h1>VJ Zone</h1><p>Find narrated movies using the VJ information supplied with each catalogue title.</p></header>
+<header class="page-heading"><p class="eyebrow">YAKAFLIX COLLECTIONS</p><h1>VJ Zone</h1><p>Find narrated movies using the VJ information supplied with each catalogue title.</p></header>
 <div id="vjRows" class="dynamic-rows"></div>
 </div>
 </section>
@@ -117,7 +117,7 @@
 
 <section class="page-view" id="page-live-tv" data-page="live-tv">
 <div class="page-content">
-<header class="page-heading tv-heading"><p class="eyebrow">UG SHACKS LIVE DIRECTORY</p><h1>Live TV</h1><p>Choose a channel and watch it in the YAKAFLIX player. Channel availability depends on the UG SHACKS feed.</p><div class="tv-page-meta"><span class="live-indicator"></span><span id="liveTvCount">Loading SHACKS channels…</span><button id="refreshLiveTv" class="tv-refresh" type="button">↻ Refresh</button></div><p id="liveTvStatus" class="catalogue-status" role="status" aria-live="polite">Connecting to UG SHACKS…</p></header>
+<header class="page-heading tv-heading"><p class="eyebrow">YAKAFLIX LIVE</p><h1>Live TV</h1><p>Choose a channel and watch it in the YAKAFLIX player. Channel availability depends on the UG SHACKS feed.</p><div class="tv-page-meta"><span class="live-indicator"></span><span id="liveTvCount">Preparing channels…</span><button id="refreshLiveTv" class="tv-refresh" type="button">↻ Refresh</button></div><p id="liveTvStatus" class="catalogue-status" role="status" aria-live="polite">Preparing YAKAFLIX channels…</p></header>
 <div class="tv-category-tabs" id="tvCategoryTabs" role="group" aria-label="Filter TV channels">
 <button class="active" type="button" data-tv-filter="all">All channels</button><button type="button" data-tv-filter="favourites">★ Favourites</button><button type="button" data-tv-filter="uganda">Ugandan TV</button><button type="button" data-tv-filter="sports">Sports & events</button><button type="button" data-tv-filter="news">News</button>
 </div>
@@ -127,8 +127,8 @@
 
 <section class="page-view" id="page-free-cinema" data-page="free-cinema">
 <div class="page-content">
-<header class="page-heading"><p class="eyebrow">OPEN FILM COLLECTION</p><h1>Free Cinema</h1><p>Free titles from connected provider categories and public-domain-marked classics. Premium or locked listings are excluded; availability and playback depend on each provider feed.</p></header>
-<section class="row-section" id="freeCinema"><div class="row-title"><h2>Free Movies</h2><span class="row-hint">Open-source playlist · availability may vary</span></div><p class="catalogue-status" id="freeMoviesStatus">Connecting to free movie sources…</p><div class="poster-row" id="freeCinemaRow"></div><button class="load-more" id="moreFreeCinema" hidden>Load more free movies</button></section>
+<header class="page-heading"><p class="eyebrow">OPEN FILM COLLECTION</p><h1>Free Cinema</h1><p>Explore titles available to watch on YAKAFLIX. Access and playback availability are shown with each title.</p></header>
+<section class="row-section" id="freeCinema"><div class="row-title"><h2>Free Movies</h2><span class="row-hint">Available on YAKAFLIX</span></div><p class="catalogue-status" id="freeMoviesStatus">Preparing your YAKAFLIX collection…</p><div class="poster-row" id="freeCinemaRow"></div><button class="load-more" id="moreFreeCinema" hidden>Load more free movies</button></section>
 </div>
 </section>
 
@@ -156,7 +156,7 @@
  </div>
 </section>
 </main>
-<footer><a class="brand" href="#home">YAKA<span>FLIX</span></a><p>Stories without borders.</p><small>© <span id="year"></span> YAKAFLIX. All rights reserved.</small><small class="disclaimer">Catalogue supplied by UG SHACKS · Stream availability depends on the provider</small></footer>
+<footer><a class="brand" href="#home">YAKA<span>FLIX</span></a><p>Stories without borders.</p><small>© <span id="year"></span> YAKAFLIX. All rights reserved.</small><small class="disclaimer">Your home for movies, series and live TV.</small></footer>
 <div class="modal-backdrop" id="detailModal" hidden><section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeModal" aria-label="Close">✕</button><div class="modal-image" id="modalImage"></div><div class="modal-content"><div class="modal-actions"><button class="play-btn" id="modalPlay">▶ <span>Play</span></button><button class="round-btn" id="addList" aria-label="Add to My List">＋</button></div><div class="title-summary"><p class="modal-match"><span id="modalYear"></span></p><h2 id="modalTitle"></h2><p id="modalDescription"></p></div><div class="detail-tabs" role="tablist" aria-label="Title sections"><button class="detail-tab active" id="tabEpisodes" role="tab" aria-selected="true" data-panel="panelEpisodes">Episodes</button><button class="detail-tab" id="tabTrailers" role="tab" aria-selected="false" data-panel="panelTrailers">Trailers & More</button><button class="detail-tab" id="tabSimilar" role="tab" aria-selected="false" data-panel="panelSimilar">More Like This</button></div><div class="detail-panels" id="detailPanels"><section class="detail-panel active" id="panelEpisodes" role="tabpanel" aria-labelledby="tabEpisodes"><div class="episode-tools" id="episodeTools" hidden><h3>Seasons & episodes</h3><div class="episode-list" id="episodeList">Loading episode information…</div></div></section><section class="detail-panel" id="panelTrailers" role="tabpanel" aria-labelledby="tabTrailers" hidden><div class="extras-panel"><h3>Trailers & More</h3><p id="extrasMessage">Trailers, clips and bonus videos will appear here when the catalogue provider supplies them.</p></div></section><section class="detail-panel" id="panelSimilar" role="tabpanel" aria-labelledby="tabSimilar" hidden><div class="similar-grid" id="similarGrid"></div></section></div></div></section></div>
 <section class="player-backdrop" id="playerModal" hidden>
   <div class="player-shell" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
