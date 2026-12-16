@@ -310,14 +310,19 @@ function playLiveChannel(item){
  currentLiveChannelId=item.id;
  const officialName=item.name||item.title||"Live TV";
  $("playerTitle").textContent=officialName;
- $("playerMessage").textContent="Connecting to UG SHACKS live feed…";
+ $("playerMessage").textContent="Connecting to "+(item.source||"live TV")+" feed…";
  $("downloadMovie").hidden=true;$("downloadMovie").removeAttribute("href");
  $("playerModal").hidden=false;document.body.style.overflow="hidden";
  updateLivePlayerControls();
  playTitle({...item,title:officialName,streamUrl:item.playingurl,downloadUrl:""});
- $("officialSourceLink").hidden=false;
- $("officialSourceLink").href="https://movie-api.shacks.tech/api/channels";
- $("officialSourceLink").textContent="UG SHACKS channel source ↗";
+ if(item.source==="UG SHACKS"){
+  $("officialSourceLink").hidden=false;
+  $("officialSourceLink").href="https://movie-api.shacks.tech/api/channels";
+  $("officialSourceLink").textContent="UG SHACKS channel source ↗";
+ }else{
+  $("officialSourceLink").hidden=true;
+  $("officialSourceLink").removeAttribute("href");
+ }
 }
 
 function playTitle(item){
