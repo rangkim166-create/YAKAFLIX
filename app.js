@@ -12,42 +12,66 @@ function channelInitials(title){return String(title||"TV").replace(/[^a-z0-9 ]/g
 function cardMarkup(item,index,progress){
  const title=escapeHTML(item.title),isTV=item.type==="Live TV";
  if(!isTV&&!/^https:\/\//i.test(item.img||""))return "";
- const art=isTV?'<div class="channel-art"><span>'+escapeHTML(item.logoText||channelInitials(item.title))+'</span><small>OFFICIAL SOURCE</small></div>':'<img class="poster-image" src="'+escapeHTML(item.img||"")+'" alt="'+title+'" loading="lazy" decoding="async">';
+ const art=isTV?'<div class="channel-art">'+(item.img?'<img class="channel-logo" src="'+escapeHTML(item.img)+'" alt="" loading="lazy" decoding="async">':'')+'<span>'+escapeHTML(item.logoText||channelInitials(item.title))+'</span><small>UG SHACKS</small></div>':'<img class="poster-image" src="'+escapeHTML(item.img||"")+'" alt="'+title+'" loading="lazy" decoding="async">';
  const details=isTV?([item.category,item.accessLabel].filter(Boolean).join(" · ")):[item.year,item.type,item.duration].filter(Boolean).map(escapeHTML).join(" · ");
  const vj=item.vj|| (item.cast?("VJ "+String(item.cast).replace(/^vj\s*/i,"")):"");
  const sub=[details,item.desc,vj,item.translationLabel,item.viewers].filter(Boolean).map(escapeHTML).join(" · ");
  const labels=(item.isFree?'<span class="content-badge free-badge">FREE</span>':"")+(item.translationLabel?'<span class="content-badge language-badge">'+escapeHTML(item.translationLabel)+'</span>':"");
- return '<article tabindex="0" role="button" class="poster-card vertical '+(isTV?"channel-card":"")+'" data-key="'+encodeURIComponent(itemKey(item))+'">'+art+labels+(isTV?'<span class="channel-state '+(item.enabled?"has-source":"no-source")+'">'+(item.officialEmbedUrl?"OFFICIAL PLAYER":(item.enabled?"LIVE FEED":"OFFLINE"))+'</span>':'<button class="poster-play" aria-label="More about '+title+'">▶</button>')+'<div class="poster-name">'+title+'</div><p class="poster-sub">'+sub+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+Math.max(0,Math.min(100,Number(progress)||0))+'%"></span></div>':'')+'</article>';
+ return '<article tabindex="0" role="button" class="poster-card vertical '+(isTV?"channel-card":"")+'" data-key="'+encodeURIComponent(itemKey(item))+'">'+art+labels+(isTV?'<span class="channel-state '+(item.enabled?"has-source":"no-source")+'">'+(item.enabled?"SHACKS FEED":"OFFLINE")+'</span>':'<button class="poster-play" aria-label="More about '+title+'">▶</button>')+'<div class="poster-name">'+title+'</div><p class="poster-sub">'+sub+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+Math.max(0,Math.min(100,Number(progress)||0))+'%"></span></div>':'')+'</article>';
 }
 function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const poster=card.querySelector("img.poster-image");if(poster&&card.classList.contains("poster-card")&&!card.classList.contains("channel-card"))poster.addEventListener("error",()=>card.remove(),{once:true});const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=catalogue.find(x=>itemKey(x)===key)||ugandaTvChannels.find(x=>itemKey(x)===key)||internationalTvChannels.find(x=>itemKey(x)===key)||kidsZoneItems.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key);if(item&&item.type==="Live TV"){playLiveChannel(item);return;}if(item&&item.officialUrl){window.open(item.officialUrl,"_blank","noopener");return;}openDetails(item)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
-const liveTvChannels=[
- {id:"bbs-tv-official",name:"BBS Terefayina",title:"BBS TV",category:"Uganda TV",type:"Live TV",enabled:true,officialEmbedUrl:"https://bbstv.ug/live/",officialSourceUrl:"https://bbstv.ug/live/",source:"BBS Terefayina official website",accessLabel:"FREE-TO-AIR",isFree:true,logoText:"BBS",year:"Official live page",duration:"Free-to-air",desc:"BBS publishes its own live player and lists Free-To-Air reception (Channel 23)."},
- {id:"ntv-uganda-official",name:"NTV Uganda",title:"NTV Uganda",category:"Uganda TV",type:"Live TV",enabled:true,officialEmbedUrl:"https://player.restream.io/?token=7add7c1deb104b678beea4dfec142acc",officialSourceUrl:"https://ntv.co.ug/live-tv",source:"NTV Uganda official live page · Restream player embedded by NTV",accessLabel:"OFFICIAL LIVE",logoText:"NTV",year:"Official live page",duration:"Broadcaster player",desc:"The NTV website publishes this Restream player on its own NTV Live page."},
- {id:"spark-tv-official",name:"Spark TV Uganda",title:"Spark TV",category:"Uganda TV",type:"Live TV",enabled:true,officialEmbedUrl:"https://player.restream.io/?token=52aeff8d023e4998b033379da5ff8457&vwrs=1",officialSourceUrl:"https://ntv.co.ug/spark-live-tv-2",source:"Spark TV official live page · Restream player embedded by Spark",accessLabel:"OFFICIAL LIVE",logoText:"SPARK",year:"Official live page",duration:"Broadcaster player",desc:"The NTV/Spark website publishes this player on its Spark Live page."},
- {id:"bukedde-1-official",name:"Bukedde 1",title:"Bukedde TV 1",category:"Uganda TV",type:"Live TV",enabled:true,officialEmbedUrl:"https://www.bukedde.co.ug/tv/4",officialSourceUrl:"https://www.bukedde.co.ug/tv/4",source:"Bukedde / Vision Group official Live TV page",accessLabel:"OFFICIAL LIVE",logoText:"BUKEDDE 1",year:"Official live page",duration:"Vision Group",desc:"Vision Group lists Bukedde 1 as Live Now on its official live-TV page."},
- {id:"bukedde-2-official",name:"Bukedde 2",title:"Bukedde TV 2",category:"Uganda TV",type:"Live TV",enabled:true,officialEmbedUrl:"https://www.bukedde.co.ug/tv/3",officialSourceUrl:"https://www.bukedde.co.ug/tv/3",source:"Bukedde / Vision Group official Live TV page",accessLabel:"OFFICIAL LIVE",logoText:"BUKEDDE 2",year:"Official live page",duration:"Vision Group",desc:"Vision Group lists Bukedde 2 as Live Now on its official live-TV page."},
- {id:"tv-west-official",name:"TV West",title:"TV West Uganda",category:"Uganda TV",type:"Live TV",enabled:true,officialEmbedUrl:"https://www.tvwest.co.ug/",officialSourceUrl:"https://www.tvwest.co.ug/",source:"TV West / Vision Group official website",accessLabel:"OFFICIAL LIVE",logoText:"TV WEST",year:"Official live page",duration:"Vision Group",desc:"TV West's own website lists TV West Live and its current programme."},
- {id:"ktv-official",name:"KTV Uganda",title:"KTV",category:"Uganda TV",type:"Live TV",enabled:true,officialEmbedUrl:"https://kingdommediaug.com/live-broadcast/",officialSourceUrl:"https://kingdommediaug.com/live-broadcast/",source:"Kingdom Media official KTV Live Broadcast page",accessLabel:"OFFICIAL PLAYER",logoText:"KTV",year:"Official live page",duration:"Kingdom Media",desc:"Kingdom Media publishes a KTV Live Broadcast page on its own website."},
- {id:"al-jazeera-official",name:"Al Jazeera English",title:"Al Jazeera English",category:"World News",type:"Live TV",enabled:true,officialEmbedUrl:"https://www.aljazeera.com/video/live",officialSourceUrl:"https://www.aljazeera.com/video/live",source:"Al Jazeera official live page",accessLabel:"FREE NEWS",isFree:true,logoText:"AJ",year:"24/7 news",duration:"Public live player",desc:"Al Jazeera publishes its live news player on its official website."},
- {id:"euronews-official",name:"Euronews",title:"Euronews Live",category:"World News",type:"Live TV",enabled:true,officialEmbedUrl:"https://www.euronews.com/live",officialSourceUrl:"https://www.euronews.com/live",source:"Euronews official Live TV page",accessLabel:"FREE NEWS",isFree:true,logoText:"euronews",year:"Live news",duration:"Public live player",desc:"Euronews publishes its TV live broadcast on its official website."},
- {id:"sky-news-official",name:"Sky News",title:"Sky News Live",category:"World News",type:"Live TV",enabled:true,officialEmbedUrl:"https://news.sky.com/",officialSourceUrl:"https://news.sky.com/",source:"Sky News official website",accessLabel:"FREE NEWS",isFree:true,logoText:"SKY NEWS",year:"Live news",duration:"Public live player",desc:"Sky News provides a Watch Sky News Live player on its own website."},
- {id:"red-bull-tv-official",name:"Red Bull TV",title:"Red Bull TV",category:"Sports & Events",type:"Live TV",enabled:true,officialEmbedUrl:"https://www.redbull.tv/en_US",officialSourceUrl:"https://www.redbull.tv/en_US",source:"Red Bull TV official streaming platform",accessLabel:"LIVE EVENTS",logoText:"RED BULL",year:"24/7 programming",duration:"Live events & replays",desc:"Red Bull TV lists 24/7 streaming, scheduled live events and replays; event availability varies."},
- {id:"fifa-plus-official",name:"FIFA+ Live",title:"FIFA+ Live Matches",category:"Sports & Events",type:"Live TV",enabled:true,officialEmbedUrl:"https://www.plus.fifa.com/en/",officialSourceUrl:"https://www.fifa.com/en/articles/watch-100s-of-live-matches-on-fifa",source:"FIFA+ official free live-match platform",accessLabel:"FREE MATCHES",isFree:true,logoText:"FIFA+",year:"Scheduled matches",duration:"Free platform",streamMode:"event-hub",desc:"FIFA says FIFA+ is free and carries selected live matches; which games are available depends on schedule and territory."}
-];
-const ugandaTvChannels=liveTvChannels.filter(ch=>ch.category==="Uganda TV");
-const internationalTvChannels=liveTvChannels.filter(ch=>ch.category!=="Uganda TV");
+let liveTvChannels=[];
+let ugandaTvChannels=[];
+let internationalTvChannels=[];
 let activeTvFilter="all";
 function renderLiveTv(){
  const host=$("liveTvChannelsRows");if(!host)return;
  const groups=new Map();
- liveTvChannels.filter(ch=>activeTvFilter==="all"||(activeTvFilter==="uganda"&&ch.category==="Uganda TV")||(activeTvFilter==="sports"&&/sport|football|league|combat|event/i.test(ch.category))||(activeTvFilter==="news"&&ch.category==="World News")||(activeTvFilter==="wrestling"&&/wrestling/i.test(ch.category))).forEach(ch=>{if(!groups.has(ch.category))groups.set(ch.category,[]);groups.get(ch.category).push(ch);});
- host.innerHTML=[...groups.entries()].map(([category,items])=>'<section class="row-section tv-channel-section"><div class="row-title"><h2>'+escapeHTML(category)+'</h2><span class="row-hint">'+items.length+' official sources</span></div><div class="poster-row channel-grid">'+items.map((item,i)=>cardMarkup(item,i)).join("")+'</div></section>').join("");
+ liveTvChannels.filter(ch=>activeTvFilter==="all"||(activeTvFilter==="uganda"&&/uganda/i.test(ch.category))||(activeTvFilter==="sports"&&/sport|football|league|combat|event/i.test(ch.category+" "+ch.title))||(activeTvFilter==="news"&&/news/i.test(ch.category))||(activeTvFilter==="wrestling"&&/wrestling/i.test(ch.category+" "+ch.title))).forEach(ch=>{if(!groups.has(ch.category))groups.set(ch.category,[]);groups.get(ch.category).push(ch);});
+ host.innerHTML=groups.size?[...groups.entries()].map(([category,items])=>'<section class="row-section tv-channel-section"><div class="row-title"><h2>'+escapeHTML(category)+'</h2><span class="row-hint">'+items.length+' SHACKS channels</span></div><div class="poster-row channel-grid">'+items.map((item,i)=>cardMarkup(item,i)).join("")+'</div></section>').join(""):'<p class="catalogue-empty">No SHACKS channels are available right now. Please try again shortly.</p>';
  host.querySelectorAll(".poster-card").forEach(card=>{const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=liveTvChannels.find(x=>itemKey(x)===key);if(item)playLiveChannel(item);};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});});
- const status=$("liveTvCount");if(status)status.textContent=liveTvChannels.length+" official broadcaster players · "+liveTvChannels.filter(x=>x.isFree).length+" confirmed free";
+ const status=$("liveTvCount");if(status)status.textContent=liveTvChannels.length+" channels supplied by UG SHACKS";
 }
 function renderUgandaTv(){const row=$("ugandaTvRow");if(!row)return;row.innerHTML=ugandaTvChannels.map((item,i)=>cardMarkup(item,i)).join("");bindCards(row);}
 function renderInternationalTv(){const row=$("internationalTvRow");if(!row)return;row.innerHTML=internationalTvChannels.map((item,i)=>cardMarkup(item,i)).join("");bindCards(row);}
-renderLiveTv();renderUgandaTv();renderInternationalTv();
+async function loadShacksChannels(){
+ const status=$("liveTvStatus");
+ try{
+  if(status)status.textContent="Loading live channels from UG SHACKS…";
+  const response=await fetch("/api/shacks-channels",{headers:{Accept:"application/json"}});
+  const payload=await response.json();
+  if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
+  const rows=Array.isArray(payload.channels)?payload.channels:[];
+  const mapped=rows.map(row=>{
+   const id=String(row.id||"").trim();
+   if(!/^ch-\d+$/.test(id))return null;
+   const title=String(row.name||row.title||"").trim();
+   if(!title)return null;
+   const stream="https://movie-api.shacks.tech/stream/"+id;
+   const thumbnail="https://movie-api.shacks.tech/img/c/"+id+".png?v=3";
+   return {id:"shacks-"+id,name:title,title,category:String(row.category||"Live TV"),type:"Live TV",
+    enabled:true,playingurl:stream,streamUrl:stream,img:thumbnail,logoText:channelInitials(title),
+    source:"UG SHACKS",accessLabel:"SHACKS FEED",currentShow:String(row.currentShow||""),
+    bitrate:String(row.bitrate||""),resolution:String(row.resolution||""),vj:String(row.vj||""),
+    viewers:String(row.viewers||""),desc:[row.currentShow?"Now playing: "+row.currentShow:"",row.resolution||"",row.bitrate||""].filter(Boolean).join(" · ")};
+  }).filter(Boolean);
+  const unique=[...new Map(mapped.map(ch=>[ch.id,ch])).values()];
+  if(!unique.length)throw new Error("SHACKS returned no usable channel records");
+  liveTvChannels=unique;
+  ugandaTvChannels=unique.filter(ch=>/uganda|local|east africa/i.test(ch.category));
+  internationalTvChannels=unique.filter(ch=>!ugandaTvChannels.includes(ch));
+  renderLiveTv();renderUgandaTv();renderInternationalTv();
+  const homeUganda=$("homeUgandaTvRow");if(homeUganda){homeUganda.innerHTML=ugandaTvChannels.map((item,i)=>cardMarkup(item,i)).join("");bindCards(homeUganda);}
+  const homeInternational=$("homeInternationalTvRow");if(homeInternational){homeInternational.innerHTML=internationalTvChannels.map((item,i)=>cardMarkup(item,i)).join("");bindCards(homeInternational);}
+  if(status)status.textContent=unique.length+" live channels loaded directly from UG SHACKS";
+ }catch(error){
+  liveTvChannels=[];ugandaTvChannels=[];internationalTvChannels=[];
+  renderLiveTv();renderUgandaTv();renderInternationalTv();
+  if(status)status.textContent="UG SHACKS live channels unavailable · "+error.message;
+  console.warn("UG SHACKS live channels:",error);
+ }
+}
+loadShacksChannels();
 function filtered(items){return items.filter(x=>activeGenre==="All"||!x.genre||x.genre.toLowerCase().includes(activeGenre.toLowerCase()))}
 function cataloguePool(type){
  const q=$("searchInput").value.trim().toLowerCase();
@@ -189,32 +213,18 @@ function requireYakaMember(){
  return false;
 }
 function playLiveChannel(item){
- if(!requireYakaMember()||!item||!item.enabled)return;
- const live=$("liveTvPlayer"),notice=$("livePlayerNotice"),video=$("videoPlayer"),youtube=$("youtubePlayer"),sourceLink=$("officialSourceLink");
- resetYakaVideo();
- video.hidden=true;youtube.hidden=true;youtube.src="about:blank";live.hidden=true;live.src="about:blank";
- if(notice)notice.hidden=true;
- if(sourceLink){sourceLink.hidden=true;sourceLink.removeAttribute("href");}
- const officialName=item.name||item.title||"Official TV";
- if(item.officialEmbedUrl){
-   live.hidden=false;live.title=officialName;live.src=item.officialEmbedUrl;
-   $("playerTitle").textContent=officialName;
-   const modeNote=item.streamMode==="event-hub"?"The official platform carries free selected matches, but availability changes by competition, schedule and territory.":"This is the broadcaster's own published player/page, embedded inside YAKAFLIX. Playback may be limited by region or by the broadcaster's embedding settings.";
-   $("playerMessage").textContent="Source: "+(item.source||"official broadcaster")+" · "+modeNote;
-   if(sourceLink){sourceLink.href=item.officialSourceUrl||item.officialEmbedUrl;sourceLink.textContent="Official source ↗";sourceLink.hidden=false;}
-   $("downloadMovie").hidden=true;$("downloadMovie").removeAttribute("href");
-   $("playerModal").hidden=false;document.body.style.overflow="hidden";
-   return;
- }
- if(!item.playingurl)return;
- live.hidden=true;live.src="about:blank";
- video.hidden=false;
+ if(!requireYakaMember()||!item||!item.enabled||!item.playingurl)return;
+ const officialName=item.name||item.title||"Live TV";
  $("playerTitle").textContent=officialName;
- $("playerMessage").textContent="Connecting to the stream provider…";
+ $("playerMessage").textContent="Connecting to UG SHACKS live feed…";
  $("downloadMovie").hidden=true;$("downloadMovie").removeAttribute("href");
+ $("officialSourceLink").hidden=false;
+ $("officialSourceLink").href="https://movie-api.shacks.tech/api/channels";
+ $("officialSourceLink").textContent="UG SHACKS channel source ↗";
  $("playerModal").hidden=false;document.body.style.overflow="hidden";
  playTitle({...item,title:officialName,streamUrl:item.playingurl,downloadUrl:""});
 }
+
 function playTitle(item){
  if(!requireYakaMember()||!item)return;
  const video=$("videoPlayer"),youtube=$("youtubePlayer"),download=$("downloadMovie"),message=$("playerMessage"); const sourceLink=$("officialSourceLink");if(sourceLink){sourceLink.hidden=true;sourceLink.removeAttribute("href");}
