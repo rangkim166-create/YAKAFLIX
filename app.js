@@ -290,13 +290,23 @@ function setPlayerQualityLevels(hls){
 function bindYakaPlayerStatus(){
  const video=$("videoPlayer"),message=$("playerMessage");
  const update=(text)=>{if(!$("playerModal").hidden)message.textContent=text;};
- video.addEventListener("loadstart",()=>update("Connecting to UG SHACKS…"));
+ video.addEventListener("loadstart",()=>update("Connecting to the video source…"));
  video.addEventListener("loadedmetadata",()=>update("Stream connected. Preparing playback…"));
+ video.addEventListener("loadeddata",()=>update("Video data received. Starting playback…"));
  video.addEventListener("canplay",()=>update("Video is ready. Starting playback…"));
  video.addEventListener("playing",()=>update(""));
  video.addEventListener("waiting",()=>update("The stream is responding, but video is buffering…"));
  video.addEventListener("stalled",()=>update("The provider has paused sending data. Waiting for the stream…"));
- video.addEventListener("error",()=>update("The video could not load. Please try again; the provider stream may be temporarily unavailable."));
+ video.addEventListener("error",()=>{
+  const code=video.error?.code;
+  const detail={
+   1:"Playback was interrupted before the stream finished loading.",
+   2:"A network error interrupted the provider stream. Check the connection and try again.",
+   3:"The stream reached the browser, but the video could not be decoded.",
+   4:"The provider returned a media format this browser cannot play. The source may be unavailable or its format may be unsupported."
+  }[code]||"The provider stream could not be loaded. Try another title or provider.";
+  update(detail);
+ });
 }
 bindYakaPlayerStatus();
 function requireYakaMember(){
@@ -347,7 +357,8 @@ function playTitle(item){
  if(item.streamUrl){
    message.textContent="Loading authorised stream…";
    const stream=String(item.streamUrl);
-   const isHls=/\.m3u8(?:$|[?#])/i.test(stream);
+   const mediaType=String(item.streamType||item.contentType||"").toLowerCase();
+   const isHls=/\.m3u8(?:$|[?#])/i.test(stream)||/mpegurl|vnd\.apple\.mpegurl/.test(mediaType);
    if(isHls && video.canPlayType("application/vnd.apple.mpegurl") && !window.Hls){
      video.src=stream;video.load();message.textContent="Using your browser's native HLS player. Quality is controlled by the stream.";
    }else if(isHls){
@@ -820,7 +831,35 @@ $("accountSignOut").onclick=async()=>{
 };
 $("loginBtn").onclick=()=>toast("Sign-in and account creation will be connected with Supabase.");
 $("heroPlay").onclick=()=>{if(featuredItem)openDetails(featuredItem);else toast("The catalogue is still loading. Please try again.");};
-$("modalPlay").onclick=async()=>{if(selected?.source!=="PearlPix"){playTitle(selected);return;}if(selected.accessLabel!=="FREE"){$("modalPlaybackNote").textContent=selected.accessLabel==="PAID"?"PearlPix marks this title as PAID. Playback requires the provider's own paid entitlement; YAKAFLIX will not bypass it.":"PearlPix has not confirmed free access for this title.";return;}const button=$("modalPlay"),label=button.querySelector("span");button.disabled=true;if(label)label.textContent="Preparing…";try{const playable=await resolvePearlPixMovie(selected);selected=playable;playTitle(playable);}catch(error){$("modalPlaybackNote").textContent=error.message;toast(error.message);}finally{button.disabled=false;if(label)label.textContent="Play";}};
+$("modalPlay").onclick=async()=>{
+ const item=selected;
+ if(!item)return;
+ if(item.source!=="PearlPix"&&item.source!=="UG SHACKS"){playTitle(item);return;}
+ if(item.source==="PearlPix"&&item.accessLabel!=="FREE"){
+  $("modalPlaybackNote").textContent=item.accessLabel==="PAID"
+   ?"PearlPix marks this title as PAID. Playback requires the provider's own paid entitlement; YAKAFLIX will not bypass it."
+   :"PearlPix has not confirmed free access for this title.";
+  return;
+ }
+ const button=$("modalPlay"),label=button.querySelector("span");
+ button.disabled=true;if(label)label.textContent="Preparing…";
+ $("modalPlaybackNote").textContent="Checking the authorised provider stream…";
+ try{
+  const playable=item.source==="UG SHACKS"
+   ?await resolveUGShacksPlayback(item)
+   :await resolvePearlPixMovie(item);
+  if(selected!==item)return;
+  selected=playable;
+  $("modalPlaybackNote").textContent="Stream ready. Opening the YAKAFLIX player…";
+  playTitle(playable);
+ }catch(error){
+  $("modalPlaybackNote").textContent=error.message;
+  toast(error.message);
+ }finally{
+  button.disabled=false;
+  if(label)label.textContent="Play";
+ }
+};
 $("heroInfo").onclick=()=>{if(featuredItem)openDetails(featuredItem);else location.hash="#movies";};
 $("genreChips").querySelectorAll("[data-genre]").forEach(b=>b.onclick=()=>{activeGenre=b.dataset.genre;Object.keys(cataloguePages).forEach(key=>cataloguePages[key]=1);$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x===b));renderRows()});
 $("clearGenre").onclick=()=>{$("searchInput").value="";activeGenre="All";Object.keys(cataloguePages).forEach(key=>cataloguePages[key]=1);$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x.dataset.genre==="All"));renderRows()};
@@ -992,6 +1031,20 @@ async function loadPearlPixCatalogue(){
   console.warn("PearlPix catalogue:",error);
  }
 }
+async function resolveUGShacksPlayback(item){
+ const providerId=String(item?.providerId||"").trim();
+ if(!/^sha-\\d+$/.test(providerId))throw new Error("UG SHACKS did not provide a valid movie or episode ID.");
+ const response=await fetch("/api/ugshacks-playback?id="+encodeURIComponent(providerId),{
+  headers:{Accept:"application/json"}
+ });
+ let payload={};
+ try{payload=await response.json();}catch{}
+ if(!response.ok)throw new Error(payload.detail||payload.error||"UG SHACKS could not resolve this stream (HTTP "+response.status+").");
+ const streamUrl=String(payload.streamUrl||"").trim();
+ if(!/^https:\\/\\//i.test(streamUrl))throw new Error("UG SHACKS did not return a secure playable stream URL.");
+ return {...item,streamUrl,streamType:String(payload.contentType||"")};
+}
+
 async function resolvePearlPixMovie(item){
  const response=await fetch("/api/pearlpix?resource=movie-stream&id="+encodeURIComponent(item.providerId),{headers:{Accept:"application/json"}});
  const payload=await response.json();
