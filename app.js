@@ -51,13 +51,14 @@ let internationalTvChannels=[];
 let activeTvFilter="all";
 let liveTvFavorites=(()=>{try{return JSON.parse(localStorage.getItem("yaka-live-favorites")||"[]")}catch{return []}})();
 let currentLiveChannelId="";
+function isUgandanLiveChannel(item){return /uganda|ugandan|local|east africa|\b(bbs tv|bukedde|galaxy tv|salt tv|fort tv|tv west|fufa tv)\b/i.test([item?.category,item?.title,item?.name].filter(Boolean).join(" "));}
 function renderLiveTv(){
  const host=$("liveTvChannelsRows");if(!host)return;
  const groups=new Map();
  liveTvChannels.filter(ch=>activeTvFilter==="all"||(activeTvFilter==="favourites"&&liveTvFavorites.includes(ch.id))||(activeTvFilter==="uganda"&&/uganda/i.test(ch.category))||(activeTvFilter==="sports"&&/sport|football|league|combat|event/i.test(ch.category+" "+ch.title))||(activeTvFilter==="news"&&/news/i.test(ch.category))||(activeTvFilter==="wrestling"&&/wrestling/i.test(ch.category+" "+ch.title))).forEach(ch=>{if(!groups.has(ch.category))groups.set(ch.category,[]);groups.get(ch.category).push(ch);});
- host.innerHTML=groups.size?[...groups.entries()].map(([category,items])=>'<section class="row-section tv-channel-section"><div class="row-title"><h2>'+escapeHTML(category)+'</h2><span class="row-hint">'+items.length+' SHACKS channels</span></div><div class="poster-row channel-grid">'+items.map((item,i)=>cardMarkup(item,i)).join("")+'</div></section>').join(""):'<p class="catalogue-empty">'+(activeTvFilter==="favourites"?"You have not saved any favourite channels yet. Tap ★ on a channel to save it.":"No SHACKS channels are available right now. Please try again shortly.")+'</p>';
+ host.innerHTML=groups.size?[...groups.entries()].map(([category,items])=>'<section class="row-section tv-channel-section"><div class="row-title"><h2>'+escapeHTML(category)+'</h2><span class="row-hint">'+items.length+' channels</span></div><div class="poster-row channel-grid">'+items.map((item,i)=>cardMarkup(item,i)).join("")+'</div></section>').join(""):'<p class="catalogue-empty">'+(activeTvFilter==="favourites"?"You have not saved any favourite channels yet. Tap ★ on a channel to save it.":"No SHACKS channels are available right now. Please try again shortly.")+'</p>';
  host.querySelectorAll(".poster-card").forEach(card=>{const fav=card.querySelector("[data-favourite]");if(fav)fav.addEventListener("click",event=>{event.stopPropagation();toggleLiveFavourite(fav.dataset.favourite);});const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=liveTvChannels.find(x=>itemKey(x)===key);if(item)playLiveChannel(item);};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.target.closest("[data-favourite]"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});});
- const status=$("liveTvCount");if(status)status.textContent=liveTvChannels.length+" channels supplied by UG SHACKS";
+ const status=$("liveTvCount");if(status){const sources=[...new Set(liveTvChannels.map(ch=>ch.source||"Connected provider"))];status.textContent=liveTvChannels.length+" channels · "+sources.join(" + ");}
 }
 function toggleLiveFavourite(id){
  if(!id)return;
@@ -97,15 +98,17 @@ async function loadShacksChannels(){
   }).filter(Boolean);
   const unique=[...new Map(mapped.map(ch=>[ch.id,ch])).values()];
   if(!unique.length)throw new Error("SHACKS returned no usable channel records");
-  liveTvChannels=unique;
-  ugandaTvChannels=unique.filter(ch=>/uganda|local|east africa/i.test(ch.category));
-  internationalTvChannels=unique.filter(ch=>!ugandaTvChannels.includes(ch));
+  liveTvChannels=[...unique,...liveTvChannels.filter(ch=>ch.source==="Pearl Stream Uganda")];
+  ugandaTvChannels=liveTvChannels.filter(isUgandanLiveChannel);
+  internationalTvChannels=liveTvChannels.filter(ch=>!isUgandanLiveChannel(ch));
   renderLiveTv();renderUgandaTv();renderInternationalTv();
   const homeUganda=$("homeUgandaTvRow");if(homeUganda){homeUganda.innerHTML=ugandaTvChannels.map((item,i)=>cardMarkup(item,i)).join("");bindCards(homeUganda);}
   const homeInternational=$("homeInternationalTvRow");if(homeInternational){homeInternational.innerHTML=internationalTvChannels.map((item,i)=>cardMarkup(item,i)).join("");bindCards(homeInternational);}
-  if(status)status.textContent=unique.length+" live channels loaded directly from UG SHACKS";
+  if(status)status.textContent=unique.length+" UG SHACKS channels connected";
  }catch(error){
-  liveTvChannels=[];ugandaTvChannels=[];internationalTvChannels=[];
+  liveTvChannels=liveTvChannels.filter(ch=>ch.source==="Pearl Stream Uganda");
+  ugandaTvChannels=liveTvChannels.filter(isUgandanLiveChannel);
+  internationalTvChannels=liveTvChannels.filter(ch=>!isUgandanLiveChannel(ch));
   renderLiveTv();renderUgandaTv();renderInternationalTv();
   if(status)status.textContent="UG SHACKS live channels unavailable · "+error.message;
   console.warn("UG SHACKS live channels:",error);
@@ -307,14 +310,19 @@ function playLiveChannel(item){
  currentLiveChannelId=item.id;
  const officialName=item.name||item.title||"Live TV";
  $("playerTitle").textContent=officialName;
- $("playerMessage").textContent="Connecting to UG SHACKS live feed…";
+ $("playerMessage").textContent="Connecting to "+(item.source||"live TV")+" feed…";
  $("downloadMovie").hidden=true;$("downloadMovie").removeAttribute("href");
  $("playerModal").hidden=false;document.body.style.overflow="hidden";
  updateLivePlayerControls();
  playTitle({...item,title:officialName,streamUrl:item.playingurl,downloadUrl:""});
- $("officialSourceLink").hidden=false;
- $("officialSourceLink").href="https://movie-api.shacks.tech/api/channels";
- $("officialSourceLink").textContent="UG SHACKS channel source ↗";
+ if(item.source==="UG SHACKS"){
+  $("officialSourceLink").hidden=false;
+  $("officialSourceLink").href="https://movie-api.shacks.tech/api/channels";
+  $("officialSourceLink").textContent="UG SHACKS channel source ↗";
+ }else{
+  $("officialSourceLink").hidden=true;
+  $("officialSourceLink").removeAttribute("href");
+ }
 }
 
 function playTitle(item){
@@ -987,22 +995,32 @@ async function loadPearlStreamCatalogue(){
   const payload=await response.json();
   if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
   const mapped=(Array.isArray(payload.titles)?payload.titles:[]).filter(row=>row&&row.isFree===true).map(row=>{
-   const isSeries=row.type==="Series",category=String(row.category||"Pearl Stream").trim(),title=String(row.title||"").trim();
+   const isSeries=row.type==="Series",providerCategory=String(row.category||"Pearl Stream").trim(),title=String(row.title||"").trim(),streamUrl=String(row.streamUrl||"").trim();
    if(!title)return null;
+   const isLive=!isSeries&&/^news$/i.test(providerCategory)&&/\.m3u8(?:$|[?#])/i.test(streamUrl);
+   const isUgandaTv=isLive&&/\b(bbs tv|bukedde|galaxy tv|salt tv|fort tv|tv west|fufa tv)\b/i.test(title);
+   const category=isLive?(isUgandaTv?"Ugandan TV":"International & News"):providerCategory;
    return {id:String(row.id||("pearlstream-"+title.toLowerCase().replace(/[^a-z0-9]+/g,"-"))),
-    title,year:String(row.year||""),genre:category,type:isSeries?"Series":"Movie",
+    title,year:String(row.year||""),genre:category,type:isLive?"Live TV":(isSeries?"Series":"Movie"),
     desc:row.description||"Free-category listing supplied by Pearl Stream Uganda.",
-    img:row.poster||"",group:["trending",isSeries?"series":"movies","pearlstream"],
+    img:row.poster||"",group:isLive?["live-tv","pearlstream"]:["trending",isSeries?"series":"movies","pearlstream"],
     duration:row.duration||"",cast:row.vj||"",translationLabel:row.vj?"VJ TRANSLATED":"NOT TRANSLATED",
-    isFree:true,sourceKind:isSeries?"series":"movies",source:"Pearl Stream Uganda",
-    streamUrl:row.streamUrl||"",downloadUrl:"",providerId:row.providerId||"",
+    isFree:true,sourceKind:isLive?"live":(isSeries?"series":"movies"),source:"Pearl Stream Uganda",
+    enabled:isLive&&!!streamUrl,playingurl:isLive?streamUrl:"",streamUrl,downloadUrl:"",providerId:row.providerId||"",
     quality:row.quality||"",size:row.size||"",accessLabel:"FREE · NON-PREMIUM CATEGORY"};
   }).filter(Boolean);
   const retained=catalogue.filter(item=>item.source!=="Pearl Stream Uganda"),seen=new Set(retained.map(item=>String(item.id||item.title).toLowerCase()));
   const unique=mapped.filter(item=>{const key=String(item.id||item.title).toLowerCase();if(seen.has(key))return false;seen.add(key);return true;});
   catalogue.splice(0,catalogue.length,...retained,...unique);
+  const pearlLive=unique.filter(item=>item.type==="Live TV"&&item.enabled&&item.playingurl);
+  if(pearlLive.length){
+   liveTvChannels=[...liveTvChannels.filter(item=>item.source!=="Pearl Stream Uganda"),...pearlLive];
+   ugandaTvChannels=liveTvChannels.filter(isUgandanLiveChannel);
+   internationalTvChannels=liveTvChannels.filter(item=>!isUgandanLiveChannel(item));
+   renderLiveTv();renderUgandaTv();renderInternationalTv();
+  }
   renderRows();
-  if(status){const n=(payload.categories||[]).filter(item=>item&&item.count>0).length;status.textContent=unique.length+" free titles · "+n+" categories loaded";status.title=payload.note||"";}
+  if(status){const n=(payload.categories||[]).filter(item=>item&&item.records>0).length;const tv=pearlLive.length;status.textContent=unique.length+" free titles · "+n+" categories · "+tv+" HTTPS TV feeds found";status.title=payload.note||"";}
  }catch(error){if(status)status.textContent="Pearl Stream is temporarily unavailable · "+error.message;console.warn("Pearl Stream free catalogue:",error);}
 }
 function renderPearlStreamRows(){

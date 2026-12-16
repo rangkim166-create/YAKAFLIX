@@ -72,6 +72,25 @@ function safeHttps(value) {
     return "";
   }
 }
+function isImageMedia(value) {
+  try {
+    const pathname = new URL(String(value || "").trim()).pathname.toLowerCase();
+    return /\.(?:jpe?g|png|gif|webp|avif|svg)$/.test(pathname);
+  } catch {
+    return false;
+  }
+}
+function mediaType(value) {
+  try {
+    const pathname = new URL(String(value || "").trim()).pathname.toLowerCase();
+    if (/\.m3u8$/.test(pathname)) return "application/x-mpegURL";
+    if (/\.webm$/.test(pathname)) return "video/webm";
+    if (/\.mov$/.test(pathname)) return "video/quicktime";
+    return "video/mp4";
+  } catch {
+    return "video/mp4";
+  }
+}
 function mediaScheme(value) {
   try { return new URL(String(value || "").trim()).protocol.replace(":", "").toLowerCase(); }
   catch { return ""; }
@@ -133,7 +152,8 @@ function normalize(row, requestedCategory) {
     "live_url", "liveUrl", "streamurl", "stream_url",
     "video_url", "videoUrl", "movie_url", "file_url", "file", "stream", "video"
   ]), 2000);
-  const streamUrl = safeHttps(rawMediaUrl);
+  const imageMedia = isImageMedia(rawMediaUrl);
+  const streamUrl = imageMedia ? "" : safeHttps(rawMediaUrl);
 
   return {
     id: "pearlstream-" + providerId,
@@ -153,8 +173,8 @@ function normalize(row, requestedCategory) {
     isFree: true,
     streamUrl,
     streamScheme: mediaScheme(rawMediaUrl),
-    playbackStatus: streamUrl ? "https-ready" : (rawMediaUrl ? "http-media-needs-proxy" : "metadata-only"),
-    streamType: /\.m3u8(?:$|[?#])/i.test(streamUrl) ? "application/x-mpegURL" : "video/mp4"
+    playbackStatus: streamUrl ? "https-ready" : (imageMedia ? "unsupported-media-url" : (rawMediaUrl ? "http-media-needs-proxy" : "metadata-only")),
+    streamType: mediaType(rawMediaUrl)
   };
 }
 async function fetchCategory(category, key) {
@@ -205,6 +225,7 @@ async function fetchCategory(category, key) {
     httpsPlayable: titles.filter(item => item.playbackStatus === "https-ready").length,
     httpMedia: titles.filter(item => item.playbackStatus === "http-media-needs-proxy").length,
     metadataOnly: titles.filter(item => item.playbackStatus === "metadata-only").length,
+    unsupportedMedia: titles.filter(item => item.playbackStatus === "unsupported-media-url").length,
     mediaHosts: [...new Set(rawRows.map(row => { const raw = clean(firstValue(row, ["live_url", "liveUrl", "streamurl", "stream_url", "video_url", "videoUrl", "movie_url", "file_url", "file", "stream", "video"]), 2000); try { return new URL(raw).hostname.toLowerCase(); } catch { return ""; } }).filter(Boolean))],
     titles
   };
@@ -260,6 +281,7 @@ module.exports = async function handler(req, res) {
     playableOverHttps: successful.reduce((sum, item) => sum + item.httpsPlayable, 0),
     httpMediaNeedsProxy: successful.reduce((sum, item) => sum + item.httpMedia, 0),
     metadataOnly: successful.reduce((sum, item) => sum + item.metadataOnly, 0),
+    unsupportedMedia: successful.reduce((sum, item) => sum + item.unsupportedMedia, 0),
     categories: successful.map(item => ({
       name: item.category,
       records: item.rawRecords,
@@ -267,11 +289,12 @@ module.exports = async function handler(req, res) {
       playableOverHttps: item.httpsPlayable,
       httpMediaNeedsProxy: item.httpMedia,
       metadataOnly: item.metadataOnly,
+      unsupportedMedia: item.unsupportedMedia,
       mediaHosts: item.mediaHosts
     })),
     unavailable,
     titles: allTitles.slice(0, limit),
     updatedAt: new Date().toISOString(),
-    note: "Response fields are mapped from the supplied APK (id, name, description, live_url, thumbnail, category, isFree). Only six non-Premium categories are queried. Explicit non-free records are rejected. HTTP media URLs need a verified same-origin proxy before browser playback."
+    note: "Response fields are mapped from the supplied APK (id, name, description, live_url, thumbnail, category, isFree). Only six non-Premium categories are queried. Explicit non-free records are rejected. HTTP media URLs need an authorised HTTPS proxy before browser playback; image URLs are not treated as video streams."
   });
 };
