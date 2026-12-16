@@ -1,6 +1,6 @@
 // Server-side PearlPix API bridge. The app credential never reaches the browser.
 const ROOT = "https://api.pearlpix.xyz";
-const RESOURCES = new Set(["movies", "series", "genres", "vj", "search", "movie", "movie-stream"]);
+const RESOURCES = new Set(["movies", "series", "genres", "vj", "search", "movie", "movie-stream", "series-detail", "series-episode-stream"]);
 const clean = (v, max=180) => String(v ?? "").trim().slice(0,max);
 function id(v){const s=clean(v,100);return /^[A-Za-z0-9_-]+$/.test(s)?s:"";}
 module.exports = async function handler(req,res){
@@ -23,6 +23,17 @@ module.exports = async function handler(req,res){
   if(resource==="movie"||resource==="movie-stream"){
     const movieId=id(req.query?.id);if(!movieId)return res.status(400).json({error:"Valid movie ID required"});
     path="/v1/movies/"+encodeURIComponent(movieId)+(resource==="movie-stream"?"/stream":"");
+  }else if(resource==="series-detail"||resource==="series-episode-stream"){
+    const seriesId=id(req.query?.id);if(!seriesId)return res.status(400).json({error:"Valid series ID required"});
+    if(resource==="series-detail"){
+      path="/v1/series/"+encodeURIComponent(seriesId);
+    }else{
+      const season=Number(req.query?.season_num),episode=Number(req.query?.episode_num);
+      if(!Number.isInteger(season)||season<1||!Number.isInteger(episode)||episode<1){
+        return res.status(400).json({error:"Positive season_num and episode_num are required"});
+      }
+      path="/v1/series/"+encodeURIComponent(seriesId)+"/seasons/"+season+"/episodes/"+episode+"/stream";
+    }
   }else{
     path="/v1/"+resource;
     if(resource==="search"&&!params.has("q"))return res.status(400).json({error:"Search query required"});
