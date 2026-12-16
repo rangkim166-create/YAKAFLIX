@@ -1033,7 +1033,7 @@ async function loadPearlPixCatalogue(){
 }
 async function resolveUGShacksPlayback(item){
  const providerId=String(item?.providerId||"").trim();
- if(!/^sha-\\d+$/.test(providerId))throw new Error("UG SHACKS did not provide a valid movie or episode ID.");
+ if(!/^sha-[0-9]+$/.test(providerId))throw new Error("UG SHACKS did not provide a valid movie or episode ID.");
  const response=await fetch("/api/ugshacks-playback?id="+encodeURIComponent(providerId),{
   headers:{Accept:"application/json"}
  });
@@ -1041,7 +1041,9 @@ async function resolveUGShacksPlayback(item){
  try{payload=await response.json();}catch{}
  if(!response.ok)throw new Error(payload.detail||payload.error||"UG SHACKS could not resolve this stream (HTTP "+response.status+").");
  const streamUrl=String(payload.streamUrl||"").trim();
- if(!/^https:\\/\\//i.test(streamUrl))throw new Error("UG SHACKS did not return a secure playable stream URL.");
+ let secureStream=false;
+ try{secureStream=new URL(streamUrl).protocol==="https:";}catch{}
+ if(!secureStream)throw new Error("UG SHACKS did not return a secure playable stream URL.");
  return {...item,streamUrl,streamType:String(payload.contentType||"")};
 }
 
