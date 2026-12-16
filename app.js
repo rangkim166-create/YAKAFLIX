@@ -1247,9 +1247,8 @@ async function initYakaSupabase(){
   };
 }
 initYakaSupabase();
+// YAKAFLIX approved movie providers: UG SHACKS + Pearl Stream Uganda only.
 loadUGShacksCatalogue();
-loadPearlPixCatalogue();
-loadFreeSource("movies");
 loadPearlStreamCatalogue();
 
 
