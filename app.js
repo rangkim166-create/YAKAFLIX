@@ -1154,7 +1154,8 @@ async function loadPearlStreamCatalogue(){
     internationalTvChannels=liveTvChannels.filter(item=>!isUgandanLiveChannel(item));
     renderLiveTv();renderUgandaTv();renderInternationalTv();
    }
-   renderRows();
+   // Avoid rebuilding every shelf once per category. The first shelf is
+   // rendered immediately; remaining categories are batched below.
   }catch(error){failed++;console.warn("Pearl Stream category "+providerCategory+":",error);}
   finally{
    loaded++;
@@ -1163,7 +1164,9 @@ async function loadPearlStreamCatalogue(){
  };
  // Start with the main movie shelf; add other categories as soon as each responds.
  await loadCategory(categories[0]);
+ renderRows(); // Show the first posters as soon as the lead category arrives.
  await Promise.all(categories.slice(1).map(loadCategory));
+ renderRows(); // One batched refresh for the remaining categories.
  if(status)status.textContent=added+" free titles loaded · "+(categories.length-failed)+"/"+categories.length+" categories ready";
 }
 function renderPearlStreamRows(){
