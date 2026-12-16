@@ -1139,3 +1139,14 @@ body.members-locked #appMain,body.members-locked footer{display:none!important}
 
 /* Netflix-style account dropdown */
 .account-menu-heading{display:flex;align-items:center;gap:11px;padding:4px 3px 14px;margin-bottom:8px;border-bottom:1px solid #333}.account-menu-avatar{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:5px;background:#e50914;color:#fff;font-weight:900;font-size:17px}.account-menu-heading>div{display:flex;flex-direction:column;gap:3px;min-width:0}.account-menu-heading strong{font-size:13px;color:#fff}.account-menu-heading small{font-size:10px;color:#aaa;overflow-wrap:anywhere}.profile-menu .profile-menu-label{margin:12px 0 5px;padding:0 2px;color:#888;font-size:9px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}.profile-menu .account-signout{margin-top:9px;padding-top:13px;border-top:1px solid #555;color:#ff7777;font-weight:800}.profile-menu[hidden]{display:none!important}.profile-menu{width:min(290px,92vw);max-height:calc(100dvh - 85px);overflow-y:auto}
+
+
+/* Transparent server-support disclosure and acknowledgement on the member gate. */
+.server-support-notice{margin:20px 0 4px;padding:15px 16px;text-align:left;background:#21191a;border:1px solid #593034;border-radius:9px}
+.server-support-notice>strong{display:block;color:#fff;font-size:13px;margin-bottom:7px}
+.server-support-notice p{margin:7px 0;color:#c9c0c0;font-size:11px;line-height:1.55}
+.server-support-notice p strong{color:#fff}
+.support-acknowledge{display:flex;align-items:flex-start;gap:9px;margin-top:13px;padding-top:12px;border-top:1px solid #493033;color:#fff;font-size:12px;line-height:1.45;cursor:pointer}
+.support-acknowledge input{width:18px;height:18px;flex:0 0 18px;margin:0;accent-color:#e50914}
+.member-gate-actions button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.5)}
+@media(max-width:760px){.server-support-notice{padding:13px}.server-support-notice p{font-size:10px}.support-acknowledge{font-size:11px}}

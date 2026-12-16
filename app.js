@@ -878,8 +878,11 @@ async function initYakaSupabase(){
     $("yakaAuthFeedback").textContent="";
     $("yakaAuthDialog").querySelector("input").focus();
   };
-  $("memberSignIn").onclick=()=>openMemberAuth(false);
-  $("memberSignUp").onclick=()=>openMemberAuth(true);
+  const supportAck=$("supportNoticeAck");
+  const syncSupportAck=()=>{const accepted=!!supportAck?.checked;$("memberSignIn").disabled=!accepted;$("memberSignUp").disabled=!accepted;};
+  if(supportAck){supportAck.addEventListener("change",syncSupportAck);syncSupportAck();}
+  $("memberSignIn").onclick=()=>{if(supportAck&&!supportAck.checked)return;openMemberAuth(false);};
+  $("memberSignUp").onclick=()=>{if(supportAck&&!supportAck.checked)return;openMemberAuth(true);};
   $("loginBtn").onclick=()=>{
     $("yakaAuthDialog").hidden=false;
     document.body.style.overflow="hidden";
