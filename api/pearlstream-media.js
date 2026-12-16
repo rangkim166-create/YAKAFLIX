@@ -78,8 +78,9 @@ async function getProviderRecords(key, category) {
   if (typeof data === "string") data = JSON.parse(data);
   return collectRows(data, category);
 }
-async function findAuthorisedMedia(key, providerId) {
-  for (const category of CATEGORIES) {
+async function findAuthorisedMedia(key, providerId, requestedCategory) {
+  const categories = CATEGORIES.includes(requestedCategory) ? [requestedCategory] : CATEGORIES;
+  for (const category of categories) {
     const records = await getProviderRecords(key, category);
     for (const entry of records) {
       const row = entry.row;
@@ -108,7 +109,8 @@ module.exports = async function handler(req, res) {
   if (!key) return res.status(503).json({ error: "Pearl Stream playback is not configured" });
 
   try {
-    const sourceUrl = await findAuthorisedMedia(key, providerId);
+    const requestedCategory = text(req.query?.category, 100);
+    const sourceUrl = await findAuthorisedMedia(key, providerId, requestedCategory);
     if (!sourceUrl) return res.status(404).json({ error: "Free title not found in the authorised provider catalogue" });
     const headers = { "User-Agent": API_HEADERS["User-Agent"], Accept: "video/*, audio/*, application/octet-stream, */*" };
     if (req.headers.range) headers.Range = String(req.headers.range).slice(0, 200);
