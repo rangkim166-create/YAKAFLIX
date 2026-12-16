@@ -160,6 +160,7 @@
 <section class="player-backdrop" id="playerModal" hidden>
   <div class="player-shell" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
     <div class="player-top"><div><span class="player-kicker">YAKAFLIX PLAYER</span><h2 id="playerTitle">Now playing</h2></div><button id="closePlayer" class="close-player" aria-label="Close player">✕</button></div>
+    <div class="player-quality-row"><label for="playerQuality">Video quality</label><select id="playerQuality" disabled><option value="auto">Auto quality</option></select><span id="qualityHint">Auto adjusts when supported.</span></div>
     <video id="videoPlayer" controls playsinline preload="metadata"></video>
     <iframe id="liveTvPlayer" title="Live television channel" hidden allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div id="livePlayerNotice" class="live-player-notice" hidden><span class="live-notice-icon">TV</span><strong>Official in-app stream not connected</strong><p>YAKAFLIX will not send you to another website or substitute an unverified feed. This channel needs an authorised embeddable player.</p></div>
@@ -189,7 +190,6 @@
  </section>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
 </body></html>
