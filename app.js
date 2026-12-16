@@ -41,7 +41,7 @@ function cardMarkup(item,index,progress){
  const details=isTV?[item.category,item.accessLabel].filter(Boolean).join(" · "):[item.year,item.type,item.duration].filter(Boolean).map(escapeHTML).join(" · ");
  const vj=item.vj||(item.cast?("VJ "+String(item.cast).replace(/^vj\s*/i,"")):"");
  const sub=[details,item.desc,vj,item.viewers].filter(Boolean).map(escapeHTML).join(" · ");
- const labels=item.isFree?'<span class="content-badge free-badge">FREE</span>':(item.accessLabel==="PAID"?'<span class="content-badge">PAID</span>':"");
+ const labels=(item.isFree?'<span class="content-badge free-badge">FREE</span>':(item.accessLabel==="PAID"?'<span class="content-badge">PAID</span>':""))+(item.comingSoon?'<span class="content-badge">COMING SOON</span>':"");
  return '<article tabindex="0" role="button" class="poster-card vertical '+(isTV?"channel-card":"")+'" data-key="'+encodeURIComponent(itemKey(item))+'">'+art+labels+(isTV?'<button type="button" class="channel-fav '+(liveTvFavorites.includes(item.id)?"is-favourite":"")+'" data-favourite="'+escapeHTML(item.id)+'" aria-label="Toggle favourite channel" aria-pressed="'+String(liveTvFavorites.includes(item.id))+'">★</button>':'')+'<div class="poster-name">'+title+'</div><p class="poster-sub">'+sub+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+Math.max(0,Math.min(100,Number(progress)||0))+'%"></span></div>':'')+'</article>';
 }
 function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const fav=card.querySelector("[data-favourite]");if(fav)fav.addEventListener("click",event=>{event.stopPropagation();toggleLiveFavourite(fav.dataset.favourite);});const poster=card.querySelector("img.poster-image");if(poster&&card.classList.contains("poster-card")&&!card.classList.contains("channel-card"))poster.addEventListener("error",()=>card.remove(),{once:true});const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=catalogue.find(x=>itemKey(x)===key)||ugandaTvChannels.find(x=>itemKey(x)===key)||internationalTvChannels.find(x=>itemKey(x)===key)||kidsZoneItems.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key);if(item&&item.type==="Live TV"){playLiveChannel(item);return;}if(item&&item.officialUrl){window.open(item.officialUrl,"_blank","noopener");return;}openDetails(item)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.target.closest("[data-favourite]"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
@@ -460,7 +460,8 @@ async function openDetails(item){
  $("modalTitle").textContent=item.title;
  $("modalYear").textContent=[item.year,item.duration,item.quality,item.size,item.accessLabel].filter(Boolean).join(" · ");
  const playLabel=$("modalPlay").querySelector("span");
- if(playLabel)playLabel.textContent="Play";
+ $("modalPlay").disabled=!!item.comingSoon;
+ if(playLabel)playLabel.textContent=item.comingSoon?"Coming Soon":"Play";
  const playbackNote=$("modalPlaybackNote");
  if(playbackNote)playbackNote.textContent=item.source==="PearlPix"&&item.accessLabel!=="FREE"
    ?(item.accessLabel==="PAID"?"PearlPix marks this title as PAID. Playback requires the provider's own paid entitlement.":"PearlPix has not confirmed free access for this title.")
@@ -838,6 +839,7 @@ $("heroPlay").onclick=()=>{if(featuredItem)openDetails(featuredItem);else toast(
 $("modalPlay").onclick=async()=>{
  const item=selected;
  if(!item)return;
+ if(item.comingSoon){$("modalPlaybackNote").textContent="This title has not been released by the provider yet.";return;}
  if(item.source!=="PearlPix"&&item.source!=="UG SHACKS"){playTitle(item);return;}
  if(item.source==="PearlPix"&&item.accessLabel!=="FREE"){
   $("modalPlaybackNote").textContent=item.accessLabel==="PAID"
@@ -1119,39 +1121,50 @@ async function loadUGShacksCatalogue(){
 
 async function loadPearlStreamCatalogue(){
  const status=$("pearlStreamStatus");
- try{
-  if(status)status.textContent="Checking Pearl Stream free categories…";
-  const response=await fetch("/api/pearlstream?limit=800",{headers:{Accept:"application/json"}});
-  const payload=await response.json();
-  if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
-  const mapped=(Array.isArray(payload.titles)?payload.titles:[]).filter(row=>row&&row.isFree===true).map(row=>{
-   const isSeries=row.type==="Series",providerCategory=String(row.category||"Pearl Stream").trim(),title=String(row.title||"").trim(),streamUrl=String(row.streamUrl||"").trim();
-   if(!title)return null;
-   const isLive=!isSeries&&/^news$/i.test(providerCategory)&&/\.m3u8(?:$|[?#])/i.test(streamUrl);
-   const isUgandaTv=isLive&&/\b(bbs tv|bukedde|galaxy tv|salt tv|fort tv|tv west|fufa tv)\b/i.test(title);
-   const category=isLive?(isUgandaTv?"Ugandan TV":"International & News"):providerCategory;
-   return {id:String(row.id||("pearlstream-"+title.toLowerCase().replace(/[^a-z0-9]+/g,"-"))),
-    title,year:String(row.year||""),genre:category,type:isLive?"Live TV":(isSeries?"Series":"Movie"),
-    desc:row.description||"Free-category listing supplied by Pearl Stream Uganda.",
-    img:row.poster||"",group:isLive?["live-tv","pearlstream"]:["trending",isSeries?"series":"movies","pearlstream"],
-    duration:row.duration||"",cast:row.vj||"",translationLabel:row.vj?"VJ TRANSLATED":"NOT TRANSLATED",
-    isFree:true,sourceKind:isLive?"live":(isSeries?"series":"movies"),source:"Pearl Stream Uganda",
-    enabled:isLive&&!!streamUrl,playingurl:isLive?streamUrl:"",streamUrl:streamUrl||(row.playbackStatus==="http-media-needs-proxy"&&row.providerId?"/api/pearlstream-media?id="+encodeURIComponent(row.providerId)+"&category="+encodeURIComponent(providerCategory):""),downloadUrl:"",providerId:row.providerId||"",
-    quality:row.quality||"",size:row.size||"",accessLabel:"FREE · NON-PREMIUM CATEGORY"};
-  }).filter(Boolean);
-  const retained=catalogue.filter(item=>item.source!=="Pearl Stream Uganda"),seen=new Set(retained.map(item=>String(item.id||item.title).toLowerCase()));
-  const unique=mapped.filter(item=>{const key=String(item.id||item.title).toLowerCase();if(seen.has(key))return false;seen.add(key);return true;});
-  catalogue.splice(0,catalogue.length,...retained,...unique);
-  const pearlLive=unique.filter(item=>item.type==="Live TV"&&item.enabled&&item.playingurl);
-  if(pearlLive.length){
-   liveTvChannels=[...liveTvChannels.filter(item=>item.source!=="Pearl Stream Uganda"),...pearlLive];
-   ugandaTvChannels=liveTvChannels.filter(isUgandanLiveChannel);
-   internationalTvChannels=liveTvChannels.filter(item=>!isUgandanLiveChannel(item));
-   renderLiveTv();renderUgandaTv();renderInternationalTv();
+ const categories=["Trending Movies","Animation","Horror","Sci-Fi","Mini Series","News"];
+ let loaded=0,added=0,failed=0;
+ const seen=new Set(catalogue.map(item=>String(item.id||item.title).toLowerCase()));
+ if(status)status.textContent="Loading free movies…";
+ const loadCategory=async providerCategory=>{
+  try{
+   const response=await fetch("/api/pearlstream?category="+encodeURIComponent(providerCategory)+"&limit=500",{headers:{Accept:"application/json"}});
+   const payload=await response.json();
+   if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
+   const mapped=(Array.isArray(payload.titles)?payload.titles:[]).filter(row=>row&&row.isFree===true).map(row=>{
+    const isSeries=row.type==="Series",title=String(row.title||"").trim(),streamUrl=String(row.streamUrl||"").trim();
+    if(!title)return null;
+    const isLive=!isSeries&&/^news$/i.test(providerCategory)&&/\.m3u8(?:$|[?#])/i.test(streamUrl);
+    const isUgandaTv=isLive&&/\b(bbs tv|bukedde|galaxy tv|salt tv|fort tv|tv west|fufa tv)\b/i.test(title);
+    const genre=isLive?(isUgandaTv?"Ugandan TV":"International & News"):String(row.category||providerCategory);
+    const comingSoon=row.comingSoon===true;
+    return {id:String(row.id||("pearlstream-"+title.toLowerCase().replace(/[^a-z0-9]+/g,"-"))),
+     title,year:String(row.year||""),genre,type:isLive?"Live TV":(isSeries?"Series":"Movie"),
+     desc:row.description||"Free-category listing supplied by Pearl Stream Uganda.",
+     img:row.poster||"",group:isLive?["live-tv","pearlstream"]:["trending",isSeries?"series":"movies","pearlstream"],
+     duration:row.duration||"",cast:row.vj||"",translationLabel:row.vj?"VJ TRANSLATED":"NOT TRANSLATED",
+     isFree:true,comingSoon,releaseDate:row.releaseDate||"",sourceKind:isLive?"live":(isSeries?"series":"movies"),source:"Pearl Stream Uganda",
+     enabled:isLive&&!!streamUrl,playingurl:isLive?streamUrl:"",streamUrl:streamUrl||(row.playbackStatus==="http-media-needs-proxy"&&row.providerId?"/api/pearlstream-media?id="+encodeURIComponent(row.providerId)+"&category="+encodeURIComponent(providerCategory):""),downloadUrl:"",providerId:row.providerId||"",
+     quality:row.quality||"",size:row.size||"",accessLabel:comingSoon?"FREE · COMING SOON":"FREE"};
+   }).filter(Boolean);
+   mapped.forEach(item=>{const key=String(item.id||item.title).toLowerCase();if(!seen.has(key)){catalogue.push(item);seen.add(key);added++;}});
+   const pearlLive=mapped.filter(item=>item.type==="Live TV"&&item.enabled&&item.playingurl);
+   if(pearlLive.length){
+    liveTvChannels=[...liveTvChannels.filter(item=>item.source!=="Pearl Stream Uganda"),...pearlLive];
+    ugandaTvChannels=liveTvChannels.filter(isUgandanLiveChannel);
+    internationalTvChannels=liveTvChannels.filter(item=>!isUgandanLiveChannel(item));
+    renderLiveTv();renderUgandaTv();renderInternationalTv();
+   }
+   renderRows();
+  }catch(error){failed++;console.warn("Pearl Stream category "+providerCategory+":",error);}
+  finally{
+   loaded++;
+   if(status)status.textContent=added+" free titles loaded · "+loaded+"/"+categories.length+" categories"+(failed?" · "+failed+" unavailable":"");
   }
-  renderRows();
-  if(status){const n=(payload.categories||[]).filter(item=>item&&item.records>0).length;const tv=pearlLive.length;status.textContent=unique.length+" free titles · "+n+" categories · "+tv+" HTTPS TV feeds found";status.title=payload.note||"";}
- }catch(error){if(status)status.textContent="Pearl Stream is temporarily unavailable · "+error.message;console.warn("Pearl Stream free catalogue:",error);}
+ };
+ // Start with the main movie shelf; add other categories as soon as each responds.
+ await loadCategory(categories[0]);
+ await Promise.all(categories.slice(1).map(loadCategory));
+ if(status)status.textContent=added+" free titles loaded · "+(categories.length-failed)+"/"+categories.length+" categories ready";
 }
 function renderPearlStreamRows(){
  const section=$("pearlStreamSection"),host=$("pearlStreamRows");
@@ -1218,6 +1231,7 @@ initYakaSupabase();
 loadUGShacksCatalogue();
 loadPearlPixCatalogue();
 loadFreeSource("movies");
+loadPearlStreamCatalogue();
 
 
 /* Universal TV connection helper: use native remote playback where the browser exposes it,
