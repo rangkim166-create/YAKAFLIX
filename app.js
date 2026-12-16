@@ -34,17 +34,18 @@ function channelInitials(title){return String(title||"TV").replace(/[^a-z0-9 ]/g
 function cardMarkup(item,index,progress){
  const title=escapeHTML(item.title),isTV=item.type==="Live TV";
  const image=String(item.img||"").trim();
- if(!/^https:\/\//i.test(image))return "";
- const art=isTV
-  ?'<div class="channel-art"><img class="channel-logo" src="'+escapeHTML(image)+'" alt="'+title+'" loading="lazy" decoding="async" fetchpriority="low"></div>'
-  :'<img class="poster-image" src="'+escapeHTML(image)+'" alt="'+title+'" loading="lazy" decoding="async" fetchpriority="low">';
+ const safeImage=/^https:\/\//i.test(image)?image:"";
+ const initials=escapeHTML(String(item.title||"YAKAFLIX").split(/\\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"Y");
+ const art=safeImage
+  ?(isTV?'<div class="channel-art"><img class="channel-logo" src="'+escapeHTML(safeImage)+'" alt="'+title+'" loading="lazy" decoding="async" fetchpriority="low"></div>':'<img class="poster-image" src="'+escapeHTML(safeImage)+'" alt="'+title+'" loading="lazy" decoding="async" fetchpriority="low">')
+  :'<div class="poster-placeholder" aria-label="Artwork unavailable"><span>'+initials+'</span></div>';
  const details=isTV?[item.category,item.accessLabel].filter(Boolean).join(" · "):[item.year,item.type,item.duration].filter(Boolean).map(escapeHTML).join(" · ");
  const vj=item.vj||(item.cast?("VJ "+String(item.cast).replace(/^vj\s*/i,"")):"");
  const sub=[details,item.desc,vj,item.viewers].filter(Boolean).map(escapeHTML).join(" · ");
  const labels=(item.isFree?'<span class="content-badge free-badge">FREE</span>':(item.accessLabel==="PAID"?'<span class="content-badge">PAID</span>':""))+(item.comingSoon?'<span class="content-badge">COMING SOON</span>':"");
  return '<article tabindex="0" role="button" class="poster-card vertical '+(isTV?"channel-card":"")+'" data-key="'+encodeURIComponent(itemKey(item))+'">'+art+labels+(isTV?'<button type="button" class="channel-fav '+(liveTvFavorites.includes(item.id)?"is-favourite":"")+'" data-favourite="'+escapeHTML(item.id)+'" aria-label="Toggle favourite channel" aria-pressed="'+String(liveTvFavorites.includes(item.id))+'">★</button>':'')+'<div class="poster-name">'+title+'</div><p class="poster-sub">'+sub+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+Math.max(0,Math.min(100,Number(progress)||0))+'%"></span></div>':'')+'</article>';
 }
-function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const fav=card.querySelector("[data-favourite]");if(fav)fav.addEventListener("click",event=>{event.stopPropagation();toggleLiveFavourite(fav.dataset.favourite);});const poster=card.querySelector("img.poster-image");if(poster&&card.classList.contains("poster-card")&&!card.classList.contains("channel-card"))poster.addEventListener("error",()=>card.remove(),{once:true});const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=catalogue.find(x=>itemKey(x)===key)||ugandaTvChannels.find(x=>itemKey(x)===key)||internationalTvChannels.find(x=>itemKey(x)===key)||kidsZoneItems.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key);if(item&&item.type==="Live TV"){playLiveChannel(item);return;}if(item&&item.officialUrl){window.open(item.officialUrl,"_blank","noopener");return;}openDetails(item)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.target.closest("[data-favourite]"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
+function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const fav=card.querySelector("[data-favourite]");if(fav)fav.addEventListener("click",event=>{event.stopPropagation();toggleLiveFavourite(fav.dataset.favourite);});const poster=card.querySelector("img.poster-image");if(poster)poster.addEventListener("error",()=>{const placeholder=document.createElement("div");placeholder.className="poster-placeholder";placeholder.setAttribute("aria-label","Artwork unavailable");placeholder.innerHTML="<span>Y</span>";poster.replaceWith(placeholder);},{once:true});const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=catalogue.find(x=>itemKey(x)===key)||ugandaTvChannels.find(x=>itemKey(x)===key)||internationalTvChannels.find(x=>itemKey(x)===key)||kidsZoneItems.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key);if(item&&item.type==="Live TV"){playLiveChannel(item);return;}if(item&&item.officialUrl){window.open(item.officialUrl,"_blank","noopener");return;}openDetails(item)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.target.closest("[data-favourite]"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
 let liveTvChannels=[];
 let ugandaTvChannels=[];
 let internationalTvChannels=[];
@@ -347,7 +348,7 @@ function playTitle(item){
  if(item.streamUrl){
    message.textContent="Loading authorised stream…";
    const stream=String(item.streamUrl);
-   const isHls=/\.m3u8(?:$|[?#])/i.test(stream);
+   const isHls=/\.m3u8(?:$|[?#])/i.test(stream)||/mpegurl/i.test(String(item.streamType||""));
    if(isHls && video.canPlayType("application/vnd.apple.mpegurl") && !window.Hls){
      video.src=stream;video.load();message.textContent="Using your browser's native HLS player. Quality is controlled by the stream.";
    }else if(isHls){
@@ -469,8 +470,8 @@ async function openDetails(item){
  $("modalDescription").textContent=(item.desc||"Loading title information…")+(item.cast?" VJ: "+item.cast+".":"");
  const sourceLink=$("modalSource");
  if(sourceLink){
-   sourceLink.hidden=!item.source;
-   sourceLink.textContent=item.source?"YAKAFLIX collection · "+item.source:"";
+   sourceLink.hidden=true;
+   sourceLink.textContent="YAKAFLIX";
  }
  $("modalImage").style.backgroundImage=item.img?'url("'+item.img+'")':"none";
  $("detailModal").hidden=false;document.body.style.overflow="hidden";
