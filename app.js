@@ -56,9 +56,9 @@ function renderLiveTv(){
  const host=$("liveTvChannelsRows");if(!host)return;
  const groups=new Map();
  liveTvChannels.filter(ch=>activeTvFilter==="all"||(activeTvFilter==="favourites"&&liveTvFavorites.includes(ch.id))||(activeTvFilter==="uganda"&&/uganda/i.test(ch.category))||(activeTvFilter==="sports"&&/sport|football|league|combat|event/i.test(ch.category+" "+ch.title))||(activeTvFilter==="news"&&/news/i.test(ch.category))||(activeTvFilter==="wrestling"&&/wrestling/i.test(ch.category+" "+ch.title))).forEach(ch=>{if(!groups.has(ch.category))groups.set(ch.category,[]);groups.get(ch.category).push(ch);});
- host.innerHTML=groups.size?[...groups.entries()].map(([category,items])=>'<section class="row-section tv-channel-section"><div class="row-title"><h2>'+escapeHTML(category)+'</h2><span class="row-hint">'+items.length+' channels</span></div><div class="poster-row channel-grid">'+items.map((item,i)=>cardMarkup(item,i)).join("")+'</div></section>').join(""):'<p class="catalogue-empty">'+(activeTvFilter==="favourites"?"You have not saved any favourite channels yet. Tap ★ on a channel to save it.":"No SHACKS channels are available right now. Please try again shortly.")+'</p>';
+ host.innerHTML=groups.size?[...groups.entries()].map(([category,items])=>'<section class="row-section tv-channel-section"><div class="row-title"><h2>'+escapeHTML(category)+'</h2><span class="row-hint">'+items.length+' channels</span></div><div class="poster-row channel-grid">'+items.map((item,i)=>cardMarkup(item,i)).join("")+'</div></section>').join(""):'<p class="catalogue-empty">'+(activeTvFilter==="favourites"?"You have not saved any favourite channels yet. Tap ★ on a channel to save it.":"No channels are available right now. Please try again shortly.")+'</p>';
  host.querySelectorAll(".poster-card").forEach(card=>{const fav=card.querySelector("[data-favourite]");if(fav)fav.addEventListener("click",event=>{event.stopPropagation();toggleLiveFavourite(fav.dataset.favourite);});const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=liveTvChannels.find(x=>itemKey(x)===key);if(item)playLiveChannel(item);};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.target.closest("[data-favourite]"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});});
- const status=$("liveTvCount");if(status){const sources=[...new Set(liveTvChannels.map(ch=>ch.source||"Connected provider"))];status.textContent=liveTvChannels.length+" channels · "+sources.join(" + ");}
+ const status=$("liveTvCount");if(status){status.textContent=liveTvChannels.length+" YAKAFLIX channels";}
 }
 function toggleLiveFavourite(id){
  if(!id)return;
@@ -78,7 +78,7 @@ function renderInternationalTv(){const row=$("internationalTvRow");if(!row)retur
 async function loadShacksChannels(){
  const status=$("liveTvStatus");
  try{
-  if(status)status.textContent="Loading live channels from UG SHACKS…";
+  if(status)status.textContent="Preparing your live channels…";
   const response=await fetch("/api/shacks-channels",{headers:{Accept:"application/json"}});
   const payload=await response.json();
   if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
@@ -104,13 +104,13 @@ async function loadShacksChannels(){
   renderLiveTv();renderUgandaTv();renderInternationalTv();
   const homeUganda=$("homeUgandaTvRow");if(homeUganda){homeUganda.innerHTML=ugandaTvChannels.map((item,i)=>cardMarkup(item,i)).join("");bindCards(homeUganda);}
   const homeInternational=$("homeInternationalTvRow");if(homeInternational){homeInternational.innerHTML=internationalTvChannels.map((item,i)=>cardMarkup(item,i)).join("");bindCards(homeInternational);}
-  if(status)status.textContent=unique.length+" UG SHACKS channels connected";
+  if(status)status.textContent=unique.length+" YAKAFLIX channels ready";
  }catch(error){
   liveTvChannels=liveTvChannels.filter(ch=>ch.source==="Pearl Stream Uganda");
   ugandaTvChannels=liveTvChannels.filter(isUgandanLiveChannel);
   internationalTvChannels=liveTvChannels.filter(ch=>!isUgandanLiveChannel(ch));
   renderLiveTv();renderUgandaTv();renderInternationalTv();
-  if(status)status.textContent="UG SHACKS live channels unavailable · "+error.message;
+  if(status)status.textContent="Live channels are temporarily unavailable · "+error.message;
   console.warn("UG SHACKS live channels:",error);
  }
 }
@@ -177,7 +177,7 @@ function renderEditorialHero(item){
  meta.replaceChildren();
  [item.year,item.type,item.cast?"VJ "+item.cast:""].filter(Boolean).forEach(value=>{const span=document.createElement("span");span.textContent=value;meta.appendChild(span);});
  kicker.textContent=item.type==="Series"?"SERIES SPOTLIGHT":"TONIGHT'S FEATURE";title.setAttribute("aria-label",item.title||"Featured title");
- credit.textContent=[item.source||"YAKAFLIX",item.quality||""].filter(Boolean).join(" · ");
+ credit.textContent=["YAKAFLIX",item.quality||""].filter(Boolean).join(" · ");
  const image=String(item.img||"");
  if(lowDataMode){backdrop.style.backgroundImage="none";backdrop.classList.add("data-saver-backdrop");return;}
  backdrop.classList.remove("data-saver-backdrop");
@@ -290,13 +290,13 @@ function setPlayerQualityLevels(hls){
 function bindYakaPlayerStatus(){
  const video=$("videoPlayer"),message=$("playerMessage");
  const update=(text)=>{if(!$("playerModal").hidden)message.textContent=text;};
- video.addEventListener("loadstart",()=>update("Connecting to UG SHACKS…"));
+ video.addEventListener("loadstart",()=>update("Preparing your YAKAFLIX catalogue…"));
  video.addEventListener("loadedmetadata",()=>update("Stream connected. Preparing playback…"));
  video.addEventListener("canplay",()=>update("Video is ready. Starting playback…"));
  video.addEventListener("playing",()=>update(""));
  video.addEventListener("waiting",()=>update("The stream is responding, but video is buffering…"));
- video.addEventListener("stalled",()=>update("The provider has paused sending data. Waiting for the stream…"));
- video.addEventListener("error",()=>update("The video could not load. Please try again; the provider stream may be temporarily unavailable."));
+ video.addEventListener("stalled",()=>update("The stream has paused briefly. YAKAFLIX is waiting for it to resume…"));
+ video.addEventListener("error",()=>update("The video could not load. Please try again shortly."));
 }
 bindYakaPlayerStatus();
 function requireYakaMember(){
@@ -318,7 +318,7 @@ function playLiveChannel(item){
  if(item.source==="UG SHACKS"){
   $("officialSourceLink").hidden=false;
   $("officialSourceLink").href="https://movie-api.shacks.tech/api/channels";
-  $("officialSourceLink").textContent="UG SHACKS channel source ↗";
+  $("officialSourceLink").textContent="YAKAFLIX channel information ↗";
  }else{
   $("officialSourceLink").hidden=true;
   $("officialSourceLink").removeAttribute("href");
@@ -464,13 +464,13 @@ async function openDetails(item){
  if(playLabel)playLabel.textContent=item.comingSoon?"Coming Soon":"Play";
  const playbackNote=$("modalPlaybackNote");
  if(playbackNote)playbackNote.textContent=item.source==="PearlPix"&&item.accessLabel!=="FREE"
-   ?(item.accessLabel==="PAID"?"PearlPix marks this title as PAID. Playback requires the provider's own paid entitlement.":"PearlPix has not confirmed free access for this title.")
-   :(item.streamUrl?("This "+(item.source||"provider")+" title is ready to play inside YAKAFLIX."):((item.source||"The provider")+" has not supplied a browser-playable stream for this title."));
+   ?(item.accessLabel==="PAID"?"This title requires its authorised access. YAKAFLIX cannot bypass access restrictions.":"YAKAFLIX has not confirmed free access for this title.")
+   :(item.streamUrl?("This "+(item.source||"provider")+" title is ready to play inside YAKAFLIX."):YAKAFLIX has not received a playable stream for this title.);
  $("modalDescription").textContent=(item.desc||"Loading title information…")+(item.cast?" VJ: "+item.cast+".":"");
  const sourceLink=$("modalSource");
  if(sourceLink){
    sourceLink.hidden=!item.source;
-   sourceLink.textContent=item.source?"Catalogue supplied by "+item.source:"";
+   sourceLink.textContent=item.source?"YAKAFLIX collection · "+item.source:"";
  }
  $("modalImage").style.backgroundImage=item.img?'url("'+item.img+'")':"none";
  $("detailModal").hidden=false;document.body.style.overflow="hidden";
@@ -844,7 +844,7 @@ $("modalPlay").onclick=async()=>{
  if(item.source==="PearlPix"&&item.accessLabel!=="FREE"){
   $("modalPlaybackNote").textContent=item.accessLabel==="PAID"
    ?"PearlPix marks this title as PAID. Playback requires the provider's own paid entitlement; YAKAFLIX will not bypass it."
-   :"PearlPix has not confirmed free access for this title.";
+   :"YAKAFLIX has not confirmed free access for this title.";
   return;
  }
  const button=$("modalPlay"),label=button.querySelector("span");
@@ -1069,7 +1069,7 @@ async function resolvePearlPixMovie(item){
 async function loadUGShacksCatalogue(){
   const status=$("ugShacksStatus");
   try{
-    if(status)status.textContent="Connecting to UG SHACKS…";
+    if(status)status.textContent="Preparing your YAKAFLIX catalogue…";
     const response=await fetch("/api/ugshacks?limit=1000",{headers:{Accept:"application/json"}});
     const payload=await response.json();
     if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
@@ -1110,11 +1110,11 @@ async function loadUGShacksCatalogue(){
     }));
     renderEditorialHero(catalogue.find(x=>x.type==="Movie"&&x.img)||catalogue[0]);
     renderRows();
-    if(status)status.textContent=catalogue.length+" UG SHACKS titles loaded · "+rows.length+" provider records";
+    if(status)status.textContent=catalogue.length+" YAKAFLIX titles ready · "+rows.length+" provider records";
     if(status)status.title=payload.note||"";
   }catch(error){
     console.warn("UG SHACKS catalogue:",error);
-    if(status)status.textContent="UG SHACKS unavailable · "+error.message;
+    if(status)status.textContent="YAKAFLIX catalogue unavailable · "+error.message;
   }
 }
 
@@ -1158,10 +1158,10 @@ async function loadPearlStreamCatalogue(){
    }
    // Avoid rebuilding every shelf once per category. The first shelf is
    // rendered immediately; remaining categories are batched below.
-  }catch(error){failed++;console.warn("Pearl Stream category "+providerCategory+":",error);}
+  }catch(error){failed++;console.warn("YAKAFLIX category "+providerCategory+":",error);}
   finally{
    loaded++;
-   if(status)status.textContent=added+" free titles loaded · "+loaded+"/"+categories.length+" categories"+(failed?" · "+failed+" unavailable":"");
+   if(status)status.textContent=added+" YAKAFLIX titles ready · "+loaded+"/"+categories.length+" categories"+(failed?" · "+failed+" unavailable":"");
   }
  };
  // Start with the main movie shelf; add other categories as soon as each responds.
@@ -1174,14 +1174,14 @@ async function loadPearlStreamCatalogue(){
   await Promise.all(remaining.slice(i,i+3).map(loadCategory));
  }
  renderRows(); // One batched refresh for the remaining categories.
- if(status)status.textContent=added+" free titles loaded · "+(categories.length-failed)+"/"+categories.length+" categories ready";
+ if(status)status.textContent=added+" YAKAFLIX titles ready · "+(categories.length-failed)+"/"+categories.length+" categories ready";
 }
 function renderPearlStreamRows(){
  const section=$("pearlStreamSection"),host=$("pearlStreamRows");
  if(!section||!host)return;
  const items=catalogue.filter(item=>item.source==="Pearl Stream Uganda"&&item.isFree===true);
  if(!items.length){section.hidden=true;return;}
- const groups=groupByCategory(items).map(group=>({label:"Pearl Stream · "+group.label,items:group.items}));
+ const groups=groupByCategory(items).map(group=>({label:"YAKAFLIX · "+group.label,items:group.items}));
  renderGroupRows("pearlStreamRows",groups,10);section.hidden=!groups.length;
 }
 
