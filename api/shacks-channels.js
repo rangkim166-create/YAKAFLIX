@@ -1,7 +1,7 @@
 // YAKAFLIX live TV catalogue: consume the channel directory published by UG SHACKS.
 const API_ROOT = "https://movie-api.shacks.tech";
 function text(value, max = 240) {
-  return String(value ?? "").replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim().slice(0, max);
+  return String(value ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 }
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
