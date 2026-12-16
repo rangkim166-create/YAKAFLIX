@@ -409,7 +409,7 @@ function playTitle(item){
    if(item.downloadUrl){download.href=item.downloadUrl;download.hidden=false}else{download.removeAttribute("href");download.hidden=true}
  }else{
    download.removeAttribute("href");download.hidden=true;
-   message.textContent="This title is in the YAKAFLIX catalogue, but its authorised video stream has not been connected yet. It will play here once the provider supplies YAKAFLIX playback access.";
+   message.textContent="This title is in the YAKAFLIX collection, but its video is not ready yet. It will play here when playback becomes available.";
    message.style.cssText="font-size:16px;line-height:1.7;text-align:center;max-width:620px;padding:70px 24px;color:#eee";
    message.parentElement.style.cssText="justify-content:center;min-height:260px;background:#080808";
    toast("Opened in YAKAFLIX. Playback access is not connected yet.");
@@ -483,7 +483,7 @@ async function openDetails(item){
  if(item.source==="UG SHACKS"&&item.type==="Series"){
    try{
      const seriesId=item.seriesCode||item.providerId;
-     if(!seriesId)throw new Error("UG SHACKS did not supply a series ID.");
+     if(!seriesId)throw new Error("YAKAFLIX could not identify this series.");
      const response=await fetch("/api/ugshacks-series?id="+encodeURIComponent(seriesId),{headers:{Accept:"application/json"}});
      const payload=await response.json();
      if(!response.ok)throw new Error(payload.error||"Series lookup failed");
@@ -576,7 +576,7 @@ async function openDetails(item){
      }
    }catch(error){
      console.warn("UG SHACKS series lookup:",error);
-     if(episodeList)episodeList.textContent="Episode list unavailable: "+error.message;
+     if(episodeList)episodeList.textContent="Episodes are temporarily unavailable: "+error.message;
    }
  }
 }
@@ -673,7 +673,7 @@ function renderAdultCategoryChips(){
 }
 async function adultRequest(path){
  const response=await fetch(ADULT_API_ROOT+path,{headers:{Accept:"application/json"},credentials:"omit"});
- if(!response.ok)throw new Error("UG SHACKS Adult API returned HTTP "+response.status);
+ if(!response.ok)throw new Error("YAKAFLIX returned HTTP "+response.status);
  return response.json();
 }
 function adultPath(page){
@@ -746,7 +746,7 @@ async function playAdultVideo(id){
   const allowed=stream.startsWith(ADULT_API_ROOT+"/stream/")||stream.startsWith("/api/adult/stream/");
   const streamUrl=allowed?(stream.startsWith("/")?"https://movie-api.shacks.tech"+stream:stream):ADULT_API_ROOT+"/stream/"+encodeURIComponent(id);
   const player=$("videoPlayer"),backdrop=$("playerModal");
-  $("playerTitle").textContent=title;$("playerMessage").textContent="18+ restricted playback · UG SHACKS";
+  $("playerTitle").textContent=title;$("playerMessage").textContent="18+ restricted playback · YAKAFLIX";
   $("downloadMovie").hidden=true;$("downloadMovie").removeAttribute("href");
   $("liveTvPlayer").hidden=true;$("youtubePlayer").hidden=true;player.hidden=false;player.src=streamUrl;player.load();backdrop.hidden=false;document.body.style.overflow="hidden";
   player.play().catch(()=>{});
@@ -839,17 +839,17 @@ $("heroPlay").onclick=()=>{if(featuredItem)openDetails(featuredItem);else toast(
 $("modalPlay").onclick=async()=>{
  const item=selected;
  if(!item)return;
- if(item.comingSoon){$("modalPlaybackNote").textContent="This title has not been released by the provider yet.";return;}
+ if(item.comingSoon){$("modalPlaybackNote").textContent="This title has not been released yet.";return;}
  if(item.source!=="PearlPix"&&item.source!=="UG SHACKS"){playTitle(item);return;}
  if(item.source==="PearlPix"&&item.accessLabel!=="FREE"){
   $("modalPlaybackNote").textContent=item.accessLabel==="PAID"
-   ?"PearlPix marks this title as PAID. Playback requires the provider's own paid entitlement; YAKAFLIX will not bypass it."
+   ?"This title requires authorised access. YAKAFLIX cannot bypass access restrictions."
    :"YAKAFLIX has not confirmed free access for this title.";
   return;
  }
  const button=$("modalPlay"),label=button.querySelector("span");
  button.disabled=true;if(label)label.textContent="Preparing…";
- $("modalPlaybackNote").textContent="Checking the authorised provider stream…";
+ $("modalPlaybackNote").textContent="Preparing your YAKAFLIX stream…";
  try{
   const playable=item.source==="UG SHACKS"
    ?await resolveUGShacksPlayback(item)
@@ -1005,7 +1005,7 @@ function pearlPixId(row){return pearlPixText(row?.id||row?.movie_id||row?.movieI
 async function loadPearlPixCatalogue(){
  const status=$("freeMoviesStatus");
  try{
-  if(status)status.textContent="Connecting to PearlPix movies…";
+  if(status)status.textContent="Preparing your YAKAFLIX collection…";
   const response=await fetch("/api/pearlpix?resource=movies&page=1&per_page=60",{headers:{Accept:"application/json"}});
   const payload=await response.json();
   if(!response.ok)throw new Error(payload.detail||payload.error||"HTTP "+response.status);
@@ -1031,9 +1031,9 @@ async function loadPearlPixCatalogue(){
   const unique=mapped.filter(item=>{const key=item.id.toLowerCase();if(seen.has(key))return false;seen.add(key);return true;});
   catalogue.splice(0,catalogue.length,...retained,...unique);
   renderRows();
-  if(status)status.textContent=unique.length+" PearlPix movies loaded · playback resolves when you press Play";
+  if(status)status.textContent=unique.length+" YAKAFLIX titles ready · playback starts when you press Play";
  }catch(error){
-  if(status)status.textContent="PearlPix movies unavailable · "+error.message;
+  if(status)status.textContent="YAKAFLIX titles temporarily unavailable · "+error.message;
   console.warn("PearlPix catalogue:",error);
  }
 }
@@ -1062,7 +1062,7 @@ async function resolvePearlPixMovie(item){
   return "";
  };
  const streamUrl=findUrl(payload);
- if(!streamUrl)throw new Error("PearlPix did not return a secure playable URL for this movie");
+ if(!streamUrl)throw new Error("YAKAFLIX could not prepare a secure stream for this title.");
  return {...item,streamUrl,downloadUrl:""};
 }
 
@@ -1079,7 +1079,7 @@ async function loadUGShacksCatalogue(){
       const title=isSeries?(row.seriesTitle||row.title):row.title;
       return {
         id:row.id,title,year:"",genre:row.category||"UG SHACKS",type:row.type||"Movie",
-        desc:row.description||"Catalogue listing supplied by UG SHACKS.",
+        desc:row.description||"A title in the YAKAFLIX collection.",
         img:row.poster||row.image||row.imageUrl||row.image_url||row.posterUrl||row.poster_url||row.thumbnail||row.thumbnail_url||row.cover||row.cover_url||"",
         group:(()=>{const regional=/(^|[^a-z])(uganda|ugandan|east africa(n)?|kenya|kenyan|tanzania|tanzanian|rwanda|rwandan|burundi|ethiopia|kampala|luganda|swahili)([^a-z]|$)/i.test([row.country,row.category,row.description,row.title,row.language].join(" "));return isSeries?(regional?["trending","series","africa"]:["trending","series"]):(regional?["trending","movies","africa"]:["trending","movies"]);})(),
         duration:row.duration||"",cast:row.vj||"",translationLabel:row.vj?"VJ TRANSLATED":"NOT TRANSLATED",isFree:false,source:"UG SHACKS",
@@ -1113,7 +1113,7 @@ async function loadUGShacksCatalogue(){
     if(status)status.textContent=catalogue.length+" YAKAFLIX titles ready · "+rows.length+" provider records";
     if(status)status.title=payload.note||"";
   }catch(error){
-    console.warn("UG SHACKS catalogue:",error);
+    console.warn("YAKAFLIX catalogue:",error);
     if(status)status.textContent="YAKAFLIX catalogue unavailable · "+error.message;
   }
 }
@@ -1139,7 +1139,7 @@ async function loadPearlStreamCatalogue(){
     const comingSoon=row.comingSoon===true;
     return {id:String(row.id||("pearlstream-"+title.toLowerCase().replace(/[^a-z0-9]+/g,"-"))),
      title,year:String(row.year||""),genre,type:isLive?"Live TV":(isSeries?"Series":"Movie"),
-     desc:row.description||"Free-category listing supplied by Pearl Stream Uganda.",
+     desc:row.description||"A title in the YAKAFLIX collection.",
      img:row.poster||"",group:isLive?["live-tv","pearlstream"]:["trending",isSeries?"series":"movies","pearlstream"],
      duration:row.duration||"",cast:row.vj||"",translationLabel:row.vj?"VJ TRANSLATED":"NOT TRANSLATED",
      isFree:true,comingSoon,isComingSoon:comingSoon,releaseDate:row.releaseDate||"",sourceKind:isLive?"live":(isSeries?"series":"movies"),source:"Pearl Stream Uganda",
