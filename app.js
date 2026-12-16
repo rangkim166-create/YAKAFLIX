@@ -357,14 +357,29 @@ function playTitle(item){
        if(video.canPlayType("application/vnd.apple.mpegurl")){video.src=stream;video.load();return;}
        video.hidden=true;message.textContent="This device cannot play this HLS stream. Please update the browser and try again.";return;
       }
+      // Mobile-first adaptive streaming: begin at the smallest rendition, then
+      // let HLS step up only after measured bandwidth is stable. Keep a deeper
+      // forward buffer so short mobile-network dips do not freeze playback.
+      const mobilePlayback=window.matchMedia("(max-width: 700px)").matches;
       const hls=new Hls({
-       enableWorker:true,lowLatencyMode:false,
-       startLevel:lowDataMode?0:-1,
+       enableWorker:true,
+       lowLatencyMode:false,
+       startLevel:(lowDataMode||mobilePlayback)?0:-1,
        autoStartLoad:true,
-       maxBufferLength:lowDataMode?10:20,
-       maxMaxBufferLength:lowDataMode?18:35,
-       maxBufferSize:lowDataMode?12*1000*1000:30*1000*1000,
-       backBufferLength:lowDataMode?8:20,
+       abrEwmaDefaultEstimate:500000,
+       abrBandWidthFactor:0.72,
+       abrBandWidthUpFactor:0.55,
+       maxBufferLength:lowDataMode?45:60,
+       maxMaxBufferLength:lowDataMode?75:100,
+       maxBufferSize:lowDataMode?32*1000*1000:60*1000*1000,
+       backBufferLength:lowDataMode?12:30,
+       maxBufferHole:0.5,
+       maxFragLookUpTolerance:0.25,
+       fragLoadingMaxRetry:6,
+       fragLoadingRetryDelay:1000,
+       fragLoadingMaxRetryTimeout:30000,
+       manifestLoadingMaxRetry:4,
+       levelLoadingMaxRetry:5,
        capLevelToPlayerSize:true
       });
       yakaHlsInstance=hls;
