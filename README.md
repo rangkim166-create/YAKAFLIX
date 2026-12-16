@@ -27,10 +27,10 @@ Supabase remains connected for account authentication and viewer profiles. The h
 
 ### Pearl Stream Uganda (free categories only)
 
-- Server-side connector: \`/api/pearlstream\`
+- Server-side connector: `/api/pearlstream`
 - The supplied APK names these non-Premium catalogue categories: Animation, Horror, Mini Series, News, Sci-Fi and Trending Movies.
 - Categories marked Premium/Paid/Subscription/VIP are not queried. Records with paid, premium, locked or positive-price markers are rejected.
-- The connector requires \`PEARLSTREAM_API_KEY\` in the Vercel environment; never put the key in browser code or commit it.
+- The connector requires `PEARLSTREAM_API_KEY` in the Vercel environment; never put the key in browser code or commit it.
 - The APK's legacy catalogue endpoint is plain HTTP. The YAKAFLIX route keeps the key server-side, but the upstream transport itself is not encrypted. Prefer a provider HTTPS endpoint when one is made available.
 - Direct playback is accepted only when a provider record supplies an HTTPS media URL. A title without one can appear as catalogue metadata but is not presented as playable.
 - The upstream endpoint refused the initial integration checks. Live catalogue counts and playback must be verified after deployment before describing the feed as operational.
