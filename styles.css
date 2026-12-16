@@ -1267,3 +1267,20 @@ body{font-family:Arial,Helvetica,sans-serif;background:#141414;color:#f5f5f1}
 .channel-card .channel-art .channel-logo{display:block;width:100%;height:100%;min-height:84px;object-fit:contain;padding:12px;background:#111}
 .channel-card .channel-art:has(.channel-logo) span{display:none}
 @media(max-width:760px){.app-nav .nav-right{gap:10px!important}.app-nav .nav-right .signin{padding:7px 10px!important;font-size:11px!important}.app-nav .nav-right .avatar{width:32px!important;height:32px!important}}
+
+
+/* Natural Netflix-style account control and image-first catalogue cards */
+.app-nav .nav-right .avatar{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:76px!important;height:36px!important;padding:0 16px 0 11px!important;border:1px solid #555!important;border-radius:3px!important;background:#181818!important;color:#f5f5f5!important;font:600 12px Arial,Helvetica,sans-serif!important;letter-spacing:.1px!important}
+.app-nav .nav-right .avatar:after{right:7px!important;top:14px!important}
+.app-nav .nav-right .avatar:hover{background:#292929!important;border-color:#888!important}
+.app-nav .nav-right .signin{min-height:34px!important;padding:0 14px!important;border-radius:3px!important;font-size:12px!important}
+.profile-menu .account-setting-toggle{min-height:48px!important;padding:10px 8px!important;align-items:center!important;background:transparent!important;color:#eee!important;border:0!important;border-top:1px solid #292929!important;border-radius:0!important;text-align:left!important}
+.profile-menu .account-setting-toggle>span{display:flex!important;flex-direction:column!important;gap:3px!important}
+.profile-menu .account-setting-toggle strong{font-size:12px!important;font-weight:700!important}
+.profile-menu .account-setting-toggle small{font-size:10px!important;color:#999!important;font-weight:400!important}
+.profile-menu .account-setting-toggle>b{font-size:10px!important;font-weight:600!important;color:#aaa!important;white-space:nowrap}
+.poster-card .poster-image{display:block!important;background:#222!important;object-fit:cover!important}
+.poster-card .poster-play,.poster-card .language-badge{display:none!important}
+.channel-card .channel-art{aspect-ratio:16/9!important;min-height:0!important;background:#111!important;border:1px solid #303030!important;border-radius:2px!important;overflow:hidden!important}
+.channel-card .channel-logo{display:block!important;width:100%!important;height:100%!important;min-height:0!important;object-fit:contain!important;padding:10px!important;background:#111!important}
+@media(max-width:760px){.app-nav .nav-right .avatar{min-width:72px!important;height:33px!important;padding-inline:9px 16px!important;font-size:11px!important}.app-nav .nav-right{gap:7px!important}}

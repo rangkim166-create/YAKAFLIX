@@ -33,13 +33,16 @@ function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,char=>({"
 function channelInitials(title){return String(title||"TV").replace(/[^a-z0-9 ]/gi," ").trim().split(/\s+/).filter(Boolean).slice(0,3).map(word=>word[0].toUpperCase()).join("")||"TV";}
 function cardMarkup(item,index,progress){
  const title=escapeHTML(item.title),isTV=item.type==="Live TV";
- if(!isTV&&!/^https:\/\//i.test(item.img||""))return "";
- const art=isTV?'<div class="channel-art">'+(item.img?'<img class="channel-logo" src="'+escapeHTML(item.img)+'" alt="'+title+'" loading="lazy" decoding="async" fetchpriority="low">':'<span>'+escapeHTML(item.logoText||item.title)+'</span>')+'<small>UG SHACKS</small></div>':'<img class="poster-image" src="'+escapeHTML(item.img||"")+'" alt="'+title+'" loading="lazy" decoding="async" fetchpriority="low">';
- const details=isTV?([item.category,item.accessLabel].filter(Boolean).join(" · ")):[item.year,item.type,item.duration].filter(Boolean).map(escapeHTML).join(" · ");
- const vj=item.vj|| (item.cast?("VJ "+String(item.cast).replace(/^vj\s*/i,"")):"");
- const sub=[details,item.desc,vj,item.translationLabel,item.viewers].filter(Boolean).map(escapeHTML).join(" · ");
- const labels=(item.isFree?'<span class="content-badge free-badge">FREE</span>':"")+(item.translationLabel?'<span class="content-badge language-badge">'+escapeHTML(item.translationLabel)+'</span>':"");
- return '<article tabindex="0" role="button" class="poster-card vertical '+(isTV?"channel-card":"")+'" data-key="'+encodeURIComponent(itemKey(item))+'">'+art+labels+(isTV?'<button type="button" class="channel-fav '+(liveTvFavorites.includes(item.id)?"is-favourite":"")+'" data-favourite="'+escapeHTML(item.id)+'" aria-label="Toggle favourite channel" aria-pressed="'+String(liveTvFavorites.includes(item.id))+'">★</button><span class="channel-state '+(item.enabled?"has-source":"no-source")+'">'+(item.enabled?"SHACKS FEED":"OFFLINE")+'</span>':'<button class="poster-play" aria-label="More about '+title+'">▶</button>')+'<div class="poster-name">'+title+'</div><p class="poster-sub">'+sub+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+Math.max(0,Math.min(100,Number(progress)||0))+'%"></span></div>':'')+'</article>';
+ const image=String(item.img||"").trim();
+ if(!/^https:\/\//i.test(image))return "";
+ const art=isTV
+  ?'<div class="channel-art"><img class="channel-logo" src="'+escapeHTML(image)+'" alt="'+title+'" loading="lazy" decoding="async" fetchpriority="low"></div>'
+  :'<img class="poster-image" src="'+escapeHTML(image)+'" alt="'+title+'" loading="lazy" decoding="async" fetchpriority="low">';
+ const details=isTV?[item.category,item.accessLabel].filter(Boolean).join(" · "):[item.year,item.type,item.duration].filter(Boolean).map(escapeHTML).join(" · ");
+ const vj=item.vj||(item.cast?("VJ "+String(item.cast).replace(/^vj\s*/i,"")):"");
+ const sub=[details,item.desc,vj,item.viewers].filter(Boolean).map(escapeHTML).join(" · ");
+ const labels=item.isFree?'<span class="content-badge free-badge">FREE</span>':"";
+ return '<article tabindex="0" role="button" class="poster-card vertical '+(isTV?"channel-card":"")+'" data-key="'+encodeURIComponent(itemKey(item))+'">'+art+labels+(isTV?'<button type="button" class="channel-fav '+(liveTvFavorites.includes(item.id)?"is-favourite":"")+'" data-favourite="'+escapeHTML(item.id)+'" aria-label="Toggle favourite channel" aria-pressed="'+String(liveTvFavorites.includes(item.id))+'">★</button>':'')+'<div class="poster-name">'+title+'</div><p class="poster-sub">'+sub+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+Math.max(0,Math.min(100,Number(progress)||0))+'%"></span></div>':'')+'</article>';
 }
 function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const fav=card.querySelector("[data-favourite]");if(fav)fav.addEventListener("click",event=>{event.stopPropagation();toggleLiveFavourite(fav.dataset.favourite);});const poster=card.querySelector("img.poster-image");if(poster&&card.classList.contains("poster-card")&&!card.classList.contains("channel-card"))poster.addEventListener("error",()=>card.remove(),{once:true});const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=catalogue.find(x=>itemKey(x)===key)||ugandaTvChannels.find(x=>itemKey(x)===key)||internationalTvChannels.find(x=>itemKey(x)===key)||kidsZoneItems.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key);if(item&&item.type==="Live TV"){playLiveChannel(item);return;}if(item&&item.officialUrl){window.open(item.officialUrl,"_blank","noopener");return;}openDetails(item)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.target.closest("[data-favourite]"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
 let liveTvChannels=[];
@@ -906,7 +909,7 @@ function updateAuthUI(){
   $("loginBtn").hidden=signedIn;
   $("loginBtn").classList.toggle("signed-in",signedIn);
   $("profileBtn").hidden=!signedIn;
-  $("profileBtn").textContent=signedIn?(activeProfile[0]||"Y").toUpperCase():"Y";
+  $("profileBtn").textContent="Account";
   $("yakaAuthSwitch").hidden=signedIn;
   $("yakaAuthForm").hidden=signedIn;
   $("yakaSignOut").hidden=!signedIn;
@@ -920,7 +923,7 @@ function updateAuthUI(){
   if(menuAvatar)menuAvatar.textContent=(email[0]||"Y").toUpperCase();
   $("accountSignOut").hidden=!signedIn;
   $("accountManage").textContent=signedIn?"Account settings":"Sign in / Create account";
-  $("profileBtn").setAttribute("aria-label",signedIn?"Account menu":"Sign in or create account");
+  $("profileBtn").setAttribute("aria-label",signedIn?"Open account menu":"Sign in or create account");
 }
 async function loadUGShacksCatalogue(){
   const status=$("ugShacksStatus");
@@ -936,7 +939,7 @@ async function loadUGShacksCatalogue(){
       return {
         id:row.id,title,year:"",genre:row.category||"UG SHACKS",type:row.type||"Movie",
         desc:row.description||"Catalogue listing supplied by UG SHACKS.",
-        img:row.poster||"",
+        img:row.poster||row.image||row.imageUrl||row.image_url||row.posterUrl||row.poster_url||row.thumbnail||row.thumbnail_url||row.cover||row.cover_url||"",
         group:(()=>{const regional=/(^|[^a-z])(uganda|ugandan|east africa(n)?|kenya|kenyan|tanzania|tanzanian|rwanda|rwandan|burundi|ethiopia|kampala|luganda|swahili)([^a-z]|$)/i.test([row.country,row.category,row.description,row.title,row.language].join(" "));return isSeries?(regional?["trending","series","africa"]:["trending","series"]):(regional?["trending","movies","africa"]:["trending","movies"]);})(),
         duration:row.duration||"",cast:row.vj||"",translationLabel:row.vj?"VJ TRANSLATED":"NOT TRANSLATED",isFree:false,source:"UG SHACKS",
         addedAt:row.addedAt||row.createdAt||row.timestamp||"",releaseDate:row.releaseDate||"",isComingSoon:row.isComingSoon===true,

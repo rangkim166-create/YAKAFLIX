@@ -37,7 +37,9 @@ function rowsFrom(payload) {
 }
 function safeImage(value) {
   try {
-    const u = new URL(String(value || ""));
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+    const u = new URL(raw, API_ROOT);
     return u.protocol === "https:" && !u.username && !u.password ? u.href : "";
   } catch { return ""; }
 }
@@ -76,7 +78,7 @@ function normalize(row) {
     providerId: id,
     title,
     description: cleanText(row.description || "", 1800),
-    poster: safeImage(row.image || row.poster || row.backdrop || row.thumbnail),
+    poster: safeImage(row.image || row.image_url || row.imageUrl || row.poster || row.poster_url || row.posterUrl || row.backdrop || row.thumbnail || row.thumbnail_url || row.cover || row.cover_url || row.thumb),
     category,
     adult,
     addedAt,
