@@ -12,7 +12,7 @@ function channelInitials(title){return String(title||"TV").replace(/[^a-z0-9 ]/g
 function cardMarkup(item,index,progress){
  const title=escapeHTML(item.title),isTV=item.type==="Live TV";
  if(!isTV&&!/^https:\/\//i.test(item.img||""))return "";
- const art=isTV?'<div class="channel-art"><span>'+escapeHTML(item.logoText||channelInitials(item.title))+'</span><small>UG SHACKS</small></div>':'<img class="poster-image" src="'+escapeHTML(item.img||"")+'" alt="'+title+'" loading="lazy" decoding="async">';
+ const art=isTV?'<div class="channel-art">'+(item.img?'<img class="channel-logo" src="'+escapeHTML(item.img)+'" alt="" loading="lazy" decoding="async">':'')+'<span>'+escapeHTML(item.logoText||channelInitials(item.title))+'</span><small>UG SHACKS</small></div>':'<img class="poster-image" src="'+escapeHTML(item.img||"")+'" alt="'+title+'" loading="lazy" decoding="async">';
  const details=isTV?([item.category,item.accessLabel].filter(Boolean).join(" · ")):[item.year,item.type,item.duration].filter(Boolean).map(escapeHTML).join(" · ");
  const vj=item.vj|| (item.cast?("VJ "+String(item.cast).replace(/^vj\s*/i,"")):"");
  const sub=[details,item.desc,vj,item.translationLabel,item.viewers].filter(Boolean).map(escapeHTML).join(" · ");
@@ -44,7 +44,7 @@ async function loadShacksChannels(){
   const rows=Array.isArray(payload.channels)?payload.channels:[];
   const mapped=rows.map(row=>{
    const id=String(row.id||"").trim();
-   if(!/^ch-\\d+$/.test(id))return null;
+   if(!/^ch-\d+$/.test(id))return null;
    const title=String(row.name||row.title||"").trim();
    if(!title)return null;
    const stream="https://movie-api.shacks.tech/stream/"+id;
