@@ -41,7 +41,7 @@ function cardMarkup(item,index,progress){
  const details=isTV?[item.category,item.accessLabel].filter(Boolean).join(" · "):[item.year,item.type,item.duration].filter(Boolean).map(escapeHTML).join(" · ");
  const vj=item.vj||(item.cast?("VJ "+String(item.cast).replace(/^vj\s*/i,"")):"");
  const sub=[details,item.desc,vj,item.viewers].filter(Boolean).map(escapeHTML).join(" · ");
- const labels=item.isFree?'<span class="content-badge free-badge">FREE</span>':"";
+ const labels=item.isFree?'<span class="content-badge free-badge">FREE</span>':(item.accessLabel==="PAID"?'<span class="content-badge">PAID</span>':"");
  return '<article tabindex="0" role="button" class="poster-card vertical '+(isTV?"channel-card":"")+'" data-key="'+encodeURIComponent(itemKey(item))+'">'+art+labels+(isTV?'<button type="button" class="channel-fav '+(liveTvFavorites.includes(item.id)?"is-favourite":"")+'" data-favourite="'+escapeHTML(item.id)+'" aria-label="Toggle favourite channel" aria-pressed="'+String(liveTvFavorites.includes(item.id))+'">★</button>':'')+'<div class="poster-name">'+title+'</div><p class="poster-sub">'+sub+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+Math.max(0,Math.min(100,Number(progress)||0))+'%"></span></div>':'')+'</article>';
 }
 function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const fav=card.querySelector("[data-favourite]");if(fav)fav.addEventListener("click",event=>{event.stopPropagation();toggleLiveFavourite(fav.dataset.favourite);});const poster=card.querySelector("img.poster-image");if(poster&&card.classList.contains("poster-card")&&!card.classList.contains("channel-card"))poster.addEventListener("error",()=>card.remove(),{once:true});const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=catalogue.find(x=>itemKey(x)===key)||ugandaTvChannels.find(x=>itemKey(x)===key)||internationalTvChannels.find(x=>itemKey(x)===key)||kidsZoneItems.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key);if(item&&item.type==="Live TV"){playLiveChannel(item);return;}if(item&&item.officialUrl){window.open(item.officialUrl,"_blank","noopener");return;}openDetails(item)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.target.closest("[data-favourite]"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
@@ -443,13 +443,13 @@ async function openDetails(item){
  if(!requireYakaMember())return;
  selected=item;
  $("modalTitle").textContent=item.title;
- $("modalYear").textContent=[item.year,item.duration,item.quality,item.size].filter(Boolean).join(" · ");
+ $("modalYear").textContent=[item.year,item.duration,item.quality,item.size,item.accessLabel].filter(Boolean).join(" · ");
  const playLabel=$("modalPlay").querySelector("span");
  if(playLabel)playLabel.textContent="Play";
  const playbackNote=$("modalPlaybackNote");
- if(playbackNote)playbackNote.textContent=item.streamUrl
-   ?("This "+(item.source||"provider")+" title is ready to play inside YAKAFLIX.")
-   :(item.source||"The provider")+" has not supplied a browser-playable stream for this title.";
+ if(playbackNote)playbackNote.textContent=item.source==="PearlPix"&&item.accessLabel!=="FREE"
+   ?(item.accessLabel==="PAID"?"PearlPix marks this title as PAID. Playback requires the provider's own paid entitlement.":"PearlPix has not confirmed free access for this title.")
+   :(item.streamUrl?("This "+(item.source||"provider")+" title is ready to play inside YAKAFLIX."):((item.source||"The provider")+" has not supplied a browser-playable stream for this title."));
  $("modalDescription").textContent=(item.desc||"Loading title information…")+(item.cast?" VJ: "+item.cast+".":"");
  const sourceLink=$("modalSource");
  if(sourceLink){
@@ -820,7 +820,7 @@ $("accountSignOut").onclick=async()=>{
 };
 $("loginBtn").onclick=()=>toast("Sign-in and account creation will be connected with Supabase.");
 $("heroPlay").onclick=()=>{if(featuredItem)openDetails(featuredItem);else toast("The catalogue is still loading. Please try again.");};
-$("modalPlay").onclick=()=>playTitle(selected);
+$("modalPlay").onclick=async()=>{if(selected?.source!=="PearlPix"){playTitle(selected);return;}if(selected.accessLabel!=="FREE"){$("modalPlaybackNote").textContent=selected.accessLabel==="PAID"?"PearlPix marks this title as PAID. Playback requires the provider's own paid entitlement; YAKAFLIX will not bypass it.":"PearlPix has not confirmed free access for this title.";return;}const button=$("modalPlay"),label=button.querySelector("span");button.disabled=true;if(label)label.textContent="Preparing…";try{const playable=await resolvePearlPixMovie(selected);selected=playable;playTitle(playable);}catch(error){$("modalPlaybackNote").textContent=error.message;toast(error.message);}finally{button.disabled=false;if(label)label.textContent="Play";}};
 $("heroInfo").onclick=()=>{if(featuredItem)openDetails(featuredItem);else location.hash="#movies";};
 $("genreChips").querySelectorAll("[data-genre]").forEach(b=>b.onclick=()=>{activeGenre=b.dataset.genre;Object.keys(cataloguePages).forEach(key=>cataloguePages[key]=1);$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x===b));renderRows()});
 $("clearGenre").onclick=()=>{$("searchInput").value="";activeGenre="All";Object.keys(cataloguePages).forEach(key=>cataloguePages[key]=1);$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x.dataset.genre==="All"));renderRows()};
@@ -934,6 +934,85 @@ function updateAuthUI(){
   $("accountManage").textContent=signedIn?"Account settings":"Sign in / Create account";
   $("profileBtn").setAttribute("aria-label",signedIn?"Open account menu":"Sign in or create account");
 }
+
+function pearlPixRows(payload){
+ if(Array.isArray(payload))return payload;
+ if(!payload||typeof payload!=="object")return [];
+ for(const key of ["movies","items","results","titles","data","records"]){
+  const value=payload[key];
+  if(Array.isArray(value))return value;
+  if(value&&typeof value==="object"){const rows=pearlPixRows(value);if(rows.length)return rows;}
+ }
+ return [];
+}
+function pearlPixText(value,max=500){
+ if(typeof value==="string"||typeof value==="number")return String(value).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,max);
+ return "";
+}
+function pearlPixPoster(row){
+ for(const key of ["poster","poster_url","posterUrl","image","image_url","imageUrl","thumbnail","cover","backdrop"]){
+  const value=pearlPixText(row?.[key],1000);
+  try{const url=new URL(value);if(url.protocol==="https:")return url.href;}catch{}
+ }
+ return "";
+}
+function pearlPixId(row){return pearlPixText(row?.id||row?.movie_id||row?.movieId||row?.slug||row?.code,100);}
+async function loadPearlPixCatalogue(){
+ const status=$("freeMoviesStatus");
+ try{
+  if(status)status.textContent="Connecting to PearlPix movies…";
+  const response=await fetch("/api/pearlpix?resource=movies&page=1&per_page=60",{headers:{Accept:"application/json"}});
+  const payload=await response.json();
+  if(!response.ok)throw new Error(payload.detail||payload.error||"HTTP "+response.status);
+  const rows=pearlPixRows(payload);
+  const mapped=rows.map(row=>{
+   const id=pearlPixId(row),title=pearlPixText(row?.title||row?.name,180),img=pearlPixPoster(row);
+   if(!id||!title)return null;
+   const vj=pearlPixText(row?.vj||row?.vj_name||row?.translator,80);
+   const genre=Array.isArray(row?.genres)?row.genres.map(x=>pearlPixText(x,50)).filter(Boolean).join(", "):(pearlPixText(row?.genre||row?.category||row?.genre_name,100)||"PearlPix");
+   const access=pearlPixText(row?.video_access||row?.access||row?.access_type,30).toUpperCase();
+   const release=Number(row?.release_date);
+   const year=pearlPixText(row?.year||row?.release_year,12)||(release>0?String(new Date(release>9999999999?release:release*1000).getUTCFullYear()):"");
+   const free=access==="FREE"||row?.is_free===true||row?.isFree===true||row?.free===true;
+   return {id:"pearlpix-"+id,providerId:id,title,year,
+    genre,type:"Movie",desc:pearlPixText(row?.overview||row?.description||row?.synopsis||row?.plot,650),
+    img,cast:vj,translationLabel:vj?"VJ TRANSLATED":"NOT TRANSLATED",
+    duration:pearlPixText(row?.duration,40),quality:pearlPixText(row?.quality,40),
+    size:pearlPixText(row?.size,40),source:"PearlPix",sourceKind:"movies",
+    isFree:free,accessLabel:free?"FREE":(access==="PAID"?"PAID":"ACCESS NOT STATED"),
+    streamUrl:"",group:["trending","movies","pearlpix"]};
+  }).filter(item=>item&&item.img);
+  const retained=catalogue.filter(item=>item.source!=="PearlPix"),seen=new Set(retained.map(item=>String(item.id||item.title).toLowerCase()));
+  const unique=mapped.filter(item=>{const key=item.id.toLowerCase();if(seen.has(key))return false;seen.add(key);return true;});
+  catalogue.splice(0,catalogue.length,...retained,...unique);
+  renderRows();
+  if(status)status.textContent=unique.length+" PearlPix movies loaded · playback resolves when you press Play";
+ }catch(error){
+  if(status)status.textContent="PearlPix movies unavailable · "+error.message;
+  console.warn("PearlPix catalogue:",error);
+ }
+}
+async function resolvePearlPixMovie(item){
+ const response=await fetch("/api/pearlpix?resource=movie-stream&id="+encodeURIComponent(item.providerId),{headers:{Accept:"application/json"}});
+ const payload=await response.json();
+ if(!response.ok)throw new Error(payload.detail||payload.error||"Could not resolve this movie");
+ const findUrl=(value,depth=0)=>{
+  if(depth>5||!value)return "";
+  if(typeof value==="string"){try{const u=new URL(value);return u.protocol==="https:"?u.href:"";}catch{return "";}}
+  if(Array.isArray(value)){for(const entry of value){const found=findUrl(entry,depth+1);if(found)return found;}return "";}
+  if(typeof value==="object"){
+   for(const key of ["stream_url","streamUrl","playback_url","playbackUrl","video_url","videoUrl","url","src","hls","file"]){
+    if(value[key]){const found=findUrl(value[key],depth+1);if(found)return found;}
+   }
+   for(const key of ["data","stream","playback","result","media","sources","links"]){if(value[key]){const found=findUrl(value[key],depth+1);if(found)return found;}}
+  }
+  return "";
+ };
+ const streamUrl=findUrl(payload);
+ if(!streamUrl)throw new Error("PearlPix did not return a secure playable URL for this movie");
+ return {...item,streamUrl,downloadUrl:""};
+}
+
 async function loadUGShacksCatalogue(){
   const status=$("ugShacksStatus");
   try{
@@ -1086,6 +1165,7 @@ async function initYakaSupabase(){
 }
 initYakaSupabase();
 loadUGShacksCatalogue();
+loadPearlPixCatalogue();
 loadFreeSource("movies");
 
 
