@@ -840,12 +840,12 @@ $("modalPlay").onclick=async()=>{
  const item=selected;
  if(!item)return;
  if(item.comingSoon){$("modalPlaybackNote").textContent="This title has not been released yet.";return;}
- if(item.source!=="PearlPix"&&item.source!=="UG SHACKS"){playTitle(item);return;}
+ if(item.source!=="PearlPix"&&item.source!=="UG SHACKS"&&item.source!=="Pearl Stream Uganda"){playTitle(item);return;}
+ if(item.source==="Pearl Stream Uganda"&&item.accessLabel!=="FREE"&&item.accessLabel!=="FREE · COMING SOON"){
+  $("modalPlaybackNote").textContent="YAKAFLIX could not confirm free access for this title.";return;
+ }
  if(item.source==="PearlPix"&&item.accessLabel!=="FREE"){
-  $("modalPlaybackNote").textContent=item.accessLabel==="PAID"
-   ?"This title requires authorised access. YAKAFLIX cannot bypass access restrictions."
-   :"YAKAFLIX has not confirmed free access for this title.";
-  return;
+  $("modalPlaybackNote").textContent="YAKAFLIX could not confirm free access for this title.";return;
  }
  const button=$("modalPlay"),label=button.querySelector("span");
  button.disabled=true;if(label)label.textContent="Preparing…";
@@ -853,7 +853,9 @@ $("modalPlay").onclick=async()=>{
  try{
   const playable=item.source==="UG SHACKS"
    ?await resolveUGShacksPlayback(item)
-   :await resolvePearlPixMovie(item);
+   :item.source==="Pearl Stream Uganda"
+    ?await resolvePearlStreamMovie(item)
+    :await resolvePearlPixMovie(item);
   if(selected!==item)return;
   selected=playable;
   $("modalPlaybackNote").textContent="Stream ready. Opening the YAKAFLIX player…";
@@ -1043,6 +1045,14 @@ async function resolveUGShacksPlayback(item){
  // Keep media on the YAKAFLIX origin. The server proxy forwards Range requests,
  // so browser playback and seeking do not depend on third-party CORS headers.
  return {...item,streamUrl:"/api/ugshacks-playback?id="+encodeURIComponent(providerId),streamType:"",downloadUrl:""};
+}
+
+async function resolvePearlStreamMovie(item){
+ const providerId=String(item?.providerId||"").trim();
+ if(!/^[a-zA-Z0-9_-]+$/.test(providerId))throw new Error("YAKAFLIX could not identify this title's stream.");
+ const category=String(item?.genre||item?.category||"").trim();
+ const url="/api/pearlstream-media?id="+encodeURIComponent(providerId)+(category?"&category="+encodeURIComponent(category):"");
+ return {...item,streamUrl:url,streamType:item.streamType||"",downloadUrl:""};
 }
 
 async function resolvePearlPixMovie(item){
