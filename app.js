@@ -1264,18 +1264,14 @@ async function initYakaSupabase(){
     const firstInput=authDialog.querySelector("input");
     if(firstInput)firstInput.focus();
   };
-  const syncSupportAck=()=>{
-    const accepted=!!supportAck?.checked;
-    if(supportNotice&&accepted)supportNotice.hidden=true;
-    if(signInButton)signInButton.disabled=!accepted;
-    if(signUpButton)signUpButton.disabled=!accepted;
+  const acknowledgeSupport=()=>{
+    if(supportNotice)supportNotice.hidden=true;
+    if(signInButton)signInButton.disabled=false;
+    if(signUpButton)signUpButton.disabled=false;
   };
-  if(supportAck){
-    supportAck.addEventListener("change",syncSupportAck);
-    syncSupportAck();
-  }
-  if(signInButton)signInButton.onclick=()=>{if(supportAck&&!supportAck.checked)return;openMemberAuth(false);};
-  if(signUpButton)signUpButton.onclick=()=>{if(supportAck&&!supportAck.checked)return;openMemberAuth(true);};
+  if(supportAck)supportAck.addEventListener("click",acknowledgeSupport);
+  if(signInButton)signInButton.onclick=()=>openMemberAuth(false);
+  if(signUpButton)signUpButton.onclick=()=>openMemberAuth(true);
   $("loginBtn").onclick=()=>openMemberAuth(false);
 
   if(!window.supabase||!window.supabase.createClient){
