@@ -42,7 +42,8 @@ function positivePrice(value) {
   return Number.isFinite(number) && number > 0;
 }
 function explicitlyPaid(row, category) {
-  if (/premium|paid|subscription|vip|locked|members?\s*only/i.test(category)) return true;
+  // Provider confirmed category names containing "Premium" are still free.
+  // Only explicit row-level paywall flags or a positive price are treated as paid.
 
   const freeFlags = ["isFree", "is_free", "isfree", "free"];
   if (hasOwnAny(row, freeFlags)) {
