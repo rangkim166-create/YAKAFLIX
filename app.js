@@ -1142,11 +1142,13 @@ async function loadPearlStreamCatalogue(){
      desc:row.description||"Free-category listing supplied by Pearl Stream Uganda.",
      img:row.poster||"",group:isLive?["live-tv","pearlstream"]:["trending",isSeries?"series":"movies","pearlstream"],
      duration:row.duration||"",cast:row.vj||"",translationLabel:row.vj?"VJ TRANSLATED":"NOT TRANSLATED",
-     isFree:true,comingSoon,releaseDate:row.releaseDate||"",sourceKind:isLive?"live":(isSeries?"series":"movies"),source:"Pearl Stream Uganda",
+     isFree:true,comingSoon,isComingSoon:comingSoon,releaseDate:row.releaseDate||"",sourceKind:isLive?"live":(isSeries?"series":"movies"),source:"Pearl Stream Uganda",
      enabled:isLive&&!!streamUrl,playingurl:isLive?streamUrl:"",streamUrl:streamUrl||(row.playbackStatus==="http-media-needs-proxy"&&row.providerId?"/api/pearlstream-media?id="+encodeURIComponent(row.providerId)+"&category="+encodeURIComponent(providerCategory):""),downloadUrl:"",providerId:row.providerId||"",
      quality:row.quality||"",size:row.size||"",accessLabel:comingSoon?"FREE · COMING SOON":"FREE"};
    }).filter(Boolean);
    mapped.forEach(item=>{const key=String(item.id||item.title).toLowerCase();if(!seen.has(key)){catalogue.push(item);seen.add(key);added++;}});
+   // Paint each category as soon as it arrives instead of waiting for all six.
+   if(mapped.length)renderRows();
    const pearlLive=mapped.filter(item=>item.type==="Live TV"&&item.enabled&&item.playingurl);
    if(pearlLive.length){
     liveTvChannels=[...liveTvChannels.filter(item=>item.source!=="Pearl Stream Uganda"),...pearlLive];
@@ -1179,7 +1181,16 @@ function renderPearlStreamRows(){
 }
 
 function removeBrokenPosterCards(host){host.querySelectorAll(".poster-card img").forEach(img=>{const card=img.closest(".poster-card");img.addEventListener("error",()=>card?.remove(),{once:true});if(img.complete&&img.naturalWidth===0)card?.remove();});}
-function renderFreeCinema(){const host=$("freeCinemaRow"),section=$("freeCinema");if(!host)return;const items=catalogue.filter(item=>item.sourceKind==="movies"&&item.isFree&&/^https:\/\//i.test(item.img||""));host.innerHTML=items.map((item,i)=>cardMarkup(item,i)).join("");bindCards(host);removeBrokenPosterCards(host);if(section)section.hidden=!items.length;}
+let freeCinemaPage=1;
+const FREE_CINEMA_PAGE_SIZE=24;
+function renderFreeCinema(){
+ const host=$("freeCinemaRow"),section=$("freeCinema"),more=$("moreFreeCinema");if(!host)return;
+ const items=catalogue.filter(item=>item.source==="Pearl Stream Uganda"&&item.sourceKind==="movies"&&item.isFree===true&&/^https:\/\//i.test(item.img||""));
+ const visible=items.slice(0,freeCinemaPage*FREE_CINEMA_PAGE_SIZE);
+ host.innerHTML=visible.map((item,i)=>cardMarkup(item,i)).join("");bindCards(host);removeBrokenPosterCards(host);
+ if(section)section.hidden=!items.length;
+ if(more){more.hidden=visible.length>=items.length;more.textContent="Load more free movies · "+items.length+" total";more.onclick=()=>{freeCinemaPage++;renderFreeCinema();};}
+}
 function renderKidsZone(){const host=$("kidsZoneRow");if(!host)return;const items=catalogue.filter(item=>item.isFree&&item.sourceKind==="movies"&&/^https:\/\//i.test(item.img||"")&&/cartoon|animation|animated|anime|family/i.test([item.title,item.genre,item.desc].join(" ")));host.innerHTML=items.map((item,i)=>cardMarkup(item,i)).join("");bindCards(host);removeBrokenPosterCards(host);}
 
 async function loadFreeSource(kind){
