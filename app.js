@@ -24,6 +24,8 @@ let liveTvChannels=[];
 let ugandaTvChannels=[];
 let internationalTvChannels=[];
 let activeTvFilter="all";
+let liveTvFavorites=(()=>{try{return JSON.parse(localStorage.getItem("yaka-live-favorites")||"[]")}catch{return []}})();
+let currentLiveChannelId="";
 function renderLiveTv(){
  const host=$("liveTvChannelsRows");if(!host)return;
  const groups=new Map();
