@@ -205,6 +205,7 @@ async function fetchCategory(category, key) {
     httpsPlayable: titles.filter(item => item.playbackStatus === "https-ready").length,
     httpMedia: titles.filter(item => item.playbackStatus === "http-media-needs-proxy").length,
     metadataOnly: titles.filter(item => item.playbackStatus === "metadata-only").length,
+    mediaHosts: [...new Set(rawRows.map(row => { const raw = clean(firstValue(row, ["live_url", "liveUrl", "streamurl", "stream_url", "video_url", "videoUrl", "movie_url", "file_url", "file", "stream", "video"]), 2000); try { return new URL(raw).hostname.toLowerCase(); } catch { return ""; } }).filter(Boolean))],
     titles
   };
 }
