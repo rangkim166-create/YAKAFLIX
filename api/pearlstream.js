@@ -162,7 +162,10 @@ function normalize(row, requestedCategory) {
     category,
     description: clean(firstValue(row, ["description", "movie_description", "synopsis", "overview"]), 1800),
     poster,
-    year: clean(firstValue(row, ["year", "release_year", "releaseDate"]), 20),
+    year: clean(firstValue(row, ["year", "release_year"]), 20),
+    releaseDate: clean(firstValue(row, ["release_date", "releaseDate", "premiere_date", "premiereDate"]), 50),
+    comingSoon: affirmativeFree(firstValue(row, ["coming_soon", "comingSoon", "is_coming_soon", "isComingSoon", "comingsoon"])) || /coming[ _-]?soon|upcoming|not[ _-]?released/i.test(clean(firstValue(row, ["release_status", "releaseStatus", "availability", "status"]), 80)),
+    accessLabel: "FREE",
     duration: clean(firstValue(row, ["duration", "runtime", "length"]), 50),
     quality: clean(firstValue(row, ["quality", "resolution"]), 40),
     size: clean(firstValue(row, ["size", "file_size"]), 40),
@@ -233,7 +236,7 @@ async function fetchCategory(category, key) {
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-  res.setHeader("Cache-Control", "s-maxage=120, stale-while-revalidate=240");
+  res.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=3600");
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
 
@@ -247,7 +250,14 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const results = await Promise.allSettled(FREE_CATEGORIES.map(category => fetchCategory(category, apiKey)));
+  const requestedCategory = String(req.query?.category || "").trim();
+  const categoriesToLoad = requestedCategory
+    ? FREE_CATEGORIES.filter(category => category.toLowerCase() === requestedCategory.toLowerCase())
+    : FREE_CATEGORIES;
+  if (requestedCategory && !categoriesToLoad.length) {
+    return res.status(400).json({ error: "Unsupported free category" });
+  }
+  const results = await Promise.allSettled(categoriesToLoad.map(category => fetchCategory(category, apiKey)));
   const successful = results.filter(result => result.status === "fulfilled").map(result => result.value);
   const unavailable = results.map((result, index) => result.status === "rejected"
     ? { category: FREE_CATEGORIES[index], error: String(result.reason?.message || result.reason).slice(0, 140) }
