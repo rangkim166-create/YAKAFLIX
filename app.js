@@ -835,7 +835,35 @@ $("accountSignOut").onclick=async()=>{
 };
 $("loginBtn").onclick=()=>toast("Sign-in and account creation will be connected with Supabase.");
 $("heroPlay").onclick=()=>{if(featuredItem)openDetails(featuredItem);else toast("The catalogue is still loading. Please try again.");};
-$("modalPlay").onclick=async()=>{if(selected?.source!=="PearlPix"){playTitle(selected);return;}if(selected.accessLabel!=="FREE"){$("modalPlaybackNote").textContent=selected.accessLabel==="PAID"?"PearlPix marks this title as PAID. Playback requires the provider's own paid entitlement; YAKAFLIX will not bypass it.":"PearlPix has not confirmed free access for this title.";return;}const button=$("modalPlay"),label=button.querySelector("span");button.disabled=true;if(label)label.textContent="Preparing…";try{const playable=await resolvePearlPixMovie(selected);selected=playable;playTitle(playable);}catch(error){$("modalPlaybackNote").textContent=error.message;toast(error.message);}finally{button.disabled=false;if(label)label.textContent="Play";}};
+$("modalPlay").onclick=async()=>{
+ const item=selected;
+ if(!item)return;
+ if(item.source!=="PearlPix"&&item.source!=="UG SHACKS"){playTitle(item);return;}
+ if(item.source==="PearlPix"&&item.accessLabel!=="FREE"){
+  $("modalPlaybackNote").textContent=item.accessLabel==="PAID"
+   ?"PearlPix marks this title as PAID. Playback requires the provider's own paid entitlement; YAKAFLIX will not bypass it."
+   :"PearlPix has not confirmed free access for this title.";
+  return;
+ }
+ const button=$("modalPlay"),label=button.querySelector("span");
+ button.disabled=true;if(label)label.textContent="Preparing…";
+ $("modalPlaybackNote").textContent="Checking the authorised provider stream…";
+ try{
+  const playable=item.source==="UG SHACKS"
+   ?await resolveUGShacksPlayback(item)
+   :await resolvePearlPixMovie(item);
+  if(selected!==item)return;
+  selected=playable;
+  $("modalPlaybackNote").textContent="Stream ready. Opening the YAKAFLIX player…";
+  playTitle(playable);
+ }catch(error){
+  $("modalPlaybackNote").textContent=error.message;
+  toast(error.message);
+ }finally{
+  button.disabled=false;
+  if(label)label.textContent="Play";
+ }
+};
 $("heroInfo").onclick=()=>{if(featuredItem)openDetails(featuredItem);else location.hash="#movies";};
 $("genreChips").querySelectorAll("[data-genre]").forEach(b=>b.onclick=()=>{activeGenre=b.dataset.genre;Object.keys(cataloguePages).forEach(key=>cataloguePages[key]=1);$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x===b));renderRows()});
 $("clearGenre").onclick=()=>{$("searchInput").value="";activeGenre="All";Object.keys(cataloguePages).forEach(key=>cataloguePages[key]=1);$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x.dataset.genre==="All"));renderRows()};
@@ -1007,6 +1035,14 @@ async function loadPearlPixCatalogue(){
   console.warn("PearlPix catalogue:",error);
  }
 }
+async function resolveUGShacksPlayback(item){
+ const providerId=String(item?.providerId||"").trim();
+ if(!/^sha-[0-9]+$/.test(providerId))throw new Error("UG SHACKS did not provide a valid movie or episode ID.");
+ // Keep media on the YAKAFLIX origin. The server proxy forwards Range requests,
+ // so browser playback and seeking do not depend on third-party CORS headers.
+ return {...item,streamUrl:"/api/ugshacks-playback?id="+encodeURIComponent(providerId),streamType:"",downloadUrl:""};
+}
+
 async function resolvePearlPixMovie(item){
  const response=await fetch("/api/pearlpix?resource=movie-stream&id="+encodeURIComponent(item.providerId),{headers:{Accept:"application/json"}});
  const payload=await response.json();
