@@ -5,6 +5,26 @@ let activeProfile=localStorage.getItem("yaka-profile")||"Ash";
 let selected=null,activeGenre="All",featuredItem=null;
 let saved=JSON.parse(localStorage.getItem("yakaflix-list")||"[]");
 let watched=JSON.parse(localStorage.getItem("yaka-progress")||"{}");
+const yakaConnection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+const savedDataMode=localStorage.getItem("yaka-data-mode")||"auto";
+function connectionIsSlow(){return !!(yakaConnection&&(yakaConnection.saveData||/^(slow-2g|2g)$/.test(yakaConnection.effectiveType||"")||(Number(yakaConnection.downlink)>0&&Number(yakaConnection.downlink)<0.8)||Number(yakaConnection.rtt)>900));}
+let lowDataMode=savedDataMode==="on"||(savedDataMode==="auto"&&connectionIsSlow());
+function updateDataSaverUI(){
+ document.body.classList.toggle("low-data-mode",lowDataMode);
+ const button=$("yakaDataSaver");
+ if(button){button.textContent=lowDataMode?"Data Saver: ON":"Data Saver: OFF";button.setAttribute("aria-pressed",String(lowDataMode));button.title=lowDataMode?"Poster artwork and cinematic backgrounds are reduced to save data. Tap to restore artwork.":"Tap to reduce image and background data use.";}
+ if(featuredItem)renderEditorialHero(featuredItem);
+ if(catalogue.length)renderRows();
+}
+function toggleDataSaver(){
+ lowDataMode=!lowDataMode;
+ localStorage.setItem("yaka-data-mode",lowDataMode?"on":"off");
+ updateDataSaverUI();
+ toast(lowDataMode?"Data Saver enabled · less artwork data":"Data Saver disabled · full artwork restored");
+}
+if(yakaConnection&&yakaConnection.addEventListener)yakaConnection.addEventListener("change",()=>{
+ if((localStorage.getItem("yaka-data-mode")||"auto")==="auto"){lowDataMode=connectionIsSlow();updateDataSaverUI();}
+});
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2500)}
 function itemKey(item){return String(item.id||item.title)}
 function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char]));}
@@ -12,7 +32,7 @@ function channelInitials(title){return String(title||"TV").replace(/[^a-z0-9 ]/g
 function cardMarkup(item,index,progress){
  const title=escapeHTML(item.title),isTV=item.type==="Live TV";
  if(!isTV&&!/^https:\/\//i.test(item.img||""))return "";
- const art=isTV?'<div class="channel-art">'+(item.img?'<img class="channel-logo" src="'+escapeHTML(item.img)+'" alt="" loading="lazy" decoding="async">':'')+'<span>'+escapeHTML(item.logoText||channelInitials(item.title))+'</span><small>UG SHACKS</small></div>':'<img class="poster-image" src="'+escapeHTML(item.img||"")+'" alt="'+title+'" loading="lazy" decoding="async">';
+ const art=isTV?'<div class="channel-art">'+(!lowDataMode&&item.img?'<img class="channel-logo" src="'+escapeHTML(item.img)+'" alt="" loading="lazy" decoding="async" fetchpriority="low">':'')+'<span>'+escapeHTML(item.logoText||channelInitials(item.title))+'</span><small>UG SHACKS</small></div>':(lowDataMode?'<div class="poster-placeholder" aria-hidden="true">'+escapeHTML(channelInitials(item.title))+'</div>':'<img class="poster-image" src="'+escapeHTML(item.img||"")+'" alt="'+title+'" loading="lazy" decoding="async" fetchpriority="low">');
  const details=isTV?([item.category,item.accessLabel].filter(Boolean).join(" · ")):[item.year,item.type,item.duration].filter(Boolean).map(escapeHTML).join(" · ");
  const vj=item.vj|| (item.cast?("VJ "+String(item.cast).replace(/^vj\s*/i,"")):"");
  const sub=[details,item.desc,vj,item.translationLabel,item.viewers].filter(Boolean).map(escapeHTML).join(" · ");
@@ -151,6 +171,8 @@ function renderEditorialHero(item){
  kicker.textContent=item.type==="Series"?"SERIES SPOTLIGHT":"TONIGHT'S FEATURE";title.setAttribute("aria-label",item.title||"Featured title");
  credit.textContent=[item.source||"YAKAFLIX",item.quality||""].filter(Boolean).join(" · ");
  const image=String(item.img||"");
+ if(lowDataMode){backdrop.style.backgroundImage="none";backdrop.classList.add("data-saver-backdrop");return;}
+ backdrop.classList.remove("data-saver-backdrop");
  try{const parsed=new URL(image,location.origin);backdrop.style.backgroundImage=parsed.protocol==="https:"?"url("+JSON.stringify(parsed.href)+")":"none";}catch{backdrop.style.backgroundImage="none";}
 }
 function renderFeatureRows(){
@@ -255,7 +277,7 @@ function playTitle(item){
    $("playerModal").hidden=false;document.body.style.overflow="hidden";return;
  }
  // The user has explicitly pressed Play: allow the browser to fetch enough media to begin promptly.
- video.preload="auto";
+ video.preload=lowDataMode?"metadata":"auto";
  $("playerTitle").textContent=item.title;
  resetYakaVideo();
  video.hidden=!item.streamUrl;
@@ -463,6 +485,7 @@ $("livePrevBtn").onclick=()=>tuneLiveChannel(-1);$("liveNextBtn").onclick=()=>tu
 $("refreshLiveTv").onclick=()=>loadShacksChannels(true);
 $("closeModal").onclick=closeDetails;$("closePlayer").onclick=closePlayer;$("playerModal").addEventListener("click",e=>{if(e.target===$("playerModal"))closePlayer()});$("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))closeDetails()});document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePlayer();closeDetails();$("profileMenu").hidden=true;$("searchBar").hidden=true}});
 $("addList").onclick=()=>{if(!selected)return;const key=itemKey(selected);if(saved.includes(key)||saved.includes(selected.title)){saved=saved.filter(x=>x!==key&&x!==selected.title);toast("Removed from My List")}else{saved.push(key);toast("Added to My List")}localStorage.setItem("yakaflix-list",JSON.stringify(saved));$("addList").textContent=saved.includes(key)?"✓":"＋";renderSaved()};
+const dataSaverButton=$("yakaDataSaver");if(dataSaverButton)dataSaverButton.onclick=toggleDataSaver;updateDataSaverUI();
 $("searchToggle").onclick=()=>{$("searchBar").hidden=!$("searchBar").hidden;if(!$("searchBar").hidden)$("searchInput").focus()};
 $("clearSearch").onclick=()=>{$("searchInput").value="";search()};$("searchInput").addEventListener("input",search);
 

@@ -1166,3 +1166,17 @@ body.members-locked #appMain,body.members-locked footer{display:none!important}
 
 /* Lightweight decoder-style Live TV controls */
 .tv-page-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tv-refresh,.tv-category-tabs button,.live-channel-nav button{background:#242424;color:#eee;border:1px solid #444;border-radius:4px;padding:8px 11px;font-size:11px;cursor:pointer}.tv-refresh:active,.tv-category-tabs button:active,.live-channel-nav button:active{background:#e50914}.tv-category-tabs{display:flex;gap:7px;overflow-x:auto;padding:0 4.2% 18px;scrollbar-width:thin}.tv-category-tabs button.active{background:#fff;color:#111;border-color:#fff}.channel-fav{position:absolute;z-index:3;top:7px;right:7px;width:29px;height:29px;border:1px solid #777;border-radius:50%;background:rgba(0,0,0,.78);color:#fff;font-size:16px;cursor:pointer}.channel-fav.is-favourite{color:#ffd54a;border-color:#ffd54a}.live-channel-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;background:#101010;border-top:1px solid #333}.live-channel-nav small{flex-basis:100%;color:#aaa;font-size:10px;line-height:1.4}.live-channel-nav button[aria-pressed=true]{border-color:#e50914;color:#fff}.channel-state{pointer-events:none}@media(max-width:600px){.tv-category-tabs{padding-left:4%;padding-right:4%}.live-channel-nav{gap:6px;padding:9px}.live-channel-nav button{flex:1;padding:9px 5px}.live-channel-nav small{font-size:9px}}
+
+/* Rural-network and low-data mode */
+.hero-backdrop{background-image:none;background-color:#171b22}
+.data-saver-toggle{border:1px solid #48505c;border-radius:999px;background:#171b22;color:#e8ebf0;padding:8px 11px;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
+.data-saver-toggle[aria-pressed="true"]{background:#263b32;border-color:#4b8c70;color:#c5f3d9}
+.poster-placeholder{width:100%;aspect-ratio:2/3;display:grid;place-items:center;background:linear-gradient(145deg,#242a35,#11151c);color:#c4cbd6;font:800 clamp(24px,4vw,42px) Outfit,Arial;letter-spacing:2px}
+.low-data-mode .hero-backdrop{background-image:none!important;background:linear-gradient(135deg,#202631,#090b10 72%)!important;filter:none}
+.low-data-mode .app-nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:#08090c}
+.low-data-mode .page-view{animation:none}
+.low-data-mode .poster-card:hover{transform:none;box-shadow:none}
+.low-data-mode .poster-row{scroll-behavior:auto}
+.low-data-mode *, .low-data-mode *::before, .low-data-mode *::after{transition:none!important;animation:none!important}
+.low-data-mode .poster-placeholder{background:#1b2029}
+@media(max-width:600px){.data-saver-toggle{padding:7px 8px;font-size:9px}.nav-right{gap:7px}}
