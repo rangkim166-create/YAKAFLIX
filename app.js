@@ -1034,17 +1034,9 @@ async function loadPearlPixCatalogue(){
 async function resolveUGShacksPlayback(item){
  const providerId=String(item?.providerId||"").trim();
  if(!/^sha-[0-9]+$/.test(providerId))throw new Error("UG SHACKS did not provide a valid movie or episode ID.");
- const response=await fetch("/api/ugshacks-playback?id="+encodeURIComponent(providerId),{
-  headers:{Accept:"application/json"}
- });
- let payload={};
- try{payload=await response.json();}catch{}
- if(!response.ok)throw new Error(payload.detail||payload.error||"UG SHACKS could not resolve this stream (HTTP "+response.status+").");
- const streamUrl=String(payload.streamUrl||"").trim();
- let secureStream=false;
- try{secureStream=new URL(streamUrl).protocol==="https:";}catch{}
- if(!secureStream)throw new Error("UG SHACKS did not return a secure playable stream URL.");
- return {...item,streamUrl,streamType:String(payload.contentType||"")};
+ // Keep media on the YAKAFLIX origin. The server proxy forwards Range requests,
+ // so browser playback and seeking do not depend on third-party CORS headers.
+ return {...item,streamUrl:"/api/ugshacks-playback?id="+encodeURIComponent(providerId),streamType:"",downloadUrl:""};
 }
 
 async function resolvePearlPixMovie(item){
