@@ -5,8 +5,6 @@
 <meta name="description" content="YAKAFLIX — discover movies, series and East African stories.">
 <link rel="preconnect" href="https://movie-api.shacks.tech" crossorigin>
 <title>YAKAFLIX — Watch your world</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="members-locked">
@@ -15,6 +13,7 @@
 <a class="brand" href="#home" aria-label="YAKAFLIX home">YAKA<span>FLIX</span></a>
 <div class="nav-right">
 <button class="search-icon" id="searchToggle" aria-label="Search">⌕</button>
+<button class="data-saver-toggle" id="yakaDataSaver" type="button" aria-pressed="false">Data Saver: OFF</button>
 <button class="signin" id="loginBtn">Sign In</button>
 <button class="avatar" id="profileBtn" aria-label="Choose profile">Y</button>
 <div class="profile-menu" id="profileMenu" hidden><div class="account-menu-heading"><span class="account-menu-avatar" id="accountMenuAvatar">Y</span><div><strong id="accountMenuName">YAKAFLIX member</strong><small id="accountMenuEmail">Signed in</small></div></div><button id="accountManage" type="button">Account settings</button><button id="accountMyList" type="button">My List</button><p class="profile-menu-label">Profiles</p><div id="profileChoices"></div><button id="manageProfiles" type="button">Manage profiles</button><button id="kidsToggle" type="button">Open Kids Zone</button><button id="accountSignOut" class="account-signout" type="button">Sign out</button></div>
