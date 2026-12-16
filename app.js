@@ -443,7 +443,7 @@ async function openDetails(item){
  if(!requireYakaMember())return;
  selected=item;
  $("modalTitle").textContent=item.title;
- $("modalYear").textContent=[item.year,item.duration,item.quality,item.size].filter(Boolean).join(" · ");
+ $("modalYear").textContent=[item.year,item.duration,item.quality,item.size,item.accessLabel].filter(Boolean).join(" · ");
  const playLabel=$("modalPlay").querySelector("span");
  if(playLabel)playLabel.textContent="Play";
  const playbackNote=$("modalPlaybackNote");
@@ -969,13 +969,17 @@ async function loadPearlPixCatalogue(){
    const id=pearlPixId(row),title=pearlPixText(row?.title||row?.name,180),img=pearlPixPoster(row);
    if(!id||!title)return null;
    const vj=pearlPixText(row?.vj||row?.vj_name||row?.translator,80);
-   const genre=pearlPixText(row?.genre||row?.category||row?.genre_name,100)||"PearlPix";
-   return {id:"pearlpix-"+id,providerId:id,title,year:pearlPixText(row?.year||row?.release_year,12),
-    genre,type:"Movie",desc:pearlPixText(row?.description||row?.synopsis||row?.plot,650),
+   const genre=Array.isArray(row?.genres)?row.genres.map(x=>pearlPixText(x,50)).filter(Boolean).join(", "):(pearlPixText(row?.genre||row?.category||row?.genre_name,100)||"PearlPix");
+   const access=pearlPixText(row?.video_access||row?.access||row?.access_type,30).toUpperCase();
+   const release=Number(row?.release_date);
+   const year=pearlPixText(row?.year||row?.release_year,12)||(release>0?String(new Date(release>9999999999?release:release*1000).getUTCFullYear()):"");
+   const free=access==="FREE"||row?.is_free===true||row?.isFree===true||row?.free===true;
+   return {id:"pearlpix-"+id,providerId:id,title,year,
+    genre,type:"Movie",desc:pearlPixText(row?.overview||row?.description||row?.synopsis||row?.plot,650),
     img,cast:vj,translationLabel:vj?"VJ TRANSLATED":"NOT TRANSLATED",
     duration:pearlPixText(row?.duration,40),quality:pearlPixText(row?.quality,40),
     size:pearlPixText(row?.size,40),source:"PearlPix",sourceKind:"movies",
-    isFree:row?.is_free===true||row?.isFree===true||row?.free===true,
+    isFree:free,accessLabel:free?"FREE":(access==="PAID"?"PAID":"ACCESS NOT STATED"),
     streamUrl:"",group:["trending","movies","pearlpix"]};
   }).filter(item=>item&&item.img);
   const retained=catalogue.filter(item=>item.source!=="PearlPix"),seen=new Set(retained.map(item=>String(item.id||item.title).toLowerCase()));
