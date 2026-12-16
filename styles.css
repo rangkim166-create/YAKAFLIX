@@ -1299,3 +1299,6 @@ body{font-family:Arial,Helvetica,sans-serif;background:#141414;color:#f5f5f1}
 .yaka-video-watermark{position:absolute;z-index:5;right:14px;bottom:48px;pointer-events:none;user-select:none;padding:6px 10px;border:1px solid rgba(255,255,255,.28);border-radius:4px;background:rgba(0,0,0,.42);color:rgba(255,255,255,.82);font:900 13px/1 Arial,Helvetica,sans-serif;letter-spacing:1.5px;text-shadow:0 1px 3px #000;opacity:.78}
 .yaka-video-watermark span{color:#e50914}
 @media(max-width:600px){.yaka-player-stage #videoPlayer{max-height:55vh}.yaka-player-stage #liveTvPlayer,.yaka-player-stage #youtubePlayer{min-height:210px;max-height:60vh}.yaka-video-watermark{right:9px;bottom:40px;font-size:11px;padding:5px 7px}}
+
+/* Device check confirmation fades away automatically. */
+.device-capability-notice{opacity:0;max-height:0;overflow:hidden;margin:0!important;transition:opacity .35s ease,max-height .35s ease,margin .35s ease}.device-capability-notice.is-visible{opacity:1;max-height:5rem;margin:.5rem 0!important}
