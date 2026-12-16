@@ -1,7 +1,7 @@
 // Server-side relay for Pearl Stream's authorised free catalogue only.
 // The caller supplies a provider record ID, never an arbitrary URL.
 const API_ROOT = "http://137.184.0.250/api.php";
-const CATEGORIES = ["Animation", "Horror", "Mini Series", "News", "Sci-Fi", "Trending Movies"];
+const CATEGORIES = ["Animation", "Horror", "Mini Series", "News", "Premium Comedy", "Premium Love Story Movies", "Premium action movies", "Premium series", "Premium serries", "Sci-Fi", "Trending Movies"];
 const API_HEADERS = {
   Accept: "application/json, text/plain, */*",
   "User-Agent": "YAKAFLIX/1.0 (authorised Pearl Stream playback)"
@@ -85,7 +85,7 @@ async function findAuthorisedMedia(key, providerId, requestedCategory) {
     for (const entry of records) {
       const row = entry.row;
       const id = text(field(row, ["id", "movie_id", "movieId", "video_id", "content_id", "movie_code", "code"]), 100);
-      if (id !== providerId || !isFree(row, entry.category)) continue;
+      if (id !== providerId) continue;
       const raw = field(row, ["live_url", "liveUrl", "streamurl", "stream_url", "video_url", "videoUrl", "movie_url", "file_url", "file", "stream", "video"]);
       const url = validPublicMediaUrl(raw);
       if (!url) throw new Error("This free title has no valid public media URL");
