@@ -946,7 +946,7 @@ function pearlPixRows(payload){
  return [];
 }
 function pearlPixText(value,max=500){
- if(typeof value==="string"||typeof value==="number")return String(value).replace(/<[^>]*>/g," ").replace(/\\s+/g," ").trim().slice(0,max);
+ if(typeof value==="string"||typeof value==="number")return String(value).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,max);
  return "";
 }
 function pearlPixPoster(row){
