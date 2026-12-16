@@ -414,6 +414,7 @@ body{background:radial-gradient(ellipse at 78% -12%,rgba(108,24,35,.23),transpar
 .channel-card:nth-child(3n+2) .channel-art{background:radial-gradient(circle at 70% 25%,#4b6680,#1e2b3b 48%,#12151c 100%)}
 .channel-card:nth-child(3n) .channel-art{background:radial-gradient(circle at 50% 20%,#6c6540,#302d22 48%,#12151c 100%)}
 .channel-art span{font:800 clamp(25px,3.2vw,42px)/1 Outfit,Arial;letter-spacing:1px;color:#fff;text-shadow:0 2px 8px #0007}
+.channel-art .channel-logo{width:64%;height:62%;object-fit:contain;filter:drop-shadow(0 3px 8px #0008)}
 .channel-art small{font-size:8px;letter-spacing:1.8px;color:#d2d5dc}
 .channel-state{position:absolute;top:8px;left:8px;padding:5px 7px;border-radius:5px;font-size:8px;font-weight:900;letter-spacing:.6px}
 .channel-state.has-source{background:#14392e;color:#91e0c3}
