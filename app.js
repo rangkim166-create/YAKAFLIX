@@ -30,7 +30,7 @@ function renderLiveTv(){
  const host=$("liveTvChannelsRows");if(!host)return;
  const groups=new Map();
  liveTvChannels.filter(ch=>activeTvFilter==="all"||(activeTvFilter==="favourites"&&liveTvFavorites.includes(ch.id))||(activeTvFilter==="uganda"&&/uganda/i.test(ch.category))||(activeTvFilter==="sports"&&/sport|football|league|combat|event/i.test(ch.category+" "+ch.title))||(activeTvFilter==="news"&&/news/i.test(ch.category))||(activeTvFilter==="wrestling"&&/wrestling/i.test(ch.category+" "+ch.title))).forEach(ch=>{if(!groups.has(ch.category))groups.set(ch.category,[]);groups.get(ch.category).push(ch);});
- host.innerHTML=groups.size?[...groups.entries()].map(([category,items])=>'<section class="row-section tv-channel-section"><div class="row-title"><h2>'+escapeHTML(category)+'</h2><span class="row-hint">'+items.length+' SHACKS channels</span></div><div class="poster-row channel-grid">'+items.map((item,i)=>cardMarkup(item,i)).join("")+'</div></section>').join(""):'<p class="catalogue-empty">No SHACKS channels are available right now. Please try again shortly.</p>';
+ host.innerHTML=groups.size?[...groups.entries()].map(([category,items])=>'<section class="row-section tv-channel-section"><div class="row-title"><h2>'+escapeHTML(category)+'</h2><span class="row-hint">'+items.length+' SHACKS channels</span></div><div class="poster-row channel-grid">'+items.map((item,i)=>cardMarkup(item,i)).join("")+'</div></section>').join(""):'<p class="catalogue-empty">'+(activeTvFilter==="favourites"?"You have not saved any favourite channels yet. Tap ★ on a channel to save it.":"No SHACKS channels are available right now. Please try again shortly.")+'</p>';
  host.querySelectorAll(".poster-card").forEach(card=>{const fav=card.querySelector("[data-favourite]");if(fav)fav.addEventListener("click",event=>{event.stopPropagation();toggleLiveFavourite(fav.dataset.favourite);});const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=liveTvChannels.find(x=>itemKey(x)===key);if(item)playLiveChannel(item);};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.target.closest("[data-favourite]"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});});
  const status=$("liveTvCount");if(status)status.textContent=liveTvChannels.length+" channels supplied by UG SHACKS";
 }
@@ -234,12 +234,12 @@ function playLiveChannel(item){
  $("playerTitle").textContent=officialName;
  $("playerMessage").textContent="Connecting to UG SHACKS live feed…";
  $("downloadMovie").hidden=true;$("downloadMovie").removeAttribute("href");
- $("officialSourceLink").hidden=false;
- $("officialSourceLink").href="https://movie-api.shacks.tech/api/channels";
- $("officialSourceLink").textContent="UG SHACKS channel source ↗";
  $("playerModal").hidden=false;document.body.style.overflow="hidden";
  updateLivePlayerControls();
  playTitle({...item,title:officialName,streamUrl:item.playingurl,downloadUrl:""});
+ $("officialSourceLink").hidden=false;
+ $("officialSourceLink").href="https://movie-api.shacks.tech/api/channels";
+ $("officialSourceLink").textContent="UG SHACKS channel source ↗";
 }
 
 function playTitle(item){
