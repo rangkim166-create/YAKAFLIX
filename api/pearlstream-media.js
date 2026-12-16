@@ -24,7 +24,7 @@ function field(row, names) {
   return "";
 }
 function isFree(row, category) {
-  if (/premium|paid|subscription|vip|locked/i.test(category)) return false;
+  // Category labels are not paywalls; explicit row flags and positive prices are checked below.
   const freeKey = ["isFree", "is_free", "isfree", "free"].find(k => Object.prototype.hasOwnProperty.call(row || {}, k));
   if (freeKey) {
     const value = row[freeKey];
