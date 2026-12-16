@@ -7,8 +7,24 @@ let saved=JSON.parse(localStorage.getItem("yakaflix-list")||"[]");
 let watched=JSON.parse(localStorage.getItem("yaka-progress")||"{}");
 const yakaConnection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
 const savedDataMode=localStorage.getItem("yaka-data-mode")||"auto";
+// Capability detection stays on this device. We never run background workloads or mining.
+const yakaCpuCores=Number(navigator.hardwareConcurrency)||0;
+const yakaDeviceMemory=Number(navigator.deviceMemory)||0;
 function connectionIsSlow(){return !!(yakaConnection&&(yakaConnection.saveData||/^(slow-2g|2g)$/.test(yakaConnection.effectiveType||"")||(Number(yakaConnection.downlink)>0&&Number(yakaConnection.downlink)<0.8)||Number(yakaConnection.rtt)>900));}
-let lowDataMode=savedDataMode==="on"||(savedDataMode==="auto"&&connectionIsSlow());
+function deviceIsLimited(){return (yakaCpuCores>0&&yakaCpuCores<=4)||(yakaDeviceMemory>0&&yakaDeviceMemory<=3);}
+function deviceCapabilityLabel(){
+ const parts=[];
+ if(yakaCpuCores)parts.push(yakaCpuCores+" CPU cores");
+ if(yakaDeviceMemory)parts.push(yakaDeviceMemory+" GB memory");
+ if(yakaConnection?.effectiveType)parts.push(yakaConnection.effectiveType.toUpperCase()+" network");
+ return parts.length?parts.join(" · "):"Device capability details unavailable";
+}
+function autoLowResourceMode(){return connectionIsSlow()||deviceIsLimited();}
+let lowDataMode=savedDataMode==="on"||(savedDataMode==="auto"&&autoLowResourceMode());
+function updateDeviceNotice(){
+ const el=$("deviceCapabilityNotice");
+ if(el)el.textContent="Automatic device check: "+deviceCapabilityLabel()+". "+(autoLowResourceMode()?"YAKAFLIX is using lighter artwork and playback settings.":"YAKAFLIX is using standard playback settings.")+" No mining or background processing.";
+}
 function updateDataSaverUI(){
  document.body.classList.toggle("low-data-mode",lowDataMode);
  const button=$("yakaDataSaver");
@@ -25,7 +41,7 @@ function toggleDataSaver(){
  toast(lowDataMode?"Data Saver enabled · less artwork data":"Data Saver disabled · full artwork restored");
 }
 if(yakaConnection&&yakaConnection.addEventListener)yakaConnection.addEventListener("change",()=>{
- if((localStorage.getItem("yaka-data-mode")||"auto")==="auto"){lowDataMode=connectionIsSlow();updateDataSaverUI();}
+ if((localStorage.getItem("yaka-data-mode")||"auto")==="auto"){lowDataMode=autoLowResourceMode();updateDataSaverUI();}
 });
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2500)}
 function itemKey(item){return String(item.id||item.title)}
