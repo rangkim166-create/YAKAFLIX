@@ -12,7 +12,9 @@ let lowDataMode=savedDataMode==="on"||(savedDataMode==="auto"&&connectionIsSlow(
 function updateDataSaverUI(){
  document.body.classList.toggle("low-data-mode",lowDataMode);
  const button=$("yakaDataSaver");
- if(button){button.textContent=lowDataMode?"Data Saver: ON":"Data Saver: OFF";button.setAttribute("aria-pressed",String(lowDataMode));button.title=lowDataMode?"Poster artwork and cinematic backgrounds are reduced to save data. Tap to restore artwork.":"Tap to reduce image and background data use.";}
+ const state=$("dataSaverState");
+ if(button){button.setAttribute("aria-pressed",String(lowDataMode));button.title=lowDataMode?"Data Saver reduces video buffering and heavy visual effects.":"Data Saver is off; automatic network detection remains available.";}
+ if(state)state.textContent=lowDataMode?"On · low data":"Off · full quality";
  if(featuredItem)renderEditorialHero(featuredItem);
  if(catalogue.length)renderRows();
 }
@@ -32,7 +34,7 @@ function channelInitials(title){return String(title||"TV").replace(/[^a-z0-9 ]/g
 function cardMarkup(item,index,progress){
  const title=escapeHTML(item.title),isTV=item.type==="Live TV";
  if(!isTV&&!/^https:\/\//i.test(item.img||""))return "";
- const art=isTV?'<div class="channel-art">'+(!lowDataMode&&item.img?'<img class="channel-logo" src="'+escapeHTML(item.img)+'" alt="" loading="lazy" decoding="async" fetchpriority="low">':'')+'<span>'+escapeHTML(item.logoText||channelInitials(item.title))+'</span><small>UG SHACKS</small></div>':(lowDataMode?'<div class="poster-placeholder" aria-hidden="true">'+escapeHTML(channelInitials(item.title))+'</div>':'<img class="poster-image" src="'+escapeHTML(item.img||"")+'" alt="'+title+'" loading="lazy" decoding="async" fetchpriority="low">');
+ const art=isTV?'<div class="channel-art">'+(item.img?'<img class="channel-logo" src="'+escapeHTML(item.img)+'" alt="'+title+'" loading="lazy" decoding="async" fetchpriority="low">':'<span>'+escapeHTML(item.logoText||item.title)+'</span>')+'<small>UG SHACKS</small></div>':'<img class="poster-image" src="'+escapeHTML(item.img||"")+'" alt="'+title+'" loading="lazy" decoding="async" fetchpriority="low">';
  const details=isTV?([item.category,item.accessLabel].filter(Boolean).join(" · ")):[item.year,item.type,item.duration].filter(Boolean).map(escapeHTML).join(" · ");
  const vj=item.vj|| (item.cast?("VJ "+String(item.cast).replace(/^vj\s*/i,"")):"");
  const sub=[details,item.desc,vj,item.translationLabel,item.viewers].filter(Boolean).map(escapeHTML).join(" · ");
@@ -900,9 +902,11 @@ function updateAuthUI(){
   const signedIn=!!yakaUser;
   document.body.classList.toggle("members-locked",!signedIn);
   const memberGate=$("memberGate");if(memberGate)memberGate.hidden=signedIn;
-  $("loginBtn").textContent=signedIn?"Account":"Sign In";
+  $("loginBtn").textContent="Sign In";
+  $("loginBtn").hidden=signedIn;
   $("loginBtn").classList.toggle("signed-in",signedIn);
-  $("profileBtn").textContent=signedIn?(yakaUser.email||"Y").slice(0,1).toUpperCase():activeProfile[0];
+  $("profileBtn").hidden=!signedIn;
+  $("profileBtn").textContent=signedIn?(activeProfile[0]||"Y").toUpperCase():"Y";
   $("yakaAuthSwitch").hidden=signedIn;
   $("yakaAuthForm").hidden=signedIn;
   $("yakaSignOut").hidden=!signedIn;
