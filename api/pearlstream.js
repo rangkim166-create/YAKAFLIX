@@ -266,7 +266,8 @@ module.exports = async function handler(req, res) {
       free: item.freeRecords,
       playableOverHttps: item.httpsPlayable,
       httpMediaNeedsProxy: item.httpMedia,
-      metadataOnly: item.metadataOnly
+      metadataOnly: item.metadataOnly,
+      mediaHosts: item.mediaHosts
     })),
     unavailable,
     titles: allTitles.slice(0, limit),
