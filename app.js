@@ -17,7 +17,7 @@ function cardMarkup(item,index,progress){
  const vj=item.vj|| (item.cast?("VJ "+String(item.cast).replace(/^vj\s*/i,"")):"");
  const sub=[details,item.desc,vj,item.translationLabel,item.viewers].filter(Boolean).map(escapeHTML).join(" · ");
  const labels=(item.isFree?'<span class="content-badge free-badge">FREE</span>':"")+(item.translationLabel?'<span class="content-badge language-badge">'+escapeHTML(item.translationLabel)+'</span>':"");
- return '<article tabindex="0" role="button" class="poster-card vertical '+(isTV?"channel-card":"")+'" data-key="'+encodeURIComponent(itemKey(item))+'">'+art+labels+(isTV?'<span class="channel-state '+(item.enabled?"has-source":"no-source")+'">'+(item.enabled?"SHACKS FEED":"OFFLINE")+'</span>':'<button class="poster-play" aria-label="More about '+title+'">▶</button>')+'<div class="poster-name">'+title+'</div><p class="poster-sub">'+sub+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+Math.max(0,Math.min(100,Number(progress)||0))+'%"></span></div>':'')+'</article>';
+ return '<article tabindex="0" role="button" class="poster-card vertical '+(isTV?"channel-card":"")+'" data-key="'+encodeURIComponent(itemKey(item))+'">'+art+labels+(isTV?'<button type="button" class="channel-fav '+(liveTvFavorites.includes(item.id)?"is-favourite":"")+'" data-favourite="'+escapeHTML(item.id)+'" aria-label="Toggle favourite channel" aria-pressed="'+String(liveTvFavorites.includes(item.id))+'">★</button><span class="channel-state '+(item.enabled?"has-source":"no-source")+'">'+(item.enabled?"SHACKS FEED":"OFFLINE")+'</span>':'<button class="poster-play" aria-label="More about '+title+'">▶</button>')+'<div class="poster-name">'+title+'</div><p class="poster-sub">'+sub+'</p>'+(progress?'<div class="poster-progress"><span style="width:'+Math.max(0,Math.min(100,Number(progress)||0))+'%"></span></div>':'')+'</article>';
 }
 function bindCards(container){container.querySelectorAll(".poster-card").forEach(card=>{const poster=card.querySelector("img.poster-image");if(poster&&card.classList.contains("poster-card")&&!card.classList.contains("channel-card"))poster.addEventListener("error",()=>card.remove(),{once:true});const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=catalogue.find(x=>itemKey(x)===key)||ugandaTvChannels.find(x=>itemKey(x)===key)||internationalTvChannels.find(x=>itemKey(x)===key)||kidsZoneItems.find(x=>itemKey(x)===key)||catalogue.find(x=>x.title===key);if(item&&item.type==="Live TV"){playLiveChannel(item);return;}if(item&&item.officialUrl){window.open(item.officialUrl,"_blank","noopener");return;}openDetails(item)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
 let liveTvChannels=[];
@@ -29,11 +29,24 @@ let currentLiveChannelId="";
 function renderLiveTv(){
  const host=$("liveTvChannelsRows");if(!host)return;
  const groups=new Map();
- liveTvChannels.filter(ch=>activeTvFilter==="all"||(activeTvFilter==="uganda"&&/uganda/i.test(ch.category))||(activeTvFilter==="sports"&&/sport|football|league|combat|event/i.test(ch.category+" "+ch.title))||(activeTvFilter==="news"&&/news/i.test(ch.category))||(activeTvFilter==="wrestling"&&/wrestling/i.test(ch.category+" "+ch.title))).forEach(ch=>{if(!groups.has(ch.category))groups.set(ch.category,[]);groups.get(ch.category).push(ch);});
+ liveTvChannels.filter(ch=>activeTvFilter==="all"||(activeTvFilter==="favourites"&&liveTvFavorites.includes(ch.id))||(activeTvFilter==="uganda"&&/uganda/i.test(ch.category))||(activeTvFilter==="sports"&&/sport|football|league|combat|event/i.test(ch.category+" "+ch.title))||(activeTvFilter==="news"&&/news/i.test(ch.category))||(activeTvFilter==="wrestling"&&/wrestling/i.test(ch.category+" "+ch.title))).forEach(ch=>{if(!groups.has(ch.category))groups.set(ch.category,[]);groups.get(ch.category).push(ch);});
  host.innerHTML=groups.size?[...groups.entries()].map(([category,items])=>'<section class="row-section tv-channel-section"><div class="row-title"><h2>'+escapeHTML(category)+'</h2><span class="row-hint">'+items.length+' SHACKS channels</span></div><div class="poster-row channel-grid">'+items.map((item,i)=>cardMarkup(item,i)).join("")+'</div></section>').join(""):'<p class="catalogue-empty">No SHACKS channels are available right now. Please try again shortly.</p>';
- host.querySelectorAll(".poster-card").forEach(card=>{const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=liveTvChannels.find(x=>itemKey(x)===key);if(item)playLiveChannel(item);};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});});
+ host.querySelectorAll(".poster-card").forEach(card=>{const fav=card.querySelector("[data-favourite]");if(fav)fav.addEventListener("click",event=>{event.stopPropagation();toggleLiveFavourite(fav.dataset.favourite);});const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=liveTvChannels.find(x=>itemKey(x)===key);if(item)playLiveChannel(item);};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});});
  const status=$("liveTvCount");if(status)status.textContent=liveTvChannels.length+" channels supplied by UG SHACKS";
 }
+function toggleLiveFavourite(id){
+ if(!id)return;
+ liveTvFavorites=liveTvFavorites.includes(id)?liveTvFavorites.filter(x=>x!==id):[...liveTvFavorites,id];
+ try{localStorage.setItem("yaka-live-favorites",JSON.stringify(liveTvFavorites));}catch{}
+ renderLiveTv();if(currentLiveChannelId===id)updateLivePlayerControls();
+}
+function updateLivePlayerControls(){
+ const item=liveTvChannels.find(ch=>ch.id===currentLiveChannelId),meta=$("livePlayerMeta"),fav=$("livePlayerFavourite");
+ if(meta)meta.textContent=item?[item.category,item.currentShow?"Now: "+item.currentShow:"",item.resolution,item.bitrate].filter(Boolean).join(" · "):"";
+ if(fav){fav.hidden=!item;fav.textContent=item&&liveTvFavorites.includes(item.id)?"★ Saved":"☆ Add to favourites";fav.setAttribute("aria-pressed",String(Boolean(item&&liveTvFavorites.includes(item.id))));}
+ const nav=$("liveChannelNav");if(nav)nav.hidden=!item;
+}
+function tuneLiveChannel(direction){if(!liveTvChannels.length)return;const index=liveTvChannels.findIndex(ch=>ch.id===currentLiveChannelId);const next=liveTvChannels[(Math.max(0,index)+direction+liveTvChannels.length)%liveTvChannels.length];if(next)playLiveChannel(next);}
 function renderUgandaTv(){const row=$("ugandaTvRow");if(!row)return;row.innerHTML=ugandaTvChannels.map((item,i)=>cardMarkup(item,i)).join("");bindCards(row);}
 function renderInternationalTv(){const row=$("internationalTvRow");if(!row)return;row.innerHTML=internationalTvChannels.map((item,i)=>cardMarkup(item,i)).join("");bindCards(row);}
 async function loadShacksChannels(){
@@ -216,6 +229,7 @@ function requireYakaMember(){
 }
 function playLiveChannel(item){
  if(!requireYakaMember()||!item||!item.enabled||!item.playingurl)return;
+ currentLiveChannelId=item.id;
  const officialName=item.name||item.title||"Live TV";
  $("playerTitle").textContent=officialName;
  $("playerMessage").textContent="Connecting to UG SHACKS live feed…";
@@ -224,6 +238,7 @@ function playLiveChannel(item){
  $("officialSourceLink").href="https://movie-api.shacks.tech/api/channels";
  $("officialSourceLink").textContent="UG SHACKS channel source ↗";
  $("playerModal").hidden=false;document.body.style.overflow="hidden";
+ updateLivePlayerControls();
  playTitle({...item,title:officialName,streamUrl:item.playingurl,downloadUrl:""});
 }
 
@@ -284,7 +299,7 @@ function playTitle(item){
    video.play().catch(()=>{message.textContent="Tap Play to start the authorised stream.";});
  }
 }
-function closePlayer(){resetYakaVideo();const live=$("liveTvPlayer");live.src="about:blank";live.hidden=true;const notice=$("livePlayerNotice");if(notice)notice.hidden=true;const yt=$("youtubePlayer");yt.src="about:blank";yt.hidden=true;$("videoPlayer").hidden=false;$("playerModal").hidden=true;document.body.style.overflow=""}
+function closePlayer(){currentLiveChannelId="";updateLivePlayerControls();resetYakaVideo();const live=$("liveTvPlayer");live.src="about:blank";live.hidden=true;const notice=$("livePlayerNotice");if(notice)notice.hidden=true;const yt=$("youtubePlayer");yt.src="about:blank";yt.hidden=true;$("videoPlayer").hidden=false;$("playerModal").hidden=true;document.body.style.overflow=""}
 function showDetailPanel(name){
  const tabs=[...document.querySelectorAll(".detail-tab")],panels=[...document.querySelectorAll(".detail-panel")];
  tabs.forEach(tab=>{const active=tab.dataset.panel==="panel"+name;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});
@@ -444,6 +459,8 @@ async function openDetails(item){
 }
 function closeDetails(){$("detailModal").hidden=true;document.body.style.overflow=""}
 function search(){Object.keys(cataloguePages).forEach(key=>cataloguePages[key]=1);renderRows();}
+$("livePrevBtn").onclick=()=>tuneLiveChannel(-1);$("liveNextBtn").onclick=()=>tuneLiveChannel(1);$("livePlayerFavourite").onclick=()=>{if(currentLiveChannelId)toggleLiveFavourite(currentLiveChannelId);};
+$("refreshLiveTv").onclick=()=>loadShacksChannels(true);
 $("closeModal").onclick=closeDetails;$("closePlayer").onclick=closePlayer;$("playerModal").addEventListener("click",e=>{if(e.target===$("playerModal"))closePlayer()});$("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))closeDetails()});document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePlayer();closeDetails();$("profileMenu").hidden=true;$("searchBar").hidden=true}});
 $("addList").onclick=()=>{if(!selected)return;const key=itemKey(selected);if(saved.includes(key)||saved.includes(selected.title)){saved=saved.filter(x=>x!==key&&x!==selected.title);toast("Removed from My List")}else{saved.push(key);toast("Added to My List")}localStorage.setItem("yakaflix-list",JSON.stringify(saved));$("addList").textContent=saved.includes(key)?"✓":"＋";renderSaved()};
 $("searchToggle").onclick=()=>{$("searchBar").hidden=!$("searchBar").hidden;if(!$("searchBar").hidden)$("searchInput").focus()};
