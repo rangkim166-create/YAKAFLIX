@@ -820,7 +820,7 @@ $("accountSignOut").onclick=async()=>{
 };
 $("loginBtn").onclick=()=>toast("Sign-in and account creation will be connected with Supabase.");
 $("heroPlay").onclick=()=>{if(featuredItem)openDetails(featuredItem);else toast("The catalogue is still loading. Please try again.");};
-$("modalPlay").onclick=()=>playTitle(selected);
+$("modalPlay").onclick=async()=>{if(selected?.source!=="PearlPix"){playTitle(selected);return;}const button=$("modalPlay"),label=button.querySelector("span");button.disabled=true;if(label)label.textContent="Preparing…";try{const playable=await resolvePearlPixMovie(selected);selected=playable;playTitle(playable);}catch(error){$("modalPlaybackNote").textContent=error.message;toast(error.message);}finally{button.disabled=false;if(label)label.textContent="Play";}};
 $("heroInfo").onclick=()=>{if(featuredItem)openDetails(featuredItem);else location.hash="#movies";};
 $("genreChips").querySelectorAll("[data-genre]").forEach(b=>b.onclick=()=>{activeGenre=b.dataset.genre;Object.keys(cataloguePages).forEach(key=>cataloguePages[key]=1);$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x===b));renderRows()});
 $("clearGenre").onclick=()=>{$("searchInput").value="";activeGenre="All";Object.keys(cataloguePages).forEach(key=>cataloguePages[key]=1);$("genreChips").querySelectorAll(".genre-chip").forEach(x=>x.classList.toggle("active",x.dataset.genre==="All"));renderRows()};
@@ -934,6 +934,81 @@ function updateAuthUI(){
   $("accountManage").textContent=signedIn?"Account settings":"Sign in / Create account";
   $("profileBtn").setAttribute("aria-label",signedIn?"Open account menu":"Sign in or create account");
 }
+
+function pearlPixRows(payload){
+ if(Array.isArray(payload))return payload;
+ if(!payload||typeof payload!=="object")return [];
+ for(const key of ["movies","items","results","titles","data","records"]){
+  const value=payload[key];
+  if(Array.isArray(value))return value;
+  if(value&&typeof value==="object"){const rows=pearlPixRows(value);if(rows.length)return rows;}
+ }
+ return [];
+}
+function pearlPixText(value,max=500){
+ if(typeof value==="string"||typeof value==="number")return String(value).replace(/<[^>]*>/g," ").replace(/\\s+/g," ").trim().slice(0,max);
+ return "";
+}
+function pearlPixPoster(row){
+ for(const key of ["poster","poster_url","posterUrl","image","image_url","imageUrl","thumbnail","cover","backdrop"]){
+  const value=pearlPixText(row?.[key],1000);
+  try{const url=new URL(value);if(url.protocol==="https:")return url.href;}catch{}
+ }
+ return "";
+}
+function pearlPixId(row){return pearlPixText(row?.id||row?.movie_id||row?.movieId||row?.slug||row?.code,100);}
+async function loadPearlPixCatalogue(){
+ const status=$("freeMoviesStatus");
+ try{
+  if(status)status.textContent="Connecting to PearlPix movies…";
+  const response=await fetch("/api/pearlpix?resource=movies&page=1&limit=60",{headers:{Accept:"application/json"}});
+  const payload=await response.json();
+  if(!response.ok)throw new Error(payload.detail||payload.error||"HTTP "+response.status);
+  const rows=pearlPixRows(payload);
+  const mapped=rows.map(row=>{
+   const id=pearlPixId(row),title=pearlPixText(row?.title||row?.name,180),img=pearlPixPoster(row);
+   if(!id||!title)return null;
+   const vj=pearlPixText(row?.vj||row?.vj_name||row?.translator,80);
+   const genre=pearlPixText(row?.genre||row?.category||row?.genre_name,100)||"PearlPix";
+   return {id:"pearlpix-"+id,providerId:id,title,year:pearlPixText(row?.year||row?.release_year,12),
+    genre,type:"Movie",desc:pearlPixText(row?.description||row?.synopsis||row?.plot,650),
+    img,cast:vj,translationLabel:vj?"VJ TRANSLATED":"NOT TRANSLATED",
+    duration:pearlPixText(row?.duration,40),quality:pearlPixText(row?.quality,40),
+    size:pearlPixText(row?.size,40),source:"PearlPix",sourceKind:"movies",
+    isFree:row?.is_free===true||row?.isFree===true||row?.free===true,
+    streamUrl:"",group:["trending","movies","pearlpix"]};
+  }).filter(item=>item&&item.img);
+  const retained=catalogue.filter(item=>item.source!=="PearlPix"),seen=new Set(retained.map(item=>String(item.id||item.title).toLowerCase()));
+  const unique=mapped.filter(item=>{const key=item.id.toLowerCase();if(seen.has(key))return false;seen.add(key);return true;});
+  catalogue.splice(0,catalogue.length,...retained,...unique);
+  renderRows();
+  if(status)status.textContent=unique.length+" PearlPix movies loaded · playback resolves when you press Play";
+ }catch(error){
+  if(status)status.textContent="PearlPix movies unavailable · "+error.message;
+  console.warn("PearlPix catalogue:",error);
+ }
+}
+async function resolvePearlPixMovie(item){
+ const response=await fetch("/api/pearlpix?resource=movie-stream&id="+encodeURIComponent(item.providerId),{headers:{Accept:"application/json"}});
+ const payload=await response.json();
+ if(!response.ok)throw new Error(payload.detail||payload.error||"Could not resolve this movie");
+ const findUrl=(value,depth=0)=>{
+  if(depth>5||!value)return "";
+  if(typeof value==="string"){try{const u=new URL(value);return u.protocol==="https:"?u.href:"";}catch{return "";}}
+  if(Array.isArray(value)){for(const entry of value){const found=findUrl(entry,depth+1);if(found)return found;}return "";}
+  if(typeof value==="object"){
+   for(const key of ["stream_url","streamUrl","playback_url","playbackUrl","video_url","videoUrl","url","src","hls","file"]){
+    if(value[key]){const found=findUrl(value[key],depth+1);if(found)return found;}
+   }
+   for(const key of ["data","stream","playback","result","media","sources","links"]){if(value[key]){const found=findUrl(value[key],depth+1);if(found)return found;}}
+  }
+  return "";
+ };
+ const streamUrl=findUrl(payload);
+ if(!streamUrl)throw new Error("PearlPix did not return a secure playable URL for this movie");
+ return {...item,streamUrl,downloadUrl:""};
+}
+
 async function loadUGShacksCatalogue(){
   const status=$("ugShacksStatus");
   try{
@@ -1086,6 +1161,7 @@ async function initYakaSupabase(){
 }
 initYakaSupabase();
 loadUGShacksCatalogue();
+loadPearlPixCatalogue();
 loadFreeSource("movies");
 
 
