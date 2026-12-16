@@ -25,14 +25,19 @@ const ugandaTvChannels=liveTvChannels.filter(ch=>ch.category==="Uganda TV");
 const internationalTvChannels=liveTvChannels.filter(ch=>ch.category!=="Uganda TV");
 const zeeWorldChannel={id:"zee-world-official-youtube",name:"Zee World · Official YouTube",title:"Zee World · Official YouTube",category:"International Entertainment",type:"Live TV",enabled:true,img:"https://www.zeeafrica.tv/favicon.ico",youtubeChannelId:"UCdxk_T-82-s_J4ChPpw2sdg",desc:"Official Zee World Africa YouTube live player. A continuous broadcast appears only when the official channel is live and allows embedding.",year:"Official channel",duration:"YouTube",playingurl:"",group:["live","international-entertainment"],source:"Zee World Africa · Official YouTube"};
 internationalTvChannels.push(zeeWorldChannel);
+const officialSportsChannels=[
+ {id:"supersport-official-youtube",name:"SuperSport · Official YouTube",title:"SuperSport · Official YouTube",category:"Official Sports",type:"Live TV",enabled:true,img:"https://www.youtube.com/s/desktop/7b1f4f5a/img/favicon_144x144.png",youtubeChannelId:"UCZH6G3Z5XINU6r92QN1l5Lw",desc:"Official SuperSport YouTube channel for sports coverage, interviews, analysis and highlights. A live broadcast appears only when SuperSport is actively streaming and embedding is enabled.",year:"Official channel",duration:"YouTube",playingurl:"",group:["live","official-sports"],source:"SuperSport · Official YouTube"},
+ {id:"premier-league-official-youtube",name:"Premier League · Official YouTube",title:"Premier League · Official YouTube",category:"Official Sports",type:"Live TV",enabled:true,img:"https://www.premierleague.com/resources/rebrand/v7.156.0/i/elements/pl-main-logo.png",youtubeChannelId:"UCG5qGWdu8nIRZqJ_GgDwQ-w",desc:"Official Premier League YouTube channel for goals, highlights, match reviews and features. Full live league matches are not promised here; live broadcast rights in Sub-Saharan Africa belong to SuperSport.",year:"Official channel",duration:"YouTube",playingurl:"",group:["live","official-sports"],source:"Premier League · Official YouTube"}
+];
+internationalTvChannels.push(...officialSportsChannels);
 let activeTvFilter="all";
 function renderLiveTv(){
  const host=$("liveTvChannelsRows");if(!host)return;
  const groups=new Map();
- [...liveTvChannels,zeeWorldChannel].filter(ch=>activeTvFilter==="all"||(activeTvFilter==="uganda"&&ch.category==="Uganda TV")||(activeTvFilter==="sports"&&/sport|football|league|combat/i.test(ch.category))||(activeTvFilter==="news"&&ch.category==="World News")||(activeTvFilter==="wrestling"&&/wrestling/i.test(ch.category))).forEach(ch=>{if(!groups.has(ch.category))groups.set(ch.category,[]);groups.get(ch.category).push(ch);});
+ [...liveTvChannels,zeeWorldChannel,...officialSportsChannels].filter(ch=>activeTvFilter==="all"||(activeTvFilter==="uganda"&&ch.category==="Uganda TV")||(activeTvFilter==="sports"&&/sport|football|league|combat/i.test(ch.category))||(activeTvFilter==="news"&&ch.category==="World News")||(activeTvFilter==="wrestling"&&/wrestling/i.test(ch.category))).forEach(ch=>{if(!groups.has(ch.category))groups.set(ch.category,[]);groups.get(ch.category).push(ch);});
  host.innerHTML=[...groups.entries()].map(([category,items])=>'<section class="row-section tv-channel-section"><div class="row-title"><h2>'+escapeHTML(category)+'</h2><span class="row-hint">'+items.length+' channels</span></div><div class="poster-row channel-grid">'+items.map((item,i)=>cardMarkup(item,i)).join("")+'</div></section>').join("");
- host.querySelectorAll(".poster-card").forEach(card=>{const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=[...liveTvChannels,zeeWorldChannel].find(x=>itemKey(x)===key);if(item)playLiveChannel(item);};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});});
- const status=$("liveTvCount");if(status)status.textContent=(liveTvChannels.length+1)+" channels · includes official YouTube option";
+ host.querySelectorAll(".poster-card").forEach(card=>{const open=()=>{let key=card.dataset.key;try{key=decodeURIComponent(key)}catch{};const item=[...liveTvChannels,zeeWorldChannel,...officialSportsChannels].find(x=>itemKey(x)===key);if(item)playLiveChannel(item);};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});});
+ const status=$("liveTvCount");if(status)status.textContent=(liveTvChannels.length+1+officialSportsChannels.length)+" channels · includes official YouTube options";
 }
 function renderUgandaTv(){const row=$("ugandaTvRow");if(!row)return;row.innerHTML=ugandaTvChannels.map((item,i)=>cardMarkup(item,i)).join("");bindCards(row);}
 function renderInternationalTv(){const row=$("internationalTvRow");if(!row)return;row.innerHTML=internationalTvChannels.map((item,i)=>cardMarkup(item,i)).join("");bindCards(row);}
@@ -186,8 +191,9 @@ function playLiveChannel(item){
    video.hidden=true;youtube.hidden=false;live.hidden=true;live.src="about:blank";
    if(notice)notice.hidden=true;
    youtube.src="https://www.youtube-nocookie.com/embed/live_stream?channel="+encodeURIComponent(item.youtubeChannelId)+"&autoplay=1";
-   $("playerTitle").textContent="Zee World · Official YouTube";
-   $("playerMessage").textContent="Connecting to the official Zee World Africa YouTube live broadcast. This plays only while Zee World has an active, embeddable live stream; if none is available, check back later.";
+   const officialName=item.name||item.title||"Official YouTube";
+   $("playerTitle").textContent=officialName;
+   $("playerMessage").textContent="Opening the official "+officialName+" YouTube live player. It plays only when that channel has an active, embeddable live broadcast. If no live broadcast is available, the official channel may still publish highlights and other videos.";
    $("downloadMovie").hidden=true;$("downloadMovie").removeAttribute("href");
    $("playerModal").hidden=false;document.body.style.overflow="hidden";
    return;
