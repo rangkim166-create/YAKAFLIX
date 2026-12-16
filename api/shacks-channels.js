@@ -20,7 +20,7 @@ module.exports = async function handler(req, res) {
     const raw = Array.isArray(payload) ? payload : (Array.isArray(payload.channels) ? payload.channels : []);
     const channels = [...new Map(raw.map(row => {
       const id = text(row?.id, 30);
-      if (!/^ch-\\d+$/.test(id)) return null;
+      if (!/^ch-\d+$/.test(id)) return null;
       const name = text(row.name || row.title, 100);
       if (!name) return null;
       return [id, {
