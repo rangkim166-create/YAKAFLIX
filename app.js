@@ -10,6 +10,7 @@ const savedDataMode=localStorage.getItem("yaka-data-mode")||"auto";
 // Capability detection stays on this device. We never run background workloads or mining.
 const yakaCpuCores=Number(navigator.hardwareConcurrency)||0;
 const yakaDeviceMemory=Number(navigator.deviceMemory)||0;
+let deviceNoticeTimer=null;
 function connectionIsSlow(){return !!(yakaConnection&&(yakaConnection.saveData||/^(slow-2g|2g)$/.test(yakaConnection.effectiveType||"")||(Number(yakaConnection.downlink)>0&&Number(yakaConnection.downlink)<0.8)||Number(yakaConnection.rtt)>900));}
 function deviceIsLimited(){return (yakaCpuCores>0&&yakaCpuCores<=4)||(yakaDeviceMemory>0&&yakaDeviceMemory<=3);}
 function deviceCapabilityLabel(){
@@ -23,7 +24,11 @@ function autoLowResourceMode(){return connectionIsSlow()||deviceIsLimited();}
 let lowDataMode=savedDataMode==="on"||autoLowResourceMode();
 function updateDeviceNotice(){
  const el=$("deviceCapabilityNotice");
- if(el)el.textContent="Automatic device check: "+deviceCapabilityLabel()+". "+(autoLowResourceMode()?"YAKAFLIX is using lighter artwork and playback settings.":"YAKAFLIX is using standard playback settings.")+" No mining or background processing.";
+ if(!el)return;
+ el.textContent="Automatic device check complete. "+(autoLowResourceMode()?"YAKAFLIX has enabled lighter playback for this device or connection.":"YAKAFLIX is ready with standard playback settings.")+" No mining or background processing.";
+ el.classList.add("is-visible");
+ clearTimeout(deviceNoticeTimer);
+ deviceNoticeTimer=setTimeout(()=>el.classList.remove("is-visible"),6500);
 }
 function updateDataSaverUI(){
  document.body.classList.toggle("low-data-mode",lowDataMode);
