@@ -1006,7 +1006,7 @@ async function loadPearlStreamCatalogue(){
     img:row.poster||"",group:isLive?["live-tv","pearlstream"]:["trending",isSeries?"series":"movies","pearlstream"],
     duration:row.duration||"",cast:row.vj||"",translationLabel:row.vj?"VJ TRANSLATED":"NOT TRANSLATED",
     isFree:true,sourceKind:isLive?"live":(isSeries?"series":"movies"),source:"Pearl Stream Uganda",
-    enabled:isLive&&!!streamUrl,playingurl:isLive?streamUrl:"",streamUrl:streamUrl||(row.playbackStatus==="http-media-needs-proxy"&&row.providerId?"/api/pearlstream-media?id="+encodeURIComponent(row.providerId):""),downloadUrl:"",providerId:row.providerId||"",
+    enabled:isLive&&!!streamUrl,playingurl:isLive?streamUrl:"",streamUrl:streamUrl||(row.playbackStatus==="http-media-needs-proxy"&&row.providerId?"/api/pearlstream-media?id="+encodeURIComponent(row.providerId)+"&category="+encodeURIComponent(providerCategory):""),downloadUrl:"",providerId:row.providerId||"",
     quality:row.quality||"",size:row.size||"",accessLabel:"FREE · NON-PREMIUM CATEGORY"};
   }).filter(Boolean);
   const retained=catalogue.filter(item=>item.source!=="Pearl Stream Uganda"),seen=new Set(retained.map(item=>String(item.id||item.title).toLowerCase()));
