@@ -482,7 +482,7 @@ async function openDetails(item){
  const playbackNote=$("modalPlaybackNote");
  if(playbackNote)playbackNote.textContent=item.source==="PearlPix"&&item.accessLabel!=="FREE"
    ?(item.accessLabel==="PAID"?"This title requires its authorised access. YAKAFLIX cannot bypass access restrictions.":"YAKAFLIX has not confirmed free access for this title.")
-   :(item.streamUrl?"This title is ready to play inside YAKAFLIX.":YAKAFLIX has not received a playable stream for this title.);
+   :(item.streamUrl?"This title is ready to play inside YAKAFLIX.":"YAKAFLIX has not received a playable stream for this title.");
  $("modalDescription").textContent=(item.desc||"Loading title information…")+(item.cast?" VJ: "+item.cast+".":"");
  const sourceLink=$("modalSource");
  if(sourceLink){
