@@ -961,7 +961,7 @@ async function loadPearlPixCatalogue(){
  const status=$("freeMoviesStatus");
  try{
   if(status)status.textContent="Connecting to PearlPix movies…";
-  const response=await fetch("/api/pearlpix?resource=movies&page=1&limit=60",{headers:{Accept:"application/json"}});
+  const response=await fetch("/api/pearlpix?resource=movies&page=1&per_page=60",{headers:{Accept:"application/json"}});
   const payload=await response.json();
   if(!response.ok)throw new Error(payload.detail||payload.error||"HTTP "+response.status);
   const rows=pearlPixRows(payload);
