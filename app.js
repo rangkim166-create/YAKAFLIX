@@ -1224,38 +1224,59 @@ async function loadFreeSource(kind){
 }
 async function initYakaSupabase(){
   buildAuthDialog();
+
+  // Wire the welcome gate immediately. Do not wait for Supabase/network startup:
+  // a slow getSession() must never leave the checked consent buttons disabled.
+  const supportAck=$("supportNoticeAck");
+  const signInButton=$("memberSignIn");
+  const signUpButton=$("memberSignUp");
+  const authDialog=$("yakaAuthDialog");
+  const openMemberAuth=(signup)=>{
+    authDialog.hidden=false;
+    if(signup){
+      const sw=$("yakaAuthSwitch");
+      if(sw&&$("authHeading").textContent==="Welcome back")sw.click();
+    }
+    document.body.style.overflow="hidden";
+    $("yakaAuthFeedback").textContent="";
+    const firstInput=authDialog.querySelector("input");
+    if(firstInput)firstInput.focus();
+  };
+  const syncSupportAck=()=>{
+    const accepted=!!supportAck?.checked;
+    if(signInButton)signInButton.disabled=!accepted;
+    if(signUpButton)signUpButton.disabled=!accepted;
+  };
+  if(supportAck){
+    supportAck.addEventListener("change",syncSupportAck);
+    syncSupportAck();
+  }
+  if(signInButton)signInButton.onclick=()=>{if(supportAck&&!supportAck.checked)return;openMemberAuth(false);};
+  if(signUpButton)signUpButton.onclick=()=>{if(supportAck&&!supportAck.checked)return;openMemberAuth(true);};
+  $("loginBtn").onclick=()=>openMemberAuth(false);
+
   if(!window.supabase||!window.supabase.createClient){
-    $("loginBtn").onclick=()=>toast("Could not load the secure sign-in service. Refresh and try again.");
+    $("yakaAuthFeedback").textContent="Secure sign-in is unavailable right now. Please refresh and try again.";
     return;
   }
-  yakaSupabase=window.supabase.createClient(YAKA_SUPABASE_URL,YAKA_SUPABASE_PUBLISHABLE_KEY);
-  const {data,error}=await yakaSupabase.auth.getSession();
-  if(error)console.warn("YAKAFLIX session:",error.message);
-  yakaUser=data?.session?.user||null;
-  updateAuthUI();
-  if(yakaUser)await ensureYakaProfile();
-  yakaSupabase.auth.onAuthStateChange((_event,session)=>{
-    yakaUser=session?.user||null;
+
+  try{
+    yakaSupabase=window.supabase.createClient(YAKA_SUPABASE_URL,YAKA_SUPABASE_PUBLISHABLE_KEY);
+    // Subscribe before reading the initial session so slow storage/network work
+    // cannot delay the welcome gate or miss a sign-in transition.
+    yakaSupabase.auth.onAuthStateChange((_event,session)=>{
+      yakaUser=session?.user||null;
+      updateAuthUI();
+    });
+    const {data,error}=await yakaSupabase.auth.getSession();
+    if(error)console.warn("YAKAFLIX session:",error.message);
+    yakaUser=data?.session?.user||yakaUser||null;
     updateAuthUI();
-  });
-  const openMemberAuth=(signup)=>{
-    $("yakaAuthDialog").hidden=false;
-    if(signup){const sw=$("yakaAuthSwitch");if(sw&&$("authHeading").textContent==="Welcome back")sw.click();}
-    document.body.style.overflow="hidden";
-    $("yakaAuthFeedback").textContent="";
-    $("yakaAuthDialog").querySelector("input").focus();
-  };
-  const supportAck=$("supportNoticeAck");
-  const syncSupportAck=()=>{const accepted=!!supportAck?.checked;$("memberSignIn").disabled=!accepted;$("memberSignUp").disabled=!accepted;};
-  if(supportAck){supportAck.addEventListener("change",syncSupportAck);syncSupportAck();}
-  $("memberSignIn").onclick=()=>{if(supportAck&&!supportAck.checked)return;openMemberAuth(false);};
-  $("memberSignUp").onclick=()=>{if(supportAck&&!supportAck.checked)return;openMemberAuth(true);};
-  $("loginBtn").onclick=()=>{
-    $("yakaAuthDialog").hidden=false;
-    document.body.style.overflow="hidden";
-    $("yakaAuthFeedback").textContent="";
-    $("yakaAuthDialog").querySelector("input").focus();
-  };
+    if(yakaUser)await ensureYakaProfile();
+  }catch(error){
+    console.warn("YAKAFLIX authentication initialisation:",error);
+    $("yakaAuthFeedback").textContent="Sign-in is taking longer than expected. Please try again.";
+  }
 }
 initYakaSupabase();
 // YAKAFLIX approved movie providers: UG SHACKS + Pearl Stream Uganda only.
