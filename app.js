@@ -311,7 +311,7 @@ function playLiveChannel(item){
  currentLiveChannelId=item.id;
  const officialName=item.name||item.title||"Live TV";
  $("playerTitle").textContent=officialName;
- $("playerMessage").textContent="Connecting to "+(item.source||"live TV")+" feed…";
+ $("playerMessage").textContent="Connecting to YAKAFLIX live TV…";
  $("downloadMovie").hidden=true;$("downloadMovie").removeAttribute("href");
  $("playerModal").hidden=false;document.body.style.overflow="hidden";
  updateLivePlayerControls();
@@ -466,7 +466,7 @@ async function openDetails(item){
  const playbackNote=$("modalPlaybackNote");
  if(playbackNote)playbackNote.textContent=item.source==="PearlPix"&&item.accessLabel!=="FREE"
    ?(item.accessLabel==="PAID"?"This title requires its authorised access. YAKAFLIX cannot bypass access restrictions.":"YAKAFLIX has not confirmed free access for this title.")
-   :(item.streamUrl?("This "+(item.source||"provider")+" title is ready to play inside YAKAFLIX."):YAKAFLIX has not received a playable stream for this title.);
+   :(item.streamUrl?"This title is ready to play inside YAKAFLIX.":YAKAFLIX has not received a playable stream for this title.);
  $("modalDescription").textContent=(item.desc||"Loading title information…")+(item.cast?" VJ: "+item.cast+".":"");
  const sourceLink=$("modalSource");
  if(sourceLink){
@@ -1121,7 +1121,7 @@ async function loadUGShacksCatalogue(){
     }));
     renderEditorialHero(catalogue.find(x=>x.type==="Movie"&&x.img)||catalogue[0]);
     renderRows();
-    if(status)status.textContent=catalogue.length+" YAKAFLIX titles ready · "+rows.length+" provider records";
+    if(status)status.textContent=catalogue.length+" YAKAFLIX titles ready";
     if(status)status.title=payload.note||"";
   }catch(error){
     console.warn("YAKAFLIX catalogue:",error);
@@ -1219,7 +1219,7 @@ async function loadFreeSource(kind){
   const seen=new Set(catalogue.map(x=>x.id));
   rows.forEach(item=>{if(kind==="movies"){item.isFree=true;item.translationLabel="NOT TRANSLATED";item.year=item.language||"Language not listed";item.desc+=item.language?" Audio language: "+item.language+". No VJ translation is listed in this source.":" Audio language and translation status are not confirmed by the source.";}if(!seen.has(item.id)){catalogue.push(item);seen.add(item.id)}});
   renderRows();
-  if(status)status.textContent=rows.length+" "+(kind==="live"?"channels":"films")+" · "+payload.source;
+  if(status)status.textContent=rows.length+" YAKAFLIX "+(kind==="live"?"channels":"films")+" ready";
  }catch(error){if(status)status.textContent="Source unavailable · "+error.message;console.warn("Free source",kind,error)}
 }
 async function initYakaSupabase(){
