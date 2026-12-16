@@ -1249,6 +1249,7 @@ async function initYakaSupabase(){
   // Wire the welcome gate immediately. Do not wait for Supabase/network startup:
   // a slow getSession() must never leave the checked consent buttons disabled.
   const supportAck=$("supportNoticeAck");
+  const supportNotice=$("supportNotice");
   const signInButton=$("memberSignIn");
   const signUpButton=$("memberSignUp");
   const authDialog=$("yakaAuthDialog");
@@ -1265,6 +1266,7 @@ async function initYakaSupabase(){
   };
   const syncSupportAck=()=>{
     const accepted=!!supportAck?.checked;
+    if(supportNotice&&accepted)supportNotice.hidden=true;
     if(signInButton)signInButton.disabled=!accepted;
     if(signUpButton)signUpButton.disabled=!accepted;
   };
