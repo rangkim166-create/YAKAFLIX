@@ -1305,3 +1305,10 @@ body{font-family:Arial,Helvetica,sans-serif;background:#141414;color:#f5f5f1}
 
 /* Clear tap-to-dismiss acknowledgement control. */
 button.support-acknowledge{width:100%;font:700 12px/1.45 inherit;text-align:left;background:#302022;border:1px solid #8a4148;border-radius:8px;color:#fff;padding:13px;cursor:pointer;touch-action:manipulation}button.support-acknowledge:active{background:#4a292d;transform:scale(.99)}
+
+/* Clear, persistent account action feedback */
+.auth-panel .auth-feedback{display:block;min-height:42px;padding:11px 12px;margin:14px 0 0!important;border:1px solid #555;border-radius:5px;background:#242424;color:#eee!important;font-size:12px!important;line-height:1.45!important;overflow-wrap:anywhere}
+.auth-panel .auth-feedback:empty{display:none}
+.auth-panel .auth-feedback[data-state="error"]{border-color:#d94b55;background:#351b20;color:#ffd9dc!important}
+.auth-panel .auth-feedback[data-state="success"]{border-color:#3c9b68;background:#173326;color:#c9ffe0!important}
+.auth-panel .auth-feedback[data-state="loading"]{border-color:#777;background:#292929;color:#fff!important}
