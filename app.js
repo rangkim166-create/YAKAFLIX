@@ -935,6 +935,7 @@ function buildAuthDialog(){
   document.body.appendChild(wrap);
   let mode="signin";
   const feedback=$("yakaAuthFeedback");
+  const setAuthMessage=(message,type="info")=>{feedback.textContent=message;feedback.dataset.state=type;feedback.setAttribute("aria-live",type==="error"?"assertive":"polite");};
   $("authClose").onclick=()=>{wrap.hidden=true;document.body.style.overflow=""};
   wrap.addEventListener("click",e=>{if(e.target===wrap){wrap.hidden=true;document.body.style.overflow=""}});
   $("yakaAuthSwitch").onclick=()=>{
@@ -944,7 +945,7 @@ function buildAuthDialog(){
     $("yakaAuthSubmit").textContent=mode==="signin"?"Sign in":"Create account";
     $("yakaAuthSwitch").textContent=mode==="signin"?"New to YAKAFLIX? Create an account":"Already have an account? Sign in";
     $("yakaPassword").autocomplete=mode==="signin"?"current-password":"new-password";
-    feedback.textContent="";
+    setAuthMessage("");
   };
   $("yakaSignOut").onclick=async()=>{
     if(!yakaSupabase)return;
@@ -958,18 +959,20 @@ function buildAuthDialog(){
     const email=$("yakaEmail").value.trim();
     const password=$("yakaPassword").value;
     const submit=$("yakaAuthSubmit");
-    if(!email||!password){feedback.textContent="Enter your email address and password.";return;}
-    if(!yakaSupabase){feedback.textContent="Secure sign-in is not connected. Please refresh and try again.";return;}
+    if(!email||!password){setAuthMessage("Enter your email address and password.","error");toast("Email and password are required");return;}
+    if(!yakaSupabase){setAuthMessage("Secure sign-in is not connected. Please refresh and try again.","error");toast("Account service unavailable");return;}
     submit.disabled=true;
     submit.textContent=mode==="signin"?"Signing in…":"Creating account…";
-    feedback.textContent=mode==="signin"?"Connecting securely…":"Creating your YAKAFLIX account…";
+    setAuthMessage(mode==="signin"?"Connecting securely…":"Creating your YAKAFLIX account…","loading");
+    toast(mode==="signin"?"Signing in…":"Creating your account…");
     try{
       let result=mode==="signup"
         ? await yakaSupabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}})
         : await yakaSupabase.auth.signInWithPassword({email,password});
       if(result.error)throw result.error;
       if(mode==="signup"&&!result.data.session){
-        feedback.textContent="Account request received. Check your email for the confirmation link, then sign in.";
+        setAuthMessage("Account request received. Check your email for the confirmation link, then sign in.","success");
+        toast("Check your email to confirm your account");
         return;
       }
       yakaUser=result.data.user||result.data.session?.user||null;
@@ -977,13 +980,13 @@ function buildAuthDialog(){
       try{await ensureYakaProfile();}catch(profileError){console.warn("YAKAFLIX profile setup:",profileError);}
       wrap.hidden=true;
       document.body.style.overflow="";
-      toast(mode==="signup"?"YAKAFLIX account created":"Welcome back");
+      setAuthMessage(mode==="signup"?"Your YAKAFLIX account is ready.":"You are signed in successfully.","success");
+      toast(mode==="signup"?"Account created successfully":"Signed in successfully");
     }catch(error){
       console.error("YAKAFLIX authentication failed:",error);
       const message=error?.message||"Please check your connection and try again.";
-      feedback.textContent=/fetch|network|load failed|timeout/i.test(message)
-        ?"Connection problem. Check your internet and try again."
-        :message;
+      const friendly=/fetch|network|load failed|timeout/i.test(message)?"Connection problem. Check your internet and try again.":/invalid login credentials/i.test(message)?"Email or password is incorrect. Check them and try again.":/email not confirmed/i.test(message)?"Please confirm your email using the link we sent you.":/user already registered/i.test(message)?"This email already has an account. Choose Sign in instead.":/password.*(weak|short|length)/i.test(message)?"Choose a stronger password (at least 6 characters).":message;
+      setAuthMessage(friendly,"error");toast(friendly);
     }finally{
       submit.disabled=false;
       submit.textContent=mode==="signin"?"Sign in":"Create account";
@@ -1301,6 +1304,7 @@ async function initYakaSupabase(){
 
   if(!window.supabase||!window.supabase.createClient){
     $("yakaAuthFeedback").textContent="Secure sign-in is unavailable right now. Please refresh and try again.";
+    $("yakaAuthFeedback").dataset.state="error";
     return;
   }
 
@@ -1322,6 +1326,7 @@ async function initYakaSupabase(){
   }catch(error){
     console.warn("YAKAFLIX authentication initialisation:",error);
     $("yakaAuthFeedback").textContent="Sign-in is taking longer than expected. Please try again.";
+    $("yakaAuthFeedback").dataset.state="error";
   }
 }
 initYakaSupabase();
