@@ -1,9 +1,10 @@
 const ROOT="https://movie-api.shacks.tech";
 module.exports=async function(req,res){
- const paths=["/","/dashboard","/api/dashboard","/movies","/api/movies","/catalog","/api/catalog","/all","/api","/search?q=Sacrifice","/api/search?q=Sacrifice"];
- const results=await Promise.all(paths.map(async path=>{
-  try{const r=await fetch(ROOT+path,{headers:{Accept:"application/json","User-Agent":"YAKAFLIX/1.0"},redirect:"manual",signal:AbortSignal.timeout(8000)});const body=await r.text();return {path,status:r.status,type:r.headers.get("content-type"),sample:body.slice(0,350)};}
-  catch(e){return {path,error:String(e.message||e)};}
- }));
- res.setHeader("Cache-Control","no-store");return res.status(200).json(results);
+ try{
+  const r=await fetch(ROOT+"/",{headers:{Accept:"text/html","User-Agent":"YAKAFLIX/1.0"},signal:AbortSignal.timeout(10000)});
+  const html=await r.text();
+  const links=[...html.matchAll(/(?:href|src)=["']([^"']+)["']/gi)].map(x=>x[1]).slice(0,80);
+  const texts=[...html.matchAll(/https?:\\?\/\\?\/[^\\s"'<>]+/g)].map(x=>x[0]).slice(0,40);
+  return res.status(200).json({status:r.status,title:(html.match(/<title[^>]*>(.*?)<\\/title>/is)||[])[1]||"",links,texts,body:html.slice(0,7000)});
+ }catch(e){return res.status(502).json({error:String(e.message||e)});}
 };
