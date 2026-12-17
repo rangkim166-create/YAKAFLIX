@@ -44,9 +44,10 @@
     const coming=$("comingSection");
     const nodes=[
       continueSection,trending,
+      newSection,trending,
       makeShelf("homePopularMovies","Popular Movies"),
       makeShelf("homePopularSeries","Popular Series"),
-      newSection,vj,
+      vj,
       makeShelf("homeAfrica","Ugandan & African Stories"),
       makeShelf("homeRecommended","Recommended for You"),
       makeShelf("homeGenres","Browse by Genre")
@@ -64,6 +65,23 @@
   }
   function genreValue(item){
     return String(item.genre||item.category||"").split(/[|,]/)[0].trim();
+  }
+
+  function renderYears(items){
+    const section=$("homeYearsSection"),host=$("homeYearChips");
+    if(!section||!host)return;
+    const years=[...new Set(items.map(item=>String(item.year||"").trim()).filter(year=>/^\\d{4}$/.test(year)))].sort((a,b)=>Number(b)-Number(a)).slice(0,16);
+    section.hidden=!years.length;host.replaceChildren();
+    years.forEach(year=>{
+      const button=document.createElement("button");button.type="button";button.className="genre-chip";button.textContent=year;
+      button.addEventListener("click",()=>{
+        const target=typeof catalogue!=="undefined"?catalogue.filter(item=>String(item.year||"").trim()===year):[];
+        if(typeof openDetails==="function"&&target.length===1)openDetails(target[0]);
+        else if(typeof window.yakaShowYear==="function")window.yakaShowYear(year);
+        else {location.hash="#movies";}
+      });
+      host.appendChild(button);
+    });
   }
   function renderGenres(items){
     const section=$("homeGenres"),row=$("homeGenresRow");
@@ -103,6 +121,7 @@
     setShelf("homeAfrica",africa.slice(0,24));
     setShelf("homeRecommended",recommended.slice(0,18));
     renderGenres(catalogue.filter(item=>item.type!=="Live TV"));
+    renderYears(catalogue.filter(item=>item.type!=="Live TV"));
     if(!heroTimer){
       const heroItems=(trending.length?trending:movies).filter(item=>item.img);
       if(heroItems.length){
