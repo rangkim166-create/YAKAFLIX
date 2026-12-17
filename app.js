@@ -246,6 +246,28 @@ function renderEditorialHero(item){
  backdrop.classList.remove("data-saver-backdrop");
  try{const parsed=new URL(image,location.origin);backdrop.style.backgroundImage=parsed.protocol==="https:"?"url("+JSON.stringify(parsed.href)+")":"none";}catch{backdrop.style.backgroundImage="none";}
 }
+function renderNewPopular(){
+ const q=$("searchInput").value.trim().toLowerCase();
+ const pool=catalogue.filter(item=>{
+  const hay=[item.title,item.genre,item.type,item.cast,item.desc].join(" ").toLowerCase();
+  return (!q||hay.includes(q))&&(activeGenre==="All"||!item.genre||item.genre.toLowerCase().includes(activeGenre.toLowerCase()));
+ });
+ const newest=pool.filter(x=>x.addedAt&&Number.isFinite(Date.parse(x.addedAt))).sort((a,b)=>Date.parse(b.addedAt)-Date.parse(a.addedAt)).slice(0,24);
+ const coming=pool.filter(x=>x.isComingSoon===true||(x.releaseDate&&Number.isFinite(Date.parse(x.releaseDate))&&Date.parse(x.releaseDate)>Date.now())).sort((a,b)=>(a.releaseDate||"").localeCompare(b.releaseDate||""));
+ const popular=pool.filter(x=>Array.isArray(x.group)&&x.group.includes("trending")).slice(0,24);
+ const render=(id,items)=>{
+  const section=$(id+"Section"),row=$(id+"Row");
+  if(!section||!row)return;
+  section.hidden=!items.length;
+  row.innerHTML=items.map((item,index)=>cardMarkup(item,index)).join("");
+  bindCards(row);
+ };
+ render("newPopularNew",newest);
+ render("newPopularComing",coming);
+ render("newPopularTrending",popular);
+ const empty=$("newPopularEmpty");
+ if(empty)empty.hidden=!!(newest.length||coming.length||popular.length);
+}
 function renderFeatureRows(){
  const q=$("searchInput").value.trim().toLowerCase();
  const pool=catalogue.filter(item=>{const hay=[item.title,item.genre,item.type,item.cast,item.desc].join(" ").toLowerCase();return (!q||hay.includes(q))&&(activeGenre==="All"||!item.genre||item.genre.toLowerCase().includes(activeGenre.toLowerCase()));});
@@ -283,6 +305,7 @@ function renderGenreChips(){
 function renderRows(){
  renderGenreChips();
  renderFeatureRows();
+ renderNewPopular();
  renderPagedShelf("trending","trending");
  renderPagedShelf("movies","movies");
  renderPagedShelf("series","seriesSection");
@@ -830,7 +853,7 @@ $("adultSearchForm").addEventListener("submit",event=>{event.preventDefault();se
 // Hash-based page navigation and a touch-friendly More menu.
 const mobileMenu=$("mobileMenu"),desktopMore=$("desktopMore"),moreMenu=$("moreMenu"),menuScrim=$("menuScrim");
 const routeAliases={"tvHub":"live-tv","ugandaTv":"live-tv","internationalTv":"live-tv","africa":"east-africa","freeCinema":"free-cinema","kidsZone":"kids-zone","mylist":"my-list","seriesSection":"series"};
-const pageTitles={"home":"Home","movies":"Movies","series":"Series","live-tv":"Live TV","vj-zone":"VJ Zone","animation":"Animation & Anime","east-africa":"East Africa","free-cinema":"Free Cinema","kids-zone":"Kids Zone","my-list":"My List","adult":"18+ Adult"};
+const pageTitles={"home":"Home","movies":"Movies","series":"Series","new-popular":"New & Popular","live-tv":"Live TV","vj-zone":"VJ Zone","animation":"Animation & Anime","east-africa":"East Africa","free-cinema":"Free Cinema","kids-zone":"Kids Zone","my-list":"My List","adult":"18+ Adult"};
 function activePage(){
  const raw=decodeURIComponent(location.hash.replace(/^#/,""))||"home";
  const route=routeAliases[raw]||raw;
