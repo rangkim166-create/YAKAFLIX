@@ -15,7 +15,7 @@
 <a href="#home" data-route-link="home">Home</a>
 <a href="#series" data-route-link="series">TV Shows</a>
 <a href="#movies" data-route-link="movies">Movies</a>
-<a href="#movies" data-route-link="movies">New & Popular</a>
+<a href="#new-popular" data-route-link="new-popular">New & Popular</a>
 <a href="#my-list" data-route-link="my-list">My List</a>
 </nav>
 <div class="nav-right">
@@ -33,7 +33,7 @@
     <a href="#home" data-route-link="home"><span>⌂</span>Home</a>
     <a href="#series" data-route-link="series"><span>▤</span>TV Shows</a>
     <a href="#movies" data-route-link="movies"><span>▣</span>Movies</a>
-    <a href="#movies" data-route-link="movies"><span>✦</span>New & Popular</a>
+    <a href="#new-popular" data-route-link="new-popular"><span>✦</span>New & Popular</a>
     <a href="#live-tv" data-route-link="live-tv"><span>◉</span>Live TV</a>
     <div class="menu-divider">EXPLORE YAKAFLIX</div>
     <a href="#vj-zone" data-route-link="vj-zone"><span>VJ</span>All VJs</a>
@@ -47,7 +47,7 @@
 </aside>
 <section class="search-bar" id="searchBar" hidden><input id="searchInput" type="search" placeholder="Titles, people, genres" autocomplete="off"><button id="clearSearch">✕</button></section>
 <section id="memberGate" class="member-gate" aria-labelledby="memberGateTitle">
-  <div class="member-gate-card"><span class="member-gate-mark">Y</span><p class="eyebrow">WELCOME TO YAKAFLIX</p><h1 id="memberGateTitle">Your next favourite story is waiting.</h1><p>Create a free account or sign in to explore movies, series and live TV. YAKAFLIX is for members.</p><div class="server-support-notice" id="supportNotice"><strong>Help keep YAKAFLIX running</strong><p>Movies and live TV cost money to host and maintain. Your support helps pay server, bandwidth and maintenance costs. We will be clear about how any contribution works.</p><p><strong>Your device, your choice:</strong> no cryptocurrency mining or other background use of your device is active through this notice. If an optional device-based support feature is introduced, it will be off by default, explained separately, and will only start after your explicit consent. You can still join without it.</p><p id="deviceCapabilityNotice" class="device-capability-notice" aria-live="polite">Checking device capability for smoother playback… No mining or background processing.</p><button id="supportNoticeAck" class="support-acknowledge" type="button" onclick="document.getElementById('supportNotice').hidden=true;document.getElementById('memberSignUp').disabled=false;document.getElementById('memberSignIn').disabled=false">I have read and understand this support notice</button></div><div class="member-gate-actions"><button id="memberSignUp" type="button" onclick="if(window.yakaOpenAuth){window.yakaOpenAuth('signup')}else{if(typeof buildAuthDialog==='function')buildAuthDialog();var d=document.getElementById('yakaAuthDialog');if(d){d.hidden=false;document.body.style.overflow='hidden'}}">Create free account</button><button id="memberSignIn" type="button" onclick="if(window.yakaOpenAuth)window.yakaOpenAuth('signin');else{var d=document.getElementById('yakaAuthDialog');if(d){d.hidden=false;document.body.style.overflow='hidden';}}">Sign in</button></div><p id="memberGateStatus" class="catalogue-status" role="status" aria-live="assertive"></p><small>Your watch experience starts with a YAKAFLIX account. Reading this notice does not enrol you in mining or any paid contribution.</small></div>
+  <div class="member-gate-card"><span class="member-gate-mark">Y</span><p class="eyebrow">WELCOME TO YAKAFLIX</p><h1 id="memberGateTitle">Your next favourite story is waiting.</h1><p>Create a free account or sign in to explore movies, series and live TV. YAKAFLIX is for members.</p><div class="member-gate-actions"><button id="memberSignUp" type="button" onclick="if(window.yakaOpenAuth){window.yakaOpenAuth('signup')}else{if(typeof buildAuthDialog==='function')buildAuthDialog();var d=document.getElementById('yakaAuthDialog');if(d){d.hidden=false;document.body.style.overflow='hidden'}}">Create free account</button><button id="memberSignIn" type="button" onclick="if(window.yakaOpenAuth)window.yakaOpenAuth('signin');else{var d=document.getElementById('yakaAuthDialog');if(d){d.hidden=false;document.body.style.overflow='hidden';}}">Sign in</button></div><p id="memberGateStatus" class="catalogue-status" role="status" aria-live="assertive"></p></div>
 </section>
 <main id="appMain">
 <section class="page-view active" id="page-home" data-page="home">
@@ -72,14 +72,7 @@
 <div class="dynamic-rows" id="homeVjRows"></div>
 </section>
 <section class="row-section" id="trending"><div class="row-title"><h2>Trending Now</h2><a class="row-link" href="#movies">Browse movies <span>→</span></a></div><div class="poster-row" id="trendingRow"></div><button class="load-more" id="moreTrending" hidden>Load more</button></section>
-<section class="row-section home-tv-section" id="homeTvSection">
-<div class="row-title"><h2>Ugandan TV Channels</h2><a class="row-link" href="#live-tv">All channels <span>→</span></a></div>
-<div class="poster-row channel-grid" id="homeUgandaTvRow"></div>
-</section>
-<section class="row-section home-tv-section" id="homeInternationalTvSection">
-<div class="row-title"><h2>International TV</h2><a class="row-link" href="#live-tv">All channels <span>→</span></a></div>
-<div class="poster-row channel-grid" id="homeInternationalTvRow"></div>
-</section>
+
 </div>
 </section>
 
@@ -97,6 +90,16 @@
 <header class="page-heading"><p class="eyebrow">SEASON BY SEASON</p><h1>Series</h1><p>Browse available series and open a title to choose its season and episode.</p></header>
 <section class="row-section" id="seriesSection"><div class="row-title"><h2>Available Series</h2><span class="row-hint">Seasons and episodes where supplied</span></div><div class="poster-row" id="seriesRow"></div><button class="load-more" id="moreSeries" hidden>Load more series</button></section>
 <div id="seriesCategoryRows" class="dynamic-rows"></div>
+</div>
+</section>
+
+<section class="page-view" id="page-new-popular" data-page="new-popular">
+<div class="page-content">
+<header class="page-heading"><h1>New &amp; Popular</h1></header>
+<section class="row-section" id="newPopularNewSection" hidden><div class="row-title"><h2>New on YAKAFLIX</h2></div><div class="poster-row" id="newPopularNewRow"></div></section>
+<section class="row-section" id="newPopularComingSection" hidden><div class="row-title"><h2>Coming Soon</h2></div><div class="poster-row" id="newPopularComingRow"></div></section>
+<section class="row-section" id="newPopularTrendingSection" hidden><div class="row-title"><h2>Popular on YAKAFLIX</h2></div><div class="poster-row" id="newPopularTrendingRow"></div></section>
+<p class="catalogue-empty" id="newPopularEmpty" hidden>New and popular titles will appear here as they are added to the catalogue.</p>
 </div>
 </section>
 
