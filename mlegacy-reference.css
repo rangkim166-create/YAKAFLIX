@@ -92,3 +92,9 @@ body{padding-bottom:86px}
  .home-content .poster-row{gap:20px!important}
  .netflix-home .hero{height:650px!important;min-height:610px!important}
 }
+
+/* Match the reference app's profile-first header on phones. */
+.app-nav .nav-right #profileBtn{order:0;position:relative;margin-right:82px}
+.app-nav .nav-right #profileBtn:after{content:"ULTRA";position:absolute;left:78px;top:50%;transform:translateY(-50%);font-size:15px;font-weight:900;letter-spacing:.5px;color:#f5f1f8;white-space:nowrap}
+.app-nav .nav-right #searchToggle{order:1}
+@media(max-width:760px){.app-nav .nav-right{gap:0}.app-nav .nav-right #profileBtn{margin-right:82px}.app-nav .nav-right #searchToggle{flex:0 0 142px}}
