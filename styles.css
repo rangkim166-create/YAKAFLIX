@@ -1393,3 +1393,14 @@ footer{background:#141414;border-top:1px solid #303030}
  .page-heading{padding:84px 4% 18px}
 }
 @media(max-width:380px){.poster-card{flex-basis:112px}.nav{gap:8px}}
+
+
+/* VJ and origin shelves: clear editorial grouping */
+.catalogue-subheading{padding:18px 4% 8px;border-top:1px solid #292929;margin-top:18px}
+.catalogue-subheading h2{font:700 19px/1.2 Arial,Helvetica,sans-serif;margin:0 0 5px;color:#fff}
+.catalogue-subheading p{font-size:11px;line-height:1.5;color:#999;margin:0}
+.origin-subheading{margin-top:28px}
+#page-vj-zone .discovery-section{margin-bottom:24px}
+#page-vj-zone .discovery-section .row-title h2{font-size:18px}
+#page-vj-zone .discovery-section .row-hint{font-size:10px}
+@media(max-width:760px){.catalogue-subheading{padding:15px 4% 7px}.catalogue-subheading h2{font-size:17px}}
