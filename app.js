@@ -541,7 +541,7 @@ function enableDetailSwipe(){
  document.querySelectorAll(".detail-tab").forEach(tab=>tab.addEventListener("click",()=>showDetailPanel(tab.dataset.panel.replace("panel",""))));
 }
 async function openDetails(item){
- if(!requireYakaMember())return;
+ if(!item)return;
  selected=item;
  $("modalTitle").textContent=item.title;
  $("modalYear").textContent=[item.year,item.duration,item.quality,item.size,item.accessLabel].filter(Boolean).join(" · ");
@@ -671,7 +671,7 @@ function search(){Object.keys(cataloguePages).forEach(key=>cataloguePages[key]=1
 $("livePrevBtn").onclick=()=>tuneLiveChannel(-1);$("liveNextBtn").onclick=()=>tuneLiveChannel(1);$("livePlayerFavourite").onclick=()=>{if(currentLiveChannelId)toggleLiveFavourite(currentLiveChannelId);};
 $("refreshLiveTv").onclick=()=>loadShacksChannels(true);
 $("closeModal").onclick=closeDetails;$("closePlayer").onclick=closePlayer;$("playerModal").addEventListener("click",e=>{if(e.target===$("playerModal"))closePlayer()});$("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))closeDetails()});document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePlayer();closeDetails();$("profileMenu").hidden=true;$("searchBar").hidden=true}});
-$("addList").onclick=()=>{if(!selected)return;const key=itemKey(selected);if(saved.includes(key)||saved.includes(selected.title)){saved=saved.filter(x=>x!==key&&x!==selected.title);toast("Removed from My List")}else{saved.push(key);toast("Added to My List")}localStorage.setItem("yakaflix-list",JSON.stringify(saved));$("addList").textContent=saved.includes(key)?"✓":"＋";renderSaved()};
+$("addList").onclick=()=>{if(!selected)return;if(!requireYakaMember())return;const key=itemKey(selected);if(saved.includes(key)||saved.includes(selected.title)){saved=saved.filter(x=>x!==key&&x!==selected.title);toast("Removed from My List")}else{saved.push(key);toast("Added to My List")}localStorage.setItem("yakaflix-list",JSON.stringify(saved));$("addList").textContent=saved.includes(key)?"✓":"＋";renderSaved()};
 const dataSaverButton=$("yakaDataSaver");if(dataSaverButton)dataSaverButton.onclick=toggleDataSaver;updateDataSaverUI();
 $("searchToggle").onclick=()=>{$("searchBar").hidden=!$("searchBar").hidden;if(!$("searchBar").hidden)$("searchInput").focus()};
 $("clearSearch").onclick=()=>{$("searchInput").value="";search()};$("searchInput").addEventListener("input",search);
@@ -1068,8 +1068,8 @@ async function ensureYakaProfile(){
 }
 function updateAuthUI(){
   const signedIn=!!yakaUser;
-  document.body.classList.toggle("members-locked",!signedIn);
-  const memberGate=$("memberGate");if(memberGate)memberGate.hidden=signedIn;
+  document.body.classList.remove("members-locked");
+  const memberGate=$("memberGate");if(memberGate)memberGate.hidden=true;
   $("loginBtn").textContent="Sign In";
   $("loginBtn").hidden=signedIn;
   $("loginBtn").classList.toggle("signed-in",signedIn);
