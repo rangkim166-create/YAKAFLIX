@@ -926,7 +926,7 @@ function buildAuthDialog(){
         <input id="yakaEmail" type="email" autocomplete="email" placeholder="you@example.com">
         <label for="yakaPassword">Password</label>
         <input id="yakaPassword" type="password" autocomplete="current-password" placeholder="Your password">
-        <button class="auth-submit" id="yakaAuthSubmit" type="submit">Sign in</button>
+        <button class="auth-submit" id="yakaAuthSubmit" type="button">Sign in</button>
       </form>
       <button type="button" class="auth-switch" id="yakaAuthSwitch">New to YAKAFLIX? Create an account</button>
       <button type="button" class="auth-switch signout-action" id="yakaSignOut" hidden>Sign out</button>
@@ -953,27 +953,20 @@ function buildAuthDialog(){
     if(!error){yakaUser=null;updateAuthUI();$("yakaAuthDialog").hidden=true;document.body.style.overflow="";toast("Signed out");}
   };
   const authForm=$("yakaAuthForm");
-  // Use the browser's native submit path; avoid synthetic submit events on mobile browsers.
-  authForm.addEventListener("submit",async e=>{
-    e.preventDefault();
+  // Explicit tap handler: avoids mobile WebView form-submit quirks.
+  window.yakaSubmitAuth=async()=>{
     const email=$("yakaEmail").value.trim();
     const password=$("yakaPassword").value;
     const submit=$("yakaAuthSubmit");
     if(!email||!password){feedback.textContent="Enter your email address and password.";return;}
-    if(!yakaSupabase){
-      feedback.textContent="Secure sign-in is not connected. Refresh the page and try again.";
-      return;
-    }
+    if(!yakaSupabase){feedback.textContent="Secure sign-in is not connected. Please refresh and try again.";return;}
     submit.disabled=true;
     submit.textContent=mode==="signin"?"Signing in…":"Creating account…";
     feedback.textContent=mode==="signin"?"Connecting securely…":"Creating your YAKAFLIX account…";
     try{
-      let result;
-      if(mode==="signup"){
-        result=await yakaSupabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
-      }else{
-        result=await yakaSupabase.auth.signInWithPassword({email,password});
-      }
+      let result=mode==="signup"
+        ? await yakaSupabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}})
+        : await yakaSupabase.auth.signInWithPassword({email,password});
       if(result.error)throw result.error;
       if(mode==="signup"&&!result.data.session){
         feedback.textContent="Account request received. Check your email for the confirmation link, then sign in.";
@@ -995,7 +988,8 @@ function buildAuthDialog(){
       submit.disabled=false;
       submit.textContent=mode==="signin"?"Sign in":"Create account";
     }
-  });
+  };
+  $("yakaAuthSubmit").onclick=()=>window.yakaSubmitAuth();
 }
 async function ensureYakaProfile(){
   if(!yakaSupabase||!yakaUser)return;
