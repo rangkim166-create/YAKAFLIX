@@ -6,8 +6,9 @@
 <link rel="preconnect" href="https://movapi.ugbigbrands.com" crossorigin>
 <title>YAKAFLIX — Watch your world</title>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="yakaflix-netflix.css">
 </head>
-<body class="members-locked">
+<body>
 <header class="nav app-nav" id="topNav">
 <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open navigation menu" aria-controls="moreMenu" aria-expanded="false">☰</button>
 <a class="brand" href="#home" aria-label="YAKAFLIX home">YAKA<span>FLIX</span></a>
@@ -21,11 +22,13 @@
 <div class="nav-right">
 <button class="search-icon" id="searchToggle" aria-label="Search">⌕</button>
 
+<button class="notification-toggle" id="notificationToggle" type="button" aria-label="Notifications" aria-expanded="false">♧<span class="notification-count" id="notificationCount" hidden>0</span></button>
 <button class="signin" id="loginBtn">Sign In</button>
 <button class="avatar" id="profileBtn" aria-label="Choose profile">Y</button>
 <div class="profile-menu" id="profileMenu" hidden><div class="account-menu-heading"><span class="account-menu-avatar" id="accountMenuAvatar">Y</span><div><strong id="accountMenuName">YAKAFLIX member</strong><small id="accountMenuEmail">Signed in</small></div></div><p class="account-section-label">ACCOUNT</p><button id="accountManage" type="button">Account settings</button><button id="yakaDataSaver" class="account-setting-toggle" type="button" aria-pressed="false"><span><strong>Data Saver</strong><small>Use less data on slow connections</small></span><b id="dataSaverState">Automatic</b></button><button id="accountMyList" type="button">My List</button><p class="profile-menu-label">Profiles</p><div id="profileChoices"></div><button id="manageProfiles" type="button">Manage profiles</button><button id="kidsToggle" type="button">Open Kids Zone</button><button id="accountSignOut" class="account-signout" type="button">Sign out</button></div>
 </div>
 </header>
+<section class="notification-panel" id="notificationPanel" hidden aria-label="Notifications"><div class="notification-head"><strong>Notifications</strong><button id="markNotificationsRead" type="button">Mark all as read</button></div><div id="notificationList"></div></section>
 <div class="menu-scrim" id="menuScrim" hidden></div>
 <aside class="more-menu" id="moreMenu" aria-label="YAKAFLIX navigation" hidden>
   <div class="more-menu-head"><div><span class="menu-kicker">EXPLORE</span><strong>YAKAFLIX</strong></div><button id="closeMoreMenu" type="button" aria-label="Close menu">✕</button></div>
@@ -41,12 +44,13 @@
     <a href="#east-africa" data-route-link="east-africa"><span>⌖</span>East Africa</a>
     <a href="#free-cinema" data-route-link="free-cinema"><span>▶</span>Free Cinema</a>
     <a href="#kids-zone" data-route-link="kids-zone"><span>★</span>Kids Zone</a>
+    <a href="#adult" class="adult-nav-link" data-route-link="adult"><span>18+</span>18+ Zone</a>
     <div class="menu-divider">MY YAKAFLIX</div>
     <a href="#my-list" data-route-link="my-list"><span>＋</span>My List</a>
   </nav>
 </aside>
 <section class="search-bar" id="searchBar" hidden><input id="searchInput" type="search" placeholder="Titles, people, genres" autocomplete="off"><button id="clearSearch">✕</button></section>
-<section id="memberGate" class="member-gate" aria-labelledby="memberGateTitle">
+<section id="memberGate" class="member-gate" aria-labelledby="memberGateTitle" hidden>
   <div class="member-gate-card"><span class="member-gate-mark">Y</span><p class="eyebrow">WELCOME TO YAKAFLIX</p><h1 id="memberGateTitle">Your next favourite story is waiting.</h1><p>Create a free account or sign in to explore movies, series and live TV. YAKAFLIX is for members.</p><div class="member-gate-actions"><button id="memberSignUp" type="button" onclick="if(window.yakaOpenAuth){window.yakaOpenAuth('signup')}else{if(typeof buildAuthDialog==='function')buildAuthDialog();var d=document.getElementById('yakaAuthDialog');if(d){d.hidden=false;document.body.style.overflow='hidden'}}">Create free account</button><button id="memberSignIn" type="button" onclick="if(window.yakaOpenAuth)window.yakaOpenAuth('signin');else{var d=document.getElementById('yakaAuthDialog');if(d){d.hidden=false;document.body.style.overflow='hidden';}}">Sign in</button></div><p id="memberGateStatus" class="catalogue-status" role="status" aria-live="assertive"></p></div>
 </section>
 <main id="appMain">
@@ -221,6 +225,7 @@
 })();
 </script>
 <script src="app.js"></script>
+<script src="yakaflix-netflix.js"></script>
 <script>
 /* Independent account entry fallback: keeps sign-in usable if app.js stops before auth boot. */
 (function(){
