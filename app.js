@@ -921,12 +921,12 @@ function buildAuthDialog(){
       <div class="brand auth-brand">YAKA<span>FLIX</span></div>
       <h2 id="authHeading">Welcome back</h2>
       <p id="authDescription">Sign in to keep your watchlist and profiles with you.</p>
-      <form id="yakaAuthForm">
+      <form id="yakaAuthForm" novalidate>
         <label for="yakaEmail">Email address</label>
-        <input id="yakaEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+        <input id="yakaEmail" type="email" autocomplete="email" placeholder="you@example.com">
         <label for="yakaPassword">Password</label>
-        <input id="yakaPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters">
-        <button class="auth-submit" id="yakaAuthSubmit" type="submit">Sign in</button>
+        <input id="yakaPassword" type="password" autocomplete="current-password" placeholder="Your password">
+        <button class="auth-submit" id="yakaAuthSubmit" type="button">Sign in</button>
       </form>
       <button type="button" class="auth-switch" id="yakaAuthSwitch">New to YAKAFLIX? Create an account</button>
       <button type="button" class="auth-switch signout-action" id="yakaSignOut" hidden>Sign out</button>
@@ -952,7 +952,9 @@ function buildAuthDialog(){
     feedback.textContent=error?error.message:"You have signed out.";
     if(!error){yakaUser=null;updateAuthUI();$("yakaAuthDialog").hidden=true;document.body.style.overflow="";toast("Signed out");}
   };
-  $("yakaAuthForm").onsubmit=async e=>{
+  const authForm=$("yakaAuthForm");
+  $("yakaAuthSubmit").onclick=()=>authForm.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+  authForm.onsubmit=async e=>{
     e.preventDefault();
     const email=$("yakaEmail").value.trim();
     const password=$("yakaPassword").value;
