@@ -1,8 +1,10 @@
-// UG SHACKS public catalogue connector.
+// UG MOV API public catalogue connector.
 // Uses only the provider's documented catalogue/search endpoints and its own stream URL.
 // Adult catalogue rows are included but marked for the separate 18+ frontend shelf. No provider access controls are bypassed.
-const API_ROOT = "https://movie-api.shacks.tech";
+const API_ROOT = "https://movapi.ugbigbrands.com";
+const API_KEY = process.env.UGMOV_API_KEY || "";
 const HEADERS = {
+  ...(API_KEY ? { "x-api-key": API_KEY } : {}),
   "Accept": "application/json",
   "User-Agent": "YAKAFLIX/1.0 (catalogue integration)"
 };
@@ -100,7 +102,7 @@ function normalize(row) {
     episodeCode: cleanText(row.code || row.episode_code || row.episodeCode || "", 30),
     streamUrl,
     streamType: "video/mp4",
-    source: "UG SHACKS"
+    source: "UG MOV API"
   };
 }
 module.exports = async function handler(req, res) {
@@ -109,6 +111,7 @@ module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "s-maxage=120, stale-while-revalidate=240");
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
+  if (!API_KEY) return res.status(503).json({ provider: "UG MOV API", count: 0, titles: [], error: "UG MOV API key is not configured on the server. Add UGMOV_API_KEY in Vercel Environment Variables." });
   const probeId = String(req.query.probe || "").trim();
   if (probeId) {
     if (!/^sha-\d+$/.test(probeId)) return res.status(400).json({ error: "Invalid provider movie ID" });
@@ -123,7 +126,7 @@ module.exports = async function handler(req, res) {
       let redirectHost = "";
       try { if (location) redirectHost = new URL(location, API_ROOT).hostname; } catch {}
       return res.status(200).json({
-        provider: "UG SHACKS",
+        provider: "UG MOV API",
         id: probeId,
         upstreamStatus: upstream.status,
         contentType: upstream.headers.get("content-type") || "",
@@ -144,17 +147,17 @@ module.exports = async function handler(req, res) {
       redirect: "error",
       signal: AbortSignal.timeout(12000)
     });
-    if (!response.ok) throw new Error("UG SHACKS returned HTTP " + response.status);
+    if (!response.ok) throw new Error("UG MOV API returned HTTP " + response.status);
     const body = await response.text();
-    if (body.length > 8_000_000) throw new Error("UG SHACKS response exceeded the size limit");
+    if (body.length > 8_000_000) throw new Error("UG MOV API response exceeded the size limit");
     let payload;
     try { payload = JSON.parse(body); }
-    catch { throw new Error("UG SHACKS did not return JSON"); }
+    catch { throw new Error("UG MOV API did not return JSON"); }
     const titles = rowsFrom(payload).map(normalize).filter(Boolean);
     const unique = [...new Map(titles.map(item => [item.providerId, item])).values()];
     const limit = Math.max(1, Math.min(1000, Number(req.query.limit) || 1000));
     return res.status(200).json({
-      provider: "UG SHACKS",
+      provider: "UG MOV API",
       query: q,
       total: Number(payload.total) || unique.length,
       count: Math.min(unique.length, limit),
@@ -163,10 +166,10 @@ module.exports = async function handler(req, res) {
     });
   } catch (error) {
     return res.status(502).json({
-      provider: "UG SHACKS",
+      provider: "UG MOV API",
       count: 0,
       titles: [],
-      error: "Could not load the UG SHACKS catalogue.",
+      error: "Could not load the UG MOV API catalogue.",
       detail: String(error?.message || error).slice(0,180)
     });
   }
