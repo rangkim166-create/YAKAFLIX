@@ -217,7 +217,8 @@ function groupByCategory(items){
  return [...map.entries()].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).map(([label,items])=>({label,items}));
 }
 function renderDiscoveryRows(){
- renderGroupRows("vjRows",groupByVj(cataloguePool().filter(x=>x.type!=="Live TV")));\n renderGroupRows("originRows",groupByOrigin(cataloguePool().filter(x=>x.type!=="Live TV")));
+ renderGroupRows("vjRows",groupByVj(cataloguePool().filter(x=>x.type!=="Live TV")));
+ renderGroupRows("originRows",groupByOrigin(cataloguePool().filter(x=>x.type!=="Live TV")));
  renderGroupRows("movieCategoryRows",groupByCategory(cataloguePool("Movie")));
  renderGroupRows("seriesCategoryRows",groupByCategory(cataloguePool("Series")));
  const animationRe=/cartoon|animation|animated|anime/i;
