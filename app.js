@@ -522,7 +522,7 @@ function playTitle(item){
    video.play().catch(()=>{message.textContent="Tap Play to start the authorised stream.";});
  }
 }
-function closePlayer(){currentLiveChannelId="";updateLivePlayerControls();resetYakaVideo();const live=$("liveTvPlayer");live.src="about:blank";live.hidden=true;const notice=$("livePlayerNotice");if(notice)notice.hidden=true;const yt=$("youtubePlayer");yt.src="about:blank";yt.hidden=true;$("videoPlayer").hidden=false;$("playerModal").hidden=true;document.body.style.overflow=""}
+function closePlayer(){currentLiveChannelId="";updateLivePlayerControls();resetYakaVideo();const live=$("liveTvPlayer");live.src="about:blank";live.hidden=true;const mlegacy=$("mlegacyEmbedPlayer");if(mlegacy){mlegacy.src="about:blank";mlegacy.hidden=true;}const notice=$("livePlayerNotice");if(notice)notice.hidden=true;const yt=$("youtubePlayer");yt.src="about:blank";yt.hidden=true;$("videoPlayer").hidden=false;$("playerModal").hidden=true;document.body.style.overflow=""}
 function showDetailPanel(name){
  const tabs=[...document.querySelectorAll(".detail-tab")],panels=[...document.querySelectorAll(".detail-panel")];
  tabs.forEach(tab=>{const active=tab.dataset.panel==="panel"+name;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});
