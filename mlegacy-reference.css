@@ -1,0 +1,94 @@
+/* MlegacyTV reference rebuild — YAKAFLIX keeps its own brand and working app logic. */
+:root{--mlegacy-bg:#151219;--mlegacy-panel:#211d27;--mlegacy-purple:#c9a5ff;--mlegacy-muted:#aaa4b2}
+html,body{background:var(--mlegacy-bg)!important;color:#f5f1f8!important;font-family:Inter,"Segoe UI",Arial,sans-serif!important}
+body{padding-bottom:86px}
+.app-nav{position:absolute!important;z-index:45;top:14px;left:0;right:0;height:68px!important;padding:0 6%!important;background:transparent!important;box-shadow:none!important;gap:12px!important}
+.app-nav .brand,.app-nav .primary-nav,.app-nav .mobile-menu,.app-nav .notification-toggle,.app-nav .signin{display:none!important}
+.app-nav .nav-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.app-nav .avatar{width:54px!important;height:54px!important;border-radius:50%!important;background:linear-gradient(145deg,#d8b7f5,#8e6ab5)!important;color:#39274c!important;font-weight:800}
+.app-nav #profileBtn:before{content:"AS";font-size:15px}
+.app-nav #profileBtn{font-size:0}
+.app-nav .search-icon{width:142px;height:52px;border:1px solid #ffffff77;border-radius:28px;background:#17151a88;color:#fff;font-size:0;display:flex;align-items:center;justify-content:center;gap:12px}
+.app-nav .search-icon:before{content:"⌕";font-size:28px}
+.app-nav .search-icon:after{content:"Search";font-size:15px}
+.search-bar{position:absolute;z-index:60;top:78px;right:5%;width:min(360px,90%);border-radius:28px;background:#24202b;border:1px solid #ffffff33}
+.netflix-home{background:var(--mlegacy-bg)!important}
+.netflix-home .hero{position:relative;height:min(790px,88svh)!important;min-height:620px!important;max-height:820px!important;margin:0!important;border-radius:0!important;align-items:flex-end!important;background:var(--mlegacy-bg)}
+.netflix-home .hero-backdrop{background-position:center 25%!important;filter:saturate(.88) brightness(.78)!important}
+.netflix-home .hero-vignette{background:linear-gradient(0deg,var(--mlegacy-bg) 0%,rgba(21,18,25,.92) 18%,rgba(21,18,25,.38) 57%,rgba(21,18,25,.10) 100%)!important}
+.netflix-home .hero-copy{width:100%;max-width:760px!important;margin:0 auto 82px!important;padding:0 5%!important;text-align:center!important;display:flex;align-items:center;flex-direction:column}
+.netflix-home .top-ten{display:none!important}
+.netflix-home .series-label{font-size:12px!important;letter-spacing:2px!important;margin:0 0 42px!important;color:#fff!important}
+.netflix-home .hero h1{font-size:clamp(23px,5vw,36px)!important;line-height:1.15!important;letter-spacing:.02em!important;margin:0 0 26px!important;text-transform:uppercase;text-shadow:0 2px 12px #000}
+.netflix-home .hero-meta{justify-content:center!important;color:#d4cbdc!important;font-size:15px!important;gap:8px!important}
+.netflix-home .hero-description{max-width:650px!important;font-size:clamp(14px,2.4vw,18px)!important;line-height:1.5!important;color:#e3dce8!important;margin:22px 0!important}
+.netflix-home .hero-actions{justify-content:center!important;margin-top:2px!important}
+.netflix-home .hero-actions .play-btn{height:60px!important;min-width:190px!important;border-radius:34px!important;background:var(--mlegacy-purple)!important;color:#35224c!important;font-size:17px!important;font-weight:700!important}
+.netflix-home .hero-actions .info-btn{display:none!important}
+.netflix-home .hero-rating{display:none!important}
+.home-content{padding:0 0 24px!important}
+.home-content>.row-section,.home-content>.dynamic-rows{padding:0 20px!important;margin:0 0 38px!important}
+.home-content .row-title{align-items:center!important;margin:0 0 20px!important}
+.home-content .row-title h2{font-size:clamp(20px,3vw,26px)!important;font-weight:800!important;letter-spacing:-.4px!important;color:#f1edf4!important}
+.home-content .row-title h2:before{content:"";display:inline-block;width:13px;height:34px;border-radius:8px;background:var(--mlegacy-purple);vertical-align:-8px;margin-right:12px}
+.home-content .row-hint,.home-content .row-link{display:none!important}
+.home-content .poster-row{display:flex!important;gap:26px!important;padding:0 0 12px!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important}
+.home-content .poster-card{flex:0 0 192px!important;min-width:0!important;scroll-snap-align:start!important;position:relative!important;isolation:auto!important;transform:none!important}
+.home-content .poster-card:after{display:none!important}
+.home-content .poster-card .poster-image,.home-content .poster-card .poster-placeholder{width:100%!important;aspect-ratio:2/3!important;object-fit:cover!important;border-radius:10px!important;box-shadow:0 4px 14px #0005!important}
+.home-content .poster-card .poster-name{position:static!important;display:block!important;margin:9px 0 0!important;color:#eee!important;font-size:15px!important;font-weight:500!important;line-height:1.35!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-shadow:none!important}
+.home-content .poster-card .poster-sub{position:static!important;display:block!important;opacity:1!important;max-height:18px!important;margin:0!important;color:#938c9a!important;font-size:11px!important;font-weight:800!important;letter-spacing:.25px!important;order:-1}
+.home-content .poster-card .poster-progress{margin-top:7px!important}
+.home-content .poster-card .content-badge{top:8px;left:8px}
+.mlegacy-continue .poster-row{gap:16px!important}
+.mlegacy-continue .poster-card{flex-basis:min(440px,72vw)!important}
+.mlegacy-continue .poster-card .poster-image{aspect-ratio:1.55/1!important}
+.mlegacy-continue .poster-card .poster-name{font-size:16px!important;font-weight:800!important}
+.mlegacy-continue .poster-card .poster-sub{display:none!important}
+.mlegacy-continue .poster-card:after{content:"CONTINUE";display:block;position:absolute;top:12px;left:12px;background:var(--mlegacy-purple);color:#322044;padding:8px 13px;border-radius:22px;font-size:11px;font-weight:900}
+.mlegacy-chip-row{display:flex;gap:12px;overflow-x:auto;padding:8px 0 16px;scrollbar-width:none}
+.mlegacy-chip-row::-webkit-scrollbar{display:none}
+.mlegacy-chip-row .genre-chip{flex:0 0 auto;border:0!important;border-radius:28px!important;padding:12px 25px!important;background:#48434d!important;color:#e2dce7!important;font-size:15px!important}
+.mlegacy-chip-row .genre-chip.active,.mlegacy-chip-row .genre-chip:hover{background:#593b83!important;color:#fff!important;outline:2px solid var(--mlegacy-purple)}
+.mlegacy-chip-row.country-chips .genre-chip.active{background:#593b83!important}
+.mlegacy-shelf .row-title .mlegacy-more{margin-left:auto;border:0;background:transparent;color:#d7d0dc;font-size:26px;line-height:1}
+.mlegacy-shelf[hidden]{display:none!important}
+.mlegacy-vj-chip{font-size:13px!important;text-transform:uppercase}
+.mlegacy-home-nav{position:fixed;z-index:90;left:0;right:0;bottom:0;height:82px;padding:8px 5% max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-around;background:#24212a;border-top:1px solid #ffffff08}
+.mlegacy-home-nav button{min-width:86px;border:0;background:transparent;color:#aaa4b2;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+.mlegacy-home-nav button .nav-icon{font-size:28px;line-height:1.1}
+.mlegacy-home-nav button.active{color:#fff}
+.mlegacy-home-nav button.active .nav-icon{background:#554768;border-radius:28px;padding:7px 28px}
+.detail-modal{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;background:var(--mlegacy-bg)!important;overflow-y:auto!important}
+.detail-modal .close{position:fixed!important;top:18px!important;right:18px!important;z-index:10!important;background:#211e27!important;border-radius:50%!important}
+.detail-modal .modal-image{height:58vh!important;min-height:380px!important;background-position:center 25%!important}
+.detail-modal .modal-image:after{background:linear-gradient(0deg,var(--mlegacy-bg),transparent 65%)!important}
+.detail-modal .modal-content{position:relative!important;margin-top:-90px!important;padding:0 28px 42px!important;background:transparent!important}
+.detail-modal .modal-content h2{font-size:clamp(30px,7vw,46px)!important}
+.detail-modal .modal-actions .play-btn{width:100%!important;min-height:62px!important;border-radius:36px!important;background:#fff!important;color:#151219!important}
+.detail-modal .round-btn{background:transparent!important;border:0!important;color:#ddd!important}
+.detail-modal .detail-tabs{border-color:#403947!important}
+.detail-modal .detail-tab.active{border-color:var(--mlegacy-purple)!important}
+.player-backdrop{background:#000!important}
+.player-shell{background:#000!important}
+@media(max-width:760px){
+ body{padding-bottom:82px}
+ .app-nav{top:30px!important;padding:0 6%!important;height:60px!important}
+ .app-nav .avatar{width:66px!important;height:66px!important}
+ .app-nav .search-icon{width:142px;height:56px}
+ .netflix-home .hero{height:690px!important;min-height:630px!important;max-height:760px!important}
+ .netflix-home .hero-copy{margin-bottom:76px!important;padding:0 6%!important}
+ .netflix-home .series-label{margin-bottom:34px!important}
+ .home-content>.row-section,.home-content>.dynamic-rows{padding:0 14px!important;margin-bottom:42px!important}
+ .home-content .row-title h2{font-size:21px!important}
+ .home-content .poster-row{gap:26px!important}
+ .home-content .poster-card{flex-basis:192px!important}
+ .mlegacy-continue .poster-card{flex-basis:min(438px,72vw)!important}
+ .detail-modal .modal-image{height:54vh!important;min-height:340px!important}
+ .detail-modal .modal-content{padding:0 24px 36px!important}
+}
+@media(max-width:380px){
+ .home-content .poster-card{flex-basis:174px!important}
+ .home-content .poster-row{gap:20px!important}
+ .netflix-home .hero{height:650px!important;min-height:610px!important}
+}
