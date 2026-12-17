@@ -421,7 +421,8 @@ async function resolveMlegacyPlayback(item){
 function playTitle(item){
  if(!requireYakaMember()||!item)return;
  const video=$("videoPlayer"),youtube=$("youtubePlayer"),download=$("downloadMovie"),message=$("playerMessage"); const sourceLink=$("officialSourceLink");if(sourceLink){sourceLink.hidden=true;sourceLink.removeAttribute("href");}
- const mlegacy=$("mlegacyEmbedPlayer");if(mlegacy){mlegacy.hidden=true;mlegacy.src="about:blank";}\n youtube.hidden=true;youtube.src="about:blank";const live=$("liveTvPlayer");live.hidden=true;live.src="about:blank";const liveNotice=$("livePlayerNotice");if(liveNotice)liveNotice.hidden=true;video.hidden=false;
+ const mlegacy=$("mlegacyEmbedPlayer");if(mlegacy){mlegacy.hidden=true;mlegacy.src="about:blank";}
+ youtube.hidden=true;youtube.src="about:blank";const live=$("liveTvPlayer");live.hidden=true;live.src="about:blank";const liveNotice=$("livePlayerNotice");if(liveNotice)liveNotice.hidden=true;video.hidden=false;
  if(item.embedUrl){
    resetYakaVideo();video.hidden=true;
    if(mlegacy){mlegacy.hidden=false;mlegacy.src=item.embedUrl;}
@@ -946,7 +947,8 @@ $("modalPlay").onclick=async()=>{
  const item=selected;
  if(!item)return;
  if(item.comingSoon){$("modalPlaybackNote").textContent="This title has not been released yet.";return;}
- if(item.source==="MlegacyTV"){const button=$("modalPlay"),label=button.querySelector("span");button.disabled=true;if(label)label.textContent="Preparing…";$("modalPlaybackNote").textContent="Preparing MlegacyTV playback…";try{const playable=await resolveMlegacyPlayback(item);if(selected!==item)return;selected=playable;playTitle(playable);}catch(error){$("modalPlaybackNote").textContent=error.message;toast(error.message);}finally{button.disabled=false;if(label)label.textContent="Play";}return;}\n if(item.source!=="PearlPix"&&item.source!=="UG SHACKS"&&item.source!=="Pearl Stream Uganda"){playTitle(item);return;}
+ if(item.source==="MlegacyTV"){const button=$("modalPlay"),label=button.querySelector("span");button.disabled=true;if(label)label.textContent="Preparing…";$("modalPlaybackNote").textContent="Preparing MlegacyTV playback…";try{const playable=await resolveMlegacyPlayback(item);if(selected!==item)return;selected=playable;playTitle(playable);}catch(error){$("modalPlaybackNote").textContent=error.message;toast(error.message);}finally{button.disabled=false;if(label)label.textContent="Play";}return;}
+ if(item.source!=="PearlPix"&&item.source!=="UG SHACKS"&&item.source!=="Pearl Stream Uganda"){playTitle(item);return;}
  if(item.source==="Pearl Stream Uganda"&&item.accessLabel!=="FREE"&&item.accessLabel!=="FREE · COMING SOON"){
   $("modalPlaybackNote").textContent="YAKAFLIX could not confirm free access for this title.";return;
  }
