@@ -238,6 +238,11 @@
       try{
         if(window.supabase&&window.supabase.createClient){
           client=window.supabase.createClient("https://mfihnxdnhurwiicobiti.supabase.co","sb_publishable_xqcxdApyHOrFt9hBhG7_ww_oSqywE9H");
+          client.auth.onAuthStateChange(function(_event,session){applySession(session);});
+          client.auth.getSession().then(function(result){
+            if(result.error)throw result.error;
+            if(result.data&&result.data.session)applySession(result.data.session);
+          }).catch(function(error){message("Could not restore your YAKAFLIX sign-in: "+(error.message||"Please try again."),"error");});
         }
       }catch(error){message("Account service could not start: "+error.message,"error");}
     }
@@ -245,6 +250,21 @@
     dialog.hidden=false;
     document.body.style.overflow="hidden";
     var email=$("yakaFallbackEmail");if(email)email.focus();
+  }
+  function applySession(session){
+    if(!session||!session.user)return;
+    var gate=$("memberGate"),signIn=$("memberSignIn"),signUp=$("memberSignUp"),navSignIn=$("loginBtn"),profile=$("profileBtn");
+    document.body.classList.remove("members-locked");
+    if(gate)gate.hidden=true;
+    if(signIn)signIn.hidden=true;
+    if(signUp)signUp.hidden=true;
+    if(navSignIn)navSignIn.hidden=true;
+    if(profile){profile.hidden=false;profile.textContent="Account";}
+    if(dialog)dialog.hidden=true;
+    document.body.style.overflow="";
+    var name=$("memberGateStatus");
+    if(name)name.textContent="Signed in as "+(session.user.email||"YAKAFLIX member")+". Welcome to YAKAFLIX.";
+    window.yakaFallbackSession=session;
   }
   function render(){
     $("yakaFallbackHeading").textContent=mode==="signin"?"Welcome back":"Create your account";
@@ -266,8 +286,8 @@
         :await client.auth.signUp({email:email,password:password,options:{emailRedirectTo:window.location.origin}});
       if(result.error)throw result.error;
       if(mode==="signup"&&!result.data.session){message("Account request received. Check your email for the confirmation link, then sign in.","success");return;}
-      message("Signed in. Loading your YAKAFLIX account…","success");
-      window.location.reload();
+      applySession(result.data.session);
+      message("Signed in successfully. Welcome to YAKAFLIX.","success");
     }catch(error){message(error&&error.message?error.message:"Account request failed. Please try again.","error");}
     finally{button.disabled=false;button.textContent=mode==="signin"?"Sign in":"Create account";}
   }
