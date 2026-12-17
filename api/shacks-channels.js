@@ -13,7 +13,7 @@ module.exports = async function handler(req, res) {
   if (!API_KEY) return res.status(503).json({ error: "UG MOV API key is not configured on the server." });
   try {
     const upstream = await fetch(API_ROOT + "/api/channels", {
-      headers: { Accept: "application/json", "User-Agent": "YAKAFLIX/1.0" },
+      headers: { Accept: "application/json", "User-Agent": "YAKAFLIX/1.0", "x-api-key": API_KEY },
       redirect: "error",
       signal: AbortSignal.timeout(10000)
     });
