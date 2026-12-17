@@ -1431,3 +1431,16 @@ footer{background:#141414;border-top:1px solid #303030}
  .app-nav .nav-right{margin-left:auto}
  #homeVjSection .discovery-section .row-title h2{font-size:16px}
 }
+
+
+/* Navigation hotfix: keep the drawer trigger visible on phones.
+   The Netflix desktop nav is hidden at this breakpoint, so the menu button
+   must remain available to reach the other YAKAFLIX sections. */
+@media(max-width:760px){
+  .app-nav .mobile-menu{display:grid!important;place-items:center!important;flex:0 0 34px!important;width:34px!important;height:36px!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+  .app-nav .primary-nav{display:none!important}
+}
+@media(min-width:761px){
+  .app-nav .mobile-menu{display:none!important}
+  .app-nav .primary-nav{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+}
