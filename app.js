@@ -1259,7 +1259,7 @@ async function loadUGShacksCatalogue(){
 
 async function loadMlegacyCatalogue(){
  const status=$("mlegacyStatus")||$("pearlStreamStatus");
- let loaded=0,failed=0,added=0;
+ let loaded=0,failed=0,added=0,firstError="";
  if(status)status.textContent="Connecting to MlegacyTV…";
  const mapRows=(rows,kind)=>rows.map(row=>{
   if(!row||row.id===undefined||row.id===null||!row.title)return null;
@@ -1301,7 +1301,7 @@ async function loadMlegacyCatalogue(){
    const seen=new Set(catalogue.map(x=>String(x.id)));
    mapped.forEach(item=>{if(!seen.has(item.id)){catalogue.push(item);seen.add(item.id);added++;}});
    if(mapped.length){renderRows();renderEditorialHero(catalogue.find(x=>x.type==="Movie"&&x.img)||catalogue[0]);}
-  }catch(error){failed++;console.warn("MlegacyTV "+action+":",error);}
+  }catch(error){failed++;if(!firstError)firstError=String(error?.message||error);console.warn("MlegacyTV "+action+":",error);}
   finally{
    loaded++;
    if(status)status.textContent=added+" MlegacyTV titles ready · "+loaded+"/2 catalogue feeds"+(failed?" · "+failed+" unavailable":"");
@@ -1312,7 +1312,8 @@ async function loadMlegacyCatalogue(){
  renderRows();
  if(status){
   if(added)status.textContent=added+" MlegacyTV movies and series ready";
-  else status.textContent=failed===2?"MlegacyTV unavailable · check API connection and key":"MlegacyTV returned no titles";
+  else if(failed===2)status.textContent="MlegacyTV unavailable · "+(firstError||"check API connection and key");
+  else status.textContent="MlegacyTV returned no titles";
  }
 }
 function renderPearlStreamRows(){
