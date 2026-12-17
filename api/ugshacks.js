@@ -23,7 +23,7 @@ function rowsFrom(payload) {
       node.content_id || node.contentId || node.video_id || node.videoId || "").trim();
     const title = node.title || node.name || node.movie_title || node.movieTitle ||
       node.movieName || node.series_title || node.seriesTitle || node.filename || "";
-    if (/^sha-\\d+$/i.test(id) && String(title).trim()) found.push(node);
+    if (/^sha-\d+$/i.test(id) && String(title).trim()) found.push(node);
     // Provider response versions use different wrapper names. Walk all object values,
     // not just a fixed allow-list such as data/results/movies.
     for (const value of Object.values(node)) {
@@ -35,7 +35,7 @@ function rowsFrom(payload) {
   for (const row of found) {
     const id = String(row.id || row.vid || row.movie_id || row.movieId ||
       row.content_id || row.contentId || row.video_id || row.videoId || "").trim();
-    if (/^sha-\\d+$/i.test(id)) unique.set(id, row);
+    if (/^sha-\d+$/i.test(id)) unique.set(id, row);
   }
   return [...unique.values()];
 }
