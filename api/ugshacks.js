@@ -23,7 +23,7 @@ function rowsFrom(payload) {
     }
     if (typeof node !== "object" || seenObjects.has(node)) return;
     seenObjects.add(node);
-    for (const key of ["items","results","movies","series","catalog","catalogue","content","titles","data","response"]) {
+    for (const key of ["items","results","movies","series","catalog","catalogue","content","titles","data","response","all_movies","allMovies","movie_list","movieList","series_list","seriesList"]) {
       if (node[key]) visit(node[key], depth + 1);
     }
   };
@@ -52,9 +52,9 @@ function normalize(row) {
   if (!row || typeof row !== "object") return null;
   const id = String(row.id || "").trim();
   if (!/^sha-\d+$/.test(id)) return null;
-  const category = cleanText(row.category_name || row.category || "", 100);
+  const category = cleanText(row.category_name || row.category || row.genre || row.type_name || "", 100);
   const adult = /\badult\b/i.test(category) || row.is_adult === true || row.adult === true;
-  const title = cleanText(row.title || row.name || "", 180);
+  const title = cleanText(row.title || row.name || row.movie_title || row.movieName || row.series_title || "", 180);
   if (!title) return null;
   const rawType = String(row.media_type || row.mediaType || row.content_type || row.type || row.kind || "").trim();
   const seriesCodeRaw = row.series_code || row.seriesCode || row.series_id || row.parent_series_id || row.tv_series_id || "";
@@ -78,7 +78,7 @@ function normalize(row) {
     providerId: id,
     title,
     description: cleanText(row.description || "", 1800),
-    poster: safeImage(row.image || row.image_url || row.imageUrl || row.poster || row.poster_url || row.posterUrl || row.backdrop || row.thumbnail || row.thumbnail_url || row.cover || row.cover_url || row.thumb),
+    poster: safeImage(row.image || row.image_url || row.imageUrl || row.poster || row.poster_url || row.posterUrl || row.poster_image || row.posterImage || row.backdrop || row.thumbnail || row.thumbnail_url || row.cover || row.cover_url || row.thumb),
     category,
     adult,
     addedAt,
