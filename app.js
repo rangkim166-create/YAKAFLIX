@@ -415,6 +415,14 @@ function playTitle(item){
  if(!requireYakaMember()||!item)return;
  const video=$("videoPlayer"),youtube=$("youtubePlayer"),download=$("downloadMovie"),message=$("playerMessage"); const sourceLink=$("officialSourceLink");if(sourceLink){sourceLink.hidden=true;sourceLink.removeAttribute("href");}
  youtube.hidden=true;youtube.src="about:blank";const live=$("liveTvPlayer");live.hidden=true;live.src="about:blank";const liveNotice=$("livePlayerNotice");if(liveNotice)liveNotice.hidden=true;video.hidden=false;
+ if(item.embedUrl){
+  resetYakaVideo();video.hidden=true;youtube.hidden=false;
+  youtube.src=item.embedUrl;
+  $("playerTitle").textContent=item.title;
+  message.textContent="Loading the authorised MlegacyTV player inside YAKAFLIX…";
+  download.hidden=true;download.removeAttribute("href");
+  $("playerModal").hidden=false;document.body.style.overflow="hidden";return;
+ }
  if(item.youtubeId){
    resetYakaVideo();video.hidden=true;youtube.hidden=false;
    youtube.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(item.youtubeId)+"?autoplay=1&rel=0";
@@ -1165,7 +1173,7 @@ async function resolveMlegacyMovie(item){
  const streamUrl=String(payload.stream_url||payload.streamUrl||payload.url||"").trim();
  const embedUrl=String(payload.embed_url||payload.embedUrl||"").trim();
  if(streamUrl&&/^https:\/\//i.test(streamUrl))return {...item,streamUrl,streamType:"",embedUrl};
- if(embedUrl&&/^https:\/\//i.test(embedUrl))return {...item,streamUrl:embedUrl,streamType:"embed"};
+ if(embedUrl&&/^https:\/\//i.test(embedUrl))return {...item,streamUrl:"",embedUrl};
  throw new Error("MlegacyTV returned no playable stream for this title. Check the service access plan or stream endpoint.");
 }
 
