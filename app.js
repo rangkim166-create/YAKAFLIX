@@ -926,7 +926,7 @@ function buildAuthDialog(){
         <input id="yakaEmail" type="email" autocomplete="email" placeholder="you@example.com">
         <label for="yakaPassword">Password</label>
         <input id="yakaPassword" type="password" autocomplete="current-password" placeholder="Your password">
-        <button class="auth-submit" id="yakaAuthSubmit" type="button">Sign in</button>
+        <button class="auth-submit" id="yakaAuthSubmit" type="submit">Sign in</button>
       </form>
       <button type="button" class="auth-switch" id="yakaAuthSwitch">New to YAKAFLIX? Create an account</button>
       <button type="button" class="auth-switch signout-action" id="yakaSignOut" hidden>Sign out</button>
@@ -953,8 +953,8 @@ function buildAuthDialog(){
     if(!error){yakaUser=null;updateAuthUI();$("yakaAuthDialog").hidden=true;document.body.style.overflow="";toast("Signed out");}
   };
   const authForm=$("yakaAuthForm");
-  $("yakaAuthSubmit").onclick=()=>authForm.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
-  authForm.onsubmit=async e=>{
+  // Use the browser's native submit path; avoid synthetic submit events on mobile browsers.
+  authForm.addEventListener("submit",async e=>{
     e.preventDefault();
     const email=$("yakaEmail").value.trim();
     const password=$("yakaPassword").value;
@@ -995,7 +995,7 @@ function buildAuthDialog(){
       submit.disabled=false;
       submit.textContent=mode==="signin"?"Sign in":"Create account";
     }
-  };
+  });
 }
 async function ensureYakaProfile(){
   if(!yakaSupabase||!yakaUser)return;
