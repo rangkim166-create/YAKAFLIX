@@ -1328,3 +1328,68 @@ button.support-acknowledge{width:100%;font:700 12px/1.45 inherit;text-align:left
 .page-heading>p:not(.eyebrow){max-width:650px;color:#aaa;font-size:13px;line-height:1.6}
 .menu-divider{padding:15px 0 7px;color:#858585;font-size:10px;font-weight:800;letter-spacing:1.8px}
 @media(max-width:640px){.home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:-18px 0 27px;padding-inline:16px}.home-shortcuts a{padding:11px 10px;grid-template-columns:30px 1fr;column-gap:8px}.home-shortcuts a>span{width:30px;height:30px;font-size:15px}.home-shortcuts strong{font-size:12px}.home-shortcuts small{font-size:9px}.page-heading{padding-top:88px}}
+
+
+/* YAKAFLIX — restrained Netflix-inspired interface */
+:root{--bg:#141414;--red:#e50914;--muted:#b3b3b3;--line:#303030}
+body{background:#141414;color:#fff;font-family:Arial,Helvetica,sans-serif}
+.nav{height:68px;padding:0 4%;gap:34px;background:linear-gradient(180deg,rgba(0,0,0,.86),rgba(0,0,0,0));backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+.nav.solid{background:#141414;box-shadow:0 1px 0 rgba(255,255,255,.04)}
+.brand{font-family:Arial,Helvetica,sans-serif;font-size:29px;font-weight:900;letter-spacing:-1.8px;color:#e50914}
+.brand span{color:#fff}
+.primary-nav{display:flex;align-items:center;gap:20px}
+.primary-nav a{color:#e5e5e5;text-decoration:none;font-size:13px;white-space:nowrap;transition:color .15s}
+.primary-nav a:hover,.primary-nav a.active{color:#fff;font-weight:700}
+.mobile-menu{display:none}
+.hero{height:min(760px,86vh);min-height:520px;align-items:center;background:#141414}
+.hero-backdrop{background-size:cover;background-position:center 28%;filter:none}
+.hero-vignette{background:linear-gradient(90deg,#141414 0%,rgba(20,20,20,.88) 24%,rgba(20,20,20,.22) 68%,rgba(20,20,20,.08) 100%),linear-gradient(0deg,#141414 0%,transparent 42%,rgba(0,0,0,.12) 100%)}
+.hero-copy{margin:70px 0 0 4%;max-width:520px}
+.top-ten{font-size:12px;letter-spacing:2px}
+.series-label{font-size:13px;letter-spacing:3px;margin:28px 0 10px}
+.hero h1{font-family:Arial,Helvetica,sans-serif;font-size:clamp(48px,6.5vw,78px);line-height:.98;letter-spacing:-2.5px;font-weight:800;text-shadow:0 2px 8px #000;margin-bottom:18px}
+.hero-description{font-size:16px;line-height:1.45;max-width:460px;text-shadow:0 1px 4px #000}
+.hero-actions button{border-radius:4px;min-height:42px;padding:10px 20px;font-size:15px}
+.catalogue{margin-top:-70px}
+.row-section{padding:0 4%;margin-bottom:34px}
+.row-title{margin-bottom:10px}
+.row-title h2{font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:700;letter-spacing:0}
+.row-hint{color:#aaa}
+.poster-row{gap:8px;padding:8px 2px 18px;scrollbar-width:none}
+.poster-row::-webkit-scrollbar{display:none}
+.poster-card{flex:0 0 175px;background:transparent;border-radius:3px;overflow:visible;transform-origin:center center}
+.poster-card:hover{transform:scale(1.12);z-index:8;box-shadow:none}
+.poster-image{border-radius:3px;aspect-ratio:2/3!important;object-fit:cover;background:#222}
+.poster-name{font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:600;margin:7px 1px 3px;white-space:nowrap;display:block;min-height:0}
+.poster-sub{font-size:10px;color:#aaa;margin:0 1px}
+.poster-play{opacity:0;transition:opacity .15s}
+.poster-card:hover .poster-play,.poster-card:focus-within .poster-play{opacity:1}
+.row-link{font-size:12px;color:#aaa;text-decoration:none;margin-left:auto}
+.row-link:hover{color:#fff}
+.page-heading{padding:100px 4% 20px}
+.page-heading h1{font:700 clamp(30px,4vw,42px)/1.1 Arial,Helvetica,sans-serif;letter-spacing:-.8px}
+.page-heading>p:not(.eyebrow){color:#aaa;font-size:13px}
+.genre-tools{padding:0 4% 24px}
+.genre-chip{background:transparent;border:1px solid #555;border-radius:3px;color:#ddd}
+.genre-chip.active,.genre-chip:hover{background:#fff;color:#111;border-color:#fff}
+.detail-modal,.player-shell,.auth-panel{border-radius:5px;background:#181818}
+footer{background:#141414;border-top:1px solid #303030}
+@media(max-width:900px){.nav{gap:22px}.primary-nav{gap:14px}.primary-nav a{font-size:12px}.poster-card{flex-basis:155px}}
+@media(max-width:760px){
+ .nav{height:60px;padding:0 4%;gap:12px;background:linear-gradient(180deg,rgba(0,0,0,.88),transparent)}
+ .brand{font-size:24px}
+ .mobile-menu{display:block;order:0;background:none;border:0;color:#fff;font-size:22px;width:30px;padding:0}
+ .primary-nav{display:none}
+ .hero{height:76svh;min-height:500px;max-height:680px;align-items:flex-end}
+ .hero-copy{margin:0 5% 105px;max-width:92%}
+ .hero h1{font-size:clamp(43px,12vw,60px);letter-spacing:-1.8px}
+ .hero-description{font-size:13px;max-width:360px}
+ .catalogue{margin-top:-45px}
+ .row-section{padding:0 4%;margin-bottom:25px}
+ .row-title h2{font-size:17px}
+ .poster-card{flex:0 0 126px}
+ .poster-card:hover{transform:none}
+ .poster-play{opacity:1}
+ .page-heading{padding:84px 4% 18px}
+}
+@media(max-width:380px){.poster-card{flex-basis:112px}.nav{gap:8px}}
