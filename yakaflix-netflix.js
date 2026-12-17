@@ -96,7 +96,8 @@
     const lastWatched=catalogue.find(item=>history.includes(item.title));
     const preferredGenre=lastWatched?genreValue(lastWatched):"";
     let recommended=preferredGenre?catalogue.filter(item=>item!==lastWatched&&item.type!=="Live TV"&&genreValue(item)===preferredGenre):[];
-    if(!recommended.length)recommended=trending.slice(0,16);
+    // Do not label generic trending titles as personalized recommendations.
+    // Keep this shelf hidden until viewing history provides a real genre signal.
     setShelf("homePopularMovies",movies.slice(0,24));
     setShelf("homePopularSeries",series.slice(0,24));
     setShelf("homeAfrica",africa.slice(0,24));
