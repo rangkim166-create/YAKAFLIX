@@ -11,29 +11,31 @@ function cleanText(value, max=1600) {
 }
 function rowsFrom(payload) {
   const found = [];
-  const seenObjects = new Set();
+  const seen = new Set();
   const visit = (node, depth = 0) => {
-    if (!node || depth > 7) return;
+    if (!node || depth > 12 || typeof node !== "object" || seen.has(node)) return;
+    seen.add(node);
     if (Array.isArray(node)) {
-      for (const item of node) {
-        if (item && typeof item === "object" && !Array.isArray(item)) {
-          found.push(item);
-          visit(item, depth + 1);
-        } else visit(item, depth + 1);
-      }
+      for (const item of node) visit(item, depth + 1);
       return;
     }
-    if (typeof node !== "object" || seenObjects.has(node)) return;
-    seenObjects.add(node);
-    for (const key of ["items","results","movies","series","catalog","catalogue","content","titles","data","response","all_movies","allMovies","movie_list","movieList","series_list","seriesList"]) {
-      if (node[key]) visit(node[key], depth + 1);
+    const id = String(node.id || node.vid || node.movie_id || node.movieId ||
+      node.content_id || node.contentId || node.video_id || node.videoId || "").trim();
+    const title = node.title || node.name || node.movie_title || node.movieTitle ||
+      node.movieName || node.series_title || node.seriesTitle || node.filename || "";
+    if (/^sha-\\d+$/i.test(id) && String(title).trim()) found.push(node);
+    // Provider response versions use different wrapper names. Walk all object values,
+    // not just a fixed allow-list such as data/results/movies.
+    for (const value of Object.values(node)) {
+      if (value && typeof value === "object") visit(value, depth + 1);
     }
   };
   visit(payload);
   const unique = new Map();
   for (const row of found) {
-    const id = String(row.id || row.vid || row.movie_id || row.movieId || row.content_id || "").trim();
-    if (/^sha-\d+$/.test(id)) unique.set(id, row);
+    const id = String(row.id || row.vid || row.movie_id || row.movieId ||
+      row.content_id || row.contentId || row.video_id || row.videoId || "").trim();
+    if (/^sha-\\d+$/i.test(id)) unique.set(id, row);
   }
   return [...unique.values()];
 }
@@ -56,7 +58,7 @@ function normalize(row) {
   if (!/^sha-\d+$/.test(id)) return null;
   const category = cleanText(row.category_name || row.category || row.genre || row.type_name || "", 100);
   const adult = /\badult\b/i.test(category) || row.is_adult === true || row.adult === true;
-  const title = cleanText(row.title || row.name || row.movie_title || row.movieName || row.series_title || "", 180);
+  const title = cleanText(row.title || row.name || row.movie_title || row.movieTitle || row.movieName || row.series_title || row.seriesTitle || row.filename || "", 180);
   if (!title) return null;
   const rawType = String(row.media_type || row.mediaType || row.content_type || row.type || row.kind || "").trim();
   const seriesCodeRaw = row.series_code || row.seriesCode || row.series_id || row.parent_series_id || row.tv_series_id || "";
@@ -80,7 +82,7 @@ function normalize(row) {
     providerId: id,
     title,
     description: cleanText(row.description || "", 1800),
-    poster: safeImage(row.image || row.image_url || row.imageUrl || row.poster || row.poster_url || row.posterUrl || row.poster_image || row.posterImage || row.backdrop || row.thumbnail || row.thumbnail_url || row.cover || row.cover_url || row.thumb),
+    poster: safeImage(row.image || row.image_url || row.imageUrl || row.poster || row.poster_url || row.posterUrl || row.poster_image || row.posterImage || row.poster_path || row.backdrop || row.thumbnail || row.thumbnail_url || row.thumbnailUrl || row.cover || row.cover_url || row.thumb),
     category,
     adult,
     addedAt,
