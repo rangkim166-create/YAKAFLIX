@@ -40,7 +40,7 @@
 </aside>
 <section class="search-bar" id="searchBar" hidden><input id="searchInput" type="search" placeholder="Titles, people, genres" autocomplete="off"><button id="clearSearch">✕</button></section>
 <section id="memberGate" class="member-gate" aria-labelledby="memberGateTitle">
-  <div class="member-gate-card"><span class="member-gate-mark">Y</span><p class="eyebrow">WELCOME TO YAKAFLIX</p><h1 id="memberGateTitle">Your next favourite story is waiting.</h1><p>Create a free account or sign in to explore movies, series and live TV. YAKAFLIX is for members.</p><div class="server-support-notice" id="supportNotice"><strong>Help keep YAKAFLIX running</strong><p>Movies and live TV cost money to host and maintain. Your support helps pay server, bandwidth and maintenance costs. We will be clear about how any contribution works.</p><p><strong>Your device, your choice:</strong> no cryptocurrency mining or other background use of your device is active through this notice. If an optional device-based support feature is introduced, it will be off by default, explained separately, and will only start after your explicit consent. You can still join without it.</p><p id="deviceCapabilityNotice" class="device-capability-notice" aria-live="polite">Checking device capability for smoother playback… No mining or background processing.</p><button id="supportNoticeAck" class="support-acknowledge" type="button" onclick="document.getElementById('supportNotice').hidden=true;document.getElementById('memberSignUp').disabled=false;document.getElementById('memberSignIn').disabled=false">I have read and understand this support notice</button></div><div class="member-gate-actions"><button id="memberSignUp" type="button" onclick="if(window.yakaOpenAuth){window.yakaOpenAuth('signup')}else{if(typeof buildAuthDialog==='function')buildAuthDialog();var d=document.getElementById('yakaAuthDialog');if(d){d.hidden=false;document.body.style.overflow='hidden'}}">Create free account</button><button id="memberSignIn" type="button" onclick="if(window.yakaOpenAuth)window.yakaOpenAuth('signin');else{var d=document.getElementById('yakaAuthDialog');if(d){d.hidden=false;document.body.style.overflow='hidden';}}">Sign in</button></div><small>Your watch experience starts with a YAKAFLIX account. Reading this notice does not enrol you in mining or any paid contribution.</small></div>
+  <div class="member-gate-card"><span class="member-gate-mark">Y</span><p class="eyebrow">WELCOME TO YAKAFLIX</p><h1 id="memberGateTitle">Your next favourite story is waiting.</h1><p>Create a free account or sign in to explore movies, series and live TV. YAKAFLIX is for members.</p><div class="server-support-notice" id="supportNotice"><strong>Help keep YAKAFLIX running</strong><p>Movies and live TV cost money to host and maintain. Your support helps pay server, bandwidth and maintenance costs. We will be clear about how any contribution works.</p><p><strong>Your device, your choice:</strong> no cryptocurrency mining or other background use of your device is active through this notice. If an optional device-based support feature is introduced, it will be off by default, explained separately, and will only start after your explicit consent. You can still join without it.</p><p id="deviceCapabilityNotice" class="device-capability-notice" aria-live="polite">Checking device capability for smoother playback… No mining or background processing.</p><button id="supportNoticeAck" class="support-acknowledge" type="button" onclick="document.getElementById('supportNotice').hidden=true;document.getElementById('memberSignUp').disabled=false;document.getElementById('memberSignIn').disabled=false">I have read and understand this support notice</button></div><div class="member-gate-actions"><button id="memberSignUp" type="button" onclick="if(window.yakaOpenAuth){window.yakaOpenAuth('signup')}else{if(typeof buildAuthDialog==='function')buildAuthDialog();var d=document.getElementById('yakaAuthDialog');if(d){d.hidden=false;document.body.style.overflow='hidden'}}">Create free account</button><button id="memberSignIn" type="button" onclick="if(window.yakaOpenAuth)window.yakaOpenAuth('signin');else{var d=document.getElementById('yakaAuthDialog');if(d){d.hidden=false;document.body.style.overflow='hidden';}}">Sign in</button></div><p id="memberGateStatus" class="catalogue-status" role="status" aria-live="assertive"></p><small>Your watch experience starts with a YAKAFLIX account. Reading this notice does not enrol you in mining or any paid contribution.</small></div>
 </section>
 <main id="appMain">
 <section class="page-view active" id="page-home" data-page="home">
@@ -194,5 +194,88 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Catch startup failures from the main frontend and show them on the welcome screen. */
+(function(){
+  function report(message){
+    var status=document.getElementById("memberGateStatus");
+    if(status){status.textContent="YAKAFLIX startup issue: "+String(message||"Unknown JavaScript error").slice(0,220);status.dataset.state="error";}
+  }
+  window.addEventListener("error",function(event){
+    if(event&&event.message)report(event.message);
+  });
+  window.addEventListener("unhandledrejection",function(event){
+    var reason=event&&event.reason;
+    report(reason&&reason.message?reason.message:reason||"An unexpected account error occurred");
+  });
+})();
+</script>
 <script src="app.js"></script>
+<script>
+/* Independent account entry fallback: keeps sign-in usable if app.js stops before auth boot. */
+(function(){
+  if(typeof window.yakaOpenAuth==="function")return;
+  var $=function(id){return document.getElementById(id);};
+  var dialog=null,client=null,mode="signin";
+  function message(text,state){
+    var node=$("yakaFallbackFeedback");
+    if(node){node.textContent=text;node.dataset.state=state||"info";}
+    var status=$("memberGateStatus");
+    if(status)status.textContent=text;
+  }
+  function open(nextMode){
+    mode=nextMode||"signin";
+    if(!dialog){
+      dialog=document.createElement("div");
+      dialog.id="yakaFallbackAuthDialog";
+      dialog.className="auth-backdrop";
+      dialog.innerHTML='<section class="auth-panel" role="dialog" aria-modal="true" aria-labelledby="yakaFallbackHeading"><button type="button" class="auth-close" id="yakaFallbackClose" aria-label="Close">✕</button><div class="brand auth-brand">YAKA<span>FLIX</span></div><h2 id="yakaFallbackHeading"></h2><p id="yakaFallbackDescription"></p><form id="yakaFallbackForm" novalidate><label for="yakaFallbackEmail">Email address</label><input id="yakaFallbackEmail" type="email" autocomplete="email" placeholder="you@example.com"><label for="yakaFallbackPassword">Password</label><input id="yakaFallbackPassword" type="password" autocomplete="current-password" placeholder="Your password"><button class="auth-submit" id="yakaFallbackSubmit" type="submit"></button></form><p class="auth-feedback" id="yakaFallbackFeedback" role="status" aria-live="assertive"></p><button type="button" class="auth-switch" id="yakaFallbackSwitch"></button></section>';
+      document.body.appendChild(dialog);
+      $("yakaFallbackClose").onclick=function(){dialog.hidden=true;document.body.style.overflow="";};
+      dialog.addEventListener("click",function(event){if(event.target===dialog){dialog.hidden=true;document.body.style.overflow="";}});
+      $("yakaFallbackSwitch").onclick=function(){mode=mode==="signin"?"signup":"signin";render();};
+      $("yakaFallbackForm").onsubmit=submit;
+      try{
+        if(window.supabase&&window.supabase.createClient){
+          client=window.supabase.createClient("https://mfihnxdnhurwiicobiti.supabase.co","sb_publishable_xqcxdApyHOrFt9hBhG7_ww_oSqywE9H");
+        }
+      }catch(error){message("Account service could not start: "+error.message,"error");}
+    }
+    render();
+    dialog.hidden=false;
+    document.body.style.overflow="hidden";
+    var email=$("yakaFallbackEmail");if(email)email.focus();
+  }
+  function render(){
+    $("yakaFallbackHeading").textContent=mode==="signin"?"Welcome back":"Create your account";
+    $("yakaFallbackDescription").textContent=mode==="signin"?"Sign in to continue to YAKAFLIX.":"Create a free YAKAFLIX account.";
+    $("yakaFallbackSubmit").textContent=mode==="signin"?"Sign in":"Create account";
+    $("yakaFallbackSwitch").textContent=mode==="signin"?"New to YAKAFLIX? Create an account":"Already registered? Sign in";
+    $("yakaFallbackPassword").autocomplete=mode==="signin"?"current-password":"new-password";
+  }
+  async function submit(event){
+    event.preventDefault();
+    var email=$("yakaFallbackEmail").value.trim(),password=$("yakaFallbackPassword").value,button=$("yakaFallbackSubmit");
+    if(!email||!password){message("Enter your email address and password.","error");return;}
+    if(!client){message("Secure sign-in could not start. Check your connection and refresh YAKAFLIX.","error");return;}
+    button.disabled=true;button.textContent=mode==="signin"?"Signing in…":"Creating account…";
+    message(mode==="signin"?"Connecting securely…":"Creating your account…","loading");
+    try{
+      var result=mode==="signin"
+        ?await client.auth.signInWithPassword({email:email,password:password})
+        :await client.auth.signUp({email:email,password:password,options:{emailRedirectTo:window.location.origin}});
+      if(result.error)throw result.error;
+      if(mode==="signup"&&!result.data.session){message("Account request received. Check your email for the confirmation link, then sign in.","success");return;}
+      message("Signed in. Loading your YAKAFLIX account…","success");
+      window.location.reload();
+    }catch(error){message(error&&error.message?error.message:"Account request failed. Please try again.","error");}
+    finally{button.disabled=false;button.textContent=mode==="signin"?"Sign in":"Create account";}
+  }
+  var signIn=$("memberSignIn"),signUp=$("memberSignUp");
+  if(signIn)signIn.addEventListener("click",function(event){if(typeof window.yakaOpenAuth!=="function"){event.stopImmediatePropagation();open("signin");}},true);
+  if(signUp)signUp.addEventListener("click",function(event){if(typeof window.yakaOpenAuth!=="function"){event.stopImmediatePropagation();open("signup");}},true);
+  var navSignIn=$("loginBtn");
+  if(navSignIn)navSignIn.addEventListener("click",function(event){if(typeof window.yakaOpenAuth!=="function"){event.stopImmediatePropagation();open("signin");}},true);
+})();
+</script>
 </body></html>
