@@ -1,6 +1,7 @@
-// Same-origin UG SHACKS media proxy. Preserves browser Range requests so MP4 seeking works
+// Same-origin UG MOV API media proxy. Preserves browser Range requests so MP4 seeking works
 // and avoids browser CORS failures on provider media redirects.
-const API_ROOT = "https://movie-api.shacks.tech";
+const API_ROOT = "https://movapi.ugbigbrands.com";
+const API_KEY = process.env.UGMOV_API_KEY || "";
 const ACCEPT = "video/*, application/vnd.apple.mpegurl, application/x-mpegURL, application/octet-stream, application/json, text/plain, */*";
 
 function publicUrl(value, base) {
@@ -40,6 +41,7 @@ function extractUrl(value, base, depth = 0) {
 
 async function fetchUpstream(url, req) {
   const headers = { Accept: ACCEPT, "User-Agent": "YAKAFLIX/1.1 playback" };
+  if (API_KEY) headers["x-api-key"] = API_KEY;
   const range = req.headers.range;
   if (range) headers.Range = range;
   const response = await fetch(url, {
@@ -73,6 +75,7 @@ module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(204).end();
   if (!["GET", "HEAD"].includes(req.method)) return res.status(405).json({ error: "Method not allowed" });
 
+  if (!API_KEY) return res.status(503).json({ error: "UG MOV API key is not configured on the server." });
   const id = String(req.query?.id || "").trim();
   if (!/^sha-\d+$/.test(id)) return res.status(400).json({ error: "A valid SHACKS media ID is required." });
 
@@ -121,7 +124,7 @@ module.exports = async function handler(req, res) {
   } catch (error) {
     if (res.headersSent) return res.destroy(error);
     return res.status(502).json({
-      provider: "UG SHACKS", id,
+      provider: "UG MOV API", id,
       error: "Could not play this provider stream.",
       detail: String(error?.message || error).replace(/https?:\/\/\S+/gi, "[provider URL]").slice(0, 240)
     });
