@@ -44,8 +44,7 @@
     const years=$("homeYearsSection");
     const coming=$("comingSection");
     const nodes=[
-      continueSection,trending,
-      newSection,trending,
+      continueSection,newSection,trending,
       makeShelf("homePopularMovies","Popular Movies"),
       makeShelf("homePopularSeries","Popular Series"),
       vj,years,
@@ -84,7 +83,6 @@
     years.forEach(year=>{
       const button=document.createElement("button");button.type="button";button.className="genre-chip";button.textContent=year;
       button.addEventListener("click",()=>{
-        const target=typeof catalogue!=="undefined"?catalogue.filter(item=>String(item.year||"").trim()===year):[];
         showYearShelf(year);
       });
       host.appendChild(button);
