@@ -926,7 +926,7 @@ function buildAuthDialog(){
         <input id="yakaEmail" type="email" autocomplete="email" placeholder="you@example.com">
         <label for="yakaPassword">Password</label>
         <input id="yakaPassword" type="password" autocomplete="current-password" placeholder="Your password">
-        <button class="auth-submit" id="yakaAuthSubmit" type="button">Sign in</button>
+        <button class="auth-submit" id="yakaAuthSubmit" type="button" onclick="if(typeof window.yakaSubmitAuth==='function'){window.yakaSubmitAuth()}else{var f=document.getElementById('yakaAuthFeedback');if(f)f.textContent='YAKAFLIX sign-in has not initialized. Refresh this page and try again.'}">Sign in</button>
       </form>
       <button type="button" class="auth-switch" id="yakaAuthSwitch">New to YAKAFLIX? Create an account</button>
       <button type="button" class="auth-switch signout-action" id="yakaSignOut" hidden>Sign out</button>
@@ -989,7 +989,7 @@ function buildAuthDialog(){
       submit.textContent=mode==="signin"?"Sign in":"Create account";
     }
   };
-  $("yakaAuthSubmit").onclick=()=>window.yakaSubmitAuth();
+  // Keep the inline tap handler as the single submit path on mobile browsers.
 }
 async function ensureYakaProfile(){
   if(!yakaSupabase||!yakaUser)return;
@@ -1306,6 +1306,8 @@ async function initYakaSupabase(){
 
   try{
     yakaSupabase=window.supabase.createClient(YAKA_SUPABASE_URL,YAKA_SUPABASE_PUBLISHABLE_KEY);
+    window.yakaAuthClientReady=true;
+    $("yakaAuthFeedback").textContent="";
     // Subscribe before reading the initial session so slow storage/network work
     // cannot delay the welcome gate or miss a sign-in transition.
     yakaSupabase.auth.onAuthStateChange((_event,session)=>{
