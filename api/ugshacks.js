@@ -16,8 +16,10 @@ function rowsFrom(payload) {
     if (!node || depth > 7) return;
     if (Array.isArray(node)) {
       for (const item of node) {
-        if (item && typeof item === "object" && !Array.isArray(item)) found.push(item);
-        else visit(item, depth + 1);
+        if (item && typeof item === "object" && !Array.isArray(item)) {
+          found.push(item);
+          visit(item, depth + 1);
+        } else visit(item, depth + 1);
       }
       return;
     }
@@ -30,7 +32,7 @@ function rowsFrom(payload) {
   visit(payload);
   const unique = new Map();
   for (const row of found) {
-    const id = String(row.id || row.vid || row.movie_id || "").trim();
+    const id = String(row.id || row.vid || row.movie_id || row.movieId || row.content_id || "").trim();
     if (/^sha-\d+$/.test(id)) unique.set(id, row);
   }
   return [...unique.values()];
@@ -50,7 +52,7 @@ function positiveNumber(value) {
 }
 function normalize(row) {
   if (!row || typeof row !== "object") return null;
-  const id = String(row.id || "").trim();
+  const id = String(row.id || row.vid || row.movie_id || row.movieId || row.content_id || "").trim();
   if (!/^sha-\d+$/.test(id)) return null;
   const category = cleanText(row.category_name || row.category || row.genre || row.type_name || "", 100);
   const adult = /\badult\b/i.test(category) || row.is_adult === true || row.adult === true;
