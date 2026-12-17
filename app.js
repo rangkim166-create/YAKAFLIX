@@ -954,26 +954,45 @@ function buildAuthDialog(){
   };
   $("yakaAuthForm").onsubmit=async e=>{
     e.preventDefault();
-    if(!yakaSupabase){feedback.textContent="The sign-in service is still loading. Please try again.";return;}
     const email=$("yakaEmail").value.trim();
     const password=$("yakaPassword").value;
     const submit=$("yakaAuthSubmit");
-    submit.disabled=true;feedback.textContent=mode==="signin"?"Signing in…":"Creating your account…";
-    let result;
-    if(mode==="signup"){
-      result=await yakaSupabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
-      if(!result.error&&!result.data.session) feedback.textContent="Check your email for the confirmation link, then sign in.";
-    }else{
-      result=await yakaSupabase.auth.signInWithPassword({email,password});
+    if(!email||!password){feedback.textContent="Enter your email address and password.";return;}
+    if(!yakaSupabase){
+      feedback.textContent="Secure sign-in is not connected. Refresh the page and try again.";
+      return;
     }
-    submit.disabled=false;
-    if(result.error){feedback.textContent=result.error.message;return;}
-    if(mode==="signup"&&!result.data.session)return;
-    yakaUser=result.data.user||null;
-    await ensureYakaProfile();
-    updateAuthUI();
-    wrap.hidden=true;document.body.style.overflow="";
-    toast(mode==="signup"?"YAKAFLIX account created":"Welcome back");
+    submit.disabled=true;
+    submit.textContent=mode==="signin"?"Signing in…":"Creating account…";
+    feedback.textContent=mode==="signin"?"Connecting securely…":"Creating your YAKAFLIX account…";
+    try{
+      let result;
+      if(mode==="signup"){
+        result=await yakaSupabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
+      }else{
+        result=await yakaSupabase.auth.signInWithPassword({email,password});
+      }
+      if(result.error)throw result.error;
+      if(mode==="signup"&&!result.data.session){
+        feedback.textContent="Account request received. Check your email for the confirmation link, then sign in.";
+        return;
+      }
+      yakaUser=result.data.user||result.data.session?.user||null;
+      updateAuthUI();
+      try{await ensureYakaProfile();}catch(profileError){console.warn("YAKAFLIX profile setup:",profileError);}
+      wrap.hidden=true;
+      document.body.style.overflow="";
+      toast(mode==="signup"?"YAKAFLIX account created":"Welcome back");
+    }catch(error){
+      console.error("YAKAFLIX authentication failed:",error);
+      const message=error?.message||"Please check your connection and try again.";
+      feedback.textContent=/fetch|network|load failed|timeout/i.test(message)
+        ?"Connection problem. Check your internet and try again."
+        :message;
+    }finally{
+      submit.disabled=false;
+      submit.textContent=mode==="signin"?"Sign in":"Create account";
+    }
   };
 }
 async function ensureYakaProfile(){
