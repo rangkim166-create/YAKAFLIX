@@ -856,7 +856,12 @@ $("accountSignOut").onclick=async()=>{
   $("yakaAuthDialog").hidden=true;document.body.style.overflow="";
   toast("You have signed out");
 };
-$("loginBtn").onclick=()=>toast("Sign-in and account creation will be connected with Supabase.");
+$("loginBtn").onclick=()=>{
+  if(typeof window.yakaOpenAuth==="function"){window.yakaOpenAuth("signin");return;}
+  buildAuthDialog();
+  const dialog=$("yakaAuthDialog");
+  if(dialog){dialog.hidden=false;document.body.style.overflow="hidden";}
+};
 $("heroPlay").onclick=()=>{if(featuredItem)openDetails(featuredItem);else toast("The catalogue is still loading. Please try again.");};
 $("modalPlay").onclick=async()=>{
  const item=selected;
