@@ -2,7 +2,7 @@
 // Movie catalogue loading remains on Pearl Stream; this connector is only for Live TV.
 const API_ROOT = "https://movie-api.shacks.tech";
 function text(value, max = 240) {
-  return String(value ?? "").replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim().slice(0, max);
+  return String(value ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 }
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -21,7 +21,7 @@ module.exports = async function handler(req, res) {
     const raw = Array.isArray(payload) ? payload : (Array.isArray(payload.channels) ? payload.channels : []);
     const channels = [...new Map(raw.map(row => {
       const id = text(row?.id, 30);
-      if (!/^ch-\\d+$/.test(id)) return null;
+      if (!/^ch-\d+$/.test(id)) return null;
       const name = text(row.name || row.title, 100);
       if (!name) return null;
       return [id, {
