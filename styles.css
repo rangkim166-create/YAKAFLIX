@@ -1444,3 +1444,109 @@ footer{background:#141414;border-top:1px solid #303030}
   .app-nav .mobile-menu{display:none!important}
   .app-nav .primary-nav{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 }
+
+
+/* YAKAFLIX Netflix-style finish: simplify the home experience without changing app logic. */
+:root{--bg:#141414;--red:#e50914;--white:#fff;--muted:#b3b3b3}
+html{scroll-behavior:smooth}
+body{background:#141414;color:#fff;font-family:Arial,Helvetica,sans-serif}
+.app-nav{height:68px;padding:0 clamp(18px,4vw,64px);gap:28px;background:linear-gradient(180deg,rgba(0,0,0,.94),rgba(0,0,0,.35) 78%,transparent);box-shadow:none}
+.app-nav.solid{background:#141414}
+.app-nav .brand{font:900 29px/1 Arial,Helvetica,sans-serif;letter-spacing:-1.8px;color:#e50914}
+.app-nav .brand span{color:#fff}
+.app-nav .primary-nav{display:flex;align-items:center;gap:clamp(12px,1.6vw,22px)}
+.app-nav .primary-nav a{font:400 13px Arial,Helvetica,sans-serif;color:#e5e5e5}
+.app-nav .primary-nav a.active,.app-nav .primary-nav a:hover{color:#fff;font-weight:700}
+.app-nav .nav-right{margin-left:auto;gap:15px}
+.app-nav .search-icon{font-size:24px}
+.app-nav .signin{border:1px solid #777!important;border-radius:3px!important;background:#e50914!important;color:#fff!important;padding:8px 14px!important;font-size:12px!important;font-weight:700!important}
+.app-nav .avatar{width:34px!important;height:34px!important;min-width:34px!important;padding:0!important;border-radius:4px!important;background:#333!important;border:1px solid #777!important;color:#fff!important;font-size:0!important;position:relative}
+.app-nav .avatar:before{content:"Y";font-size:14px;font-weight:800}
+.app-nav .mobile-menu{display:inline-flex!important;align-items:center;justify-content:center;order:5;flex:0 0 auto;width:auto!important;height:34px!important;padding:0 8px!important;border:0;background:transparent;color:#eee;font:600 12px Arial,sans-serif;cursor:pointer}
+.app-nav .mobile-menu:after{content:"More";margin-left:5px;font-size:12px}
+.hero{height:min(760px,88vh);min-height:530px;background:#141414}
+.hero-copy{margin:75px 0 0 4%;max-width:520px}
+.hero-copy .top-ten,.hero-copy .series-label,.hero-rating{display:none!important}
+.hero h1{font:800 clamp(46px,6.5vw,78px)/.98 Arial,Helvetica,sans-serif;letter-spacing:-2px}
+.hero-meta{gap:12px;font-size:13px;color:#eee}
+.hero-description{max-width:470px;font-size:15px;line-height:1.5}
+.hero-actions{gap:10px}
+.hero-actions button{min-height:42px;border-radius:4px;padding:10px 20px;font-size:15px}
+.catalogue{margin-top:-70px;padding-bottom:50px}
+.row-section{padding-inline:4%;margin-bottom:30px}
+.row-title{margin-bottom:12px}
+.row-title h2{font:700 20px Arial,Helvetica,sans-serif;letter-spacing:-.2px}
+.row-hint{display:none!important}
+.poster-row{gap:8px;padding:8px 2px 18px;scrollbar-width:none}
+.poster-row::-webkit-scrollbar{display:none}
+.poster-card{flex:0 0 176px;overflow:visible;border-radius:3px;transform-origin:center center;transition:transform .2s ease,box-shadow .2s ease}
+.poster-card:hover,.poster-card:focus-within{z-index:8;transform:scale(1.08);background:#181818;box-shadow:0 10px 24px rgba(0,0,0,.55)}
+.poster-card .poster-image,.poster-card .poster-placeholder{width:100%;aspect-ratio:2/3!important;object-fit:cover;border-radius:3px;background:#242424}
+.poster-card .poster-name{font:700 12px/1.35 Arial,Helvetica,sans-serif;color:#f5f5f1;margin:7px 2px 3px}
+.poster-card .poster-sub{display:none;font:400 10px/1.4 Arial,Helvetica,sans-serif;color:#aaa;margin:3px 2px 7px;white-space:normal}
+.poster-card:hover .poster-sub,.poster-card:focus-within .poster-sub{display:block}
+.poster-card .content-badge.free-badge{display:none!important}
+.poster-card .poster-play{display:none!important}
+.row-link{color:#aaa;font-size:12px;text-decoration:none}
+.row-link:hover{color:#fff}
+.page-view:not(#page-home) .page-content{max-width:1600px;padding:35px clamp(18px,4%,64px) 48px}
+.page-heading{padding:30px 0 18px;margin:0 0 18px}
+.page-heading .eyebrow,.page-heading>p:not(.eyebrow):not(.catalogue-status),.page-heading .catalogue-status{display:none!important}
+.page-heading h1{font:800 clamp(34px,4.5vw,50px)/1.05 Arial,Helvetica,sans-serif;letter-spacing:-1.2px;margin:0}
+.genre-tools{padding:0 0 22px}
+.genre-heading h2{font:700 17px Arial,Helvetica,sans-serif}
+.genre-chip{border-radius:3px;background:transparent;border:1px solid #555;color:#ddd}
+.genre-chip.active,.genre-chip:hover{background:#fff;color:#111;border-color:#fff}
+.catalogue-subheading{border:0;padding:12px 4% 5px;margin-top:14px}
+.catalogue-subheading h2{font:700 18px Arial,Helvetica,sans-serif}
+.catalogue-subheading p{display:none}
+.detail-modal{border-radius:5px;background:#181818}
+.profile-menu{border:1px solid #444;border-radius:3px;background:#111;box-shadow:0 12px 28px #000}
+.more-menu{border-right:1px solid #444;background:#111;box-shadow:12px 0 28px rgba(0,0,0,.5)}
+.menu-links a{border-radius:3px}
+.menu-links a:hover,.menu-links a.active{background:#292929}
+.menu-scrim{background:rgba(0,0,0,.68)!important}
+.member-gate{background:#141414!important}
+.member-gate-card{border:0!important;border-radius:4px!important;background:transparent!important;box-shadow:none!important}
+.member-gate-card h1{font:800 clamp(30px,5vw,42px)/1.12 Arial,Helvetica,sans-serif}
+.member-gate-card>p:not(.eyebrow){color:#b3b3b3}
+.member-gate-card .eyebrow{color:#e50914}
+.member-gate-card .member-gate-mark{border-radius:4px}
+.member-gate-actions button{border-radius:3px!important;min-height:42px}
+.server-support-notice,.device-capability-notice,.member-gate-card>small{display:none!important}
+.home-tv-section{display:none!important}
+#homeVjSection .row-title h2{font-size:18px}
+#page-vj-zone .catalogue-subheading{padding-inline:0}
+@media(min-width:761px){
+ .app-nav .mobile-menu:after{content:"More"}
+ .app-nav .mobile-menu{margin-left:2px}
+ .app-nav .primary-nav{display:flex!important}
+ .hero-copy{margin-left:4%}
+}
+@media(max-width:760px){
+ .app-nav{height:60px;padding:0 14px;gap:8px}
+ .app-nav .brand{font-size:23px}
+ .app-nav .primary-nav{display:none!important}
+ .app-nav .mobile-menu{order:0;width:30px!important;height:34px!important;padding:0!important;font-size:21px}
+ .app-nav .mobile-menu:after{content:""}
+ .app-nav .nav-right{gap:8px}
+ .app-nav .signin{padding:7px 10px!important}
+ .hero{height:76svh;min-height:490px;max-height:670px;align-items:flex-end}
+ .hero-copy{margin:0 5% 105px;max-width:92%}
+ .hero h1{font-size:clamp(42px,11vw,59px);letter-spacing:-1.5px}
+ .hero-description{font-size:13px;max-width:360px}
+ .catalogue{margin-top:-42px}
+ .row-section{padding-inline:4%;margin-bottom:24px}
+ .row-title h2{font-size:17px}
+ .poster-card{flex:0 0 126px}
+ .poster-card:hover,.poster-card:focus-within{transform:none;box-shadow:none}
+ .poster-card .poster-sub{display:none!important}
+ .page-view:not(#page-home) .page-content{padding:24px 4% 38px}
+ .page-heading{padding:28px 0 16px}
+ .page-heading h1{font-size:34px}
+ .more-menu{top:60px!important;max-height:calc(100dvh - 60px)!important}
+ .member-gate{inset:60px 0 0;padding:16px}
+ .member-gate-card{padding:25px 18px}
+}
+@media(max-width:380px){.poster-card{flex-basis:112px}.app-nav{gap:6px}}
+@media(prefers-reduced-motion:reduce){.poster-card,.poster-card:hover{transition:none!important;transform:none!important}}
