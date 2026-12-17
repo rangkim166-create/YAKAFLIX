@@ -13,6 +13,9 @@ const readYakaStorageJSON=(key,fallback)=>{
   }
 };
 const catalogue=[];
+// Must be initialized before the first renderRows() call near app startup.
+let freeCinemaPage=1;
+const FREE_CINEMA_PAGE_SIZE=24;
 const profiles=["Ash","Guest","Kids"];
 let activeProfile=localStorage.getItem("yaka-profile")||"Ash";
 let selected=null,activeGenre="All",featuredItem=null;
@@ -1256,8 +1259,6 @@ function renderPearlStreamRows(){
 }
 
 function removeBrokenPosterCards(host){host.querySelectorAll(".poster-card img").forEach(img=>{const card=img.closest(".poster-card");img.addEventListener("error",()=>card?.remove(),{once:true});if(img.complete&&img.naturalWidth===0)card?.remove();});}
-let freeCinemaPage=1;
-const FREE_CINEMA_PAGE_SIZE=24;
 function renderFreeCinema(){
  const host=$("freeCinemaRow"),section=$("freeCinema"),more=$("moreFreeCinema");if(!host)return;
  const items=catalogue.filter(item=>item.source==="Pearl Stream Uganda"&&item.sourceKind==="movies"&&item.isFree===true&&/^https:\/\//i.test(item.img||""));
