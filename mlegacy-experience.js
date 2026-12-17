@@ -51,7 +51,23 @@
    window.__mlegacyHeroSet=true;renderEditorialHero(hero);
   }
  }
+ function addMobileTabs(){
+  if(document.querySelector(".yaka-mobile-tabs"))return;
+  const tabs=document.createElement("nav");tabs.className="yaka-mobile-tabs";tabs.setAttribute("aria-label","Quick navigation");
+  tabs.innerHTML='<button type="button" data-href="#home" class="active"><span>⌂</span>Home</button><button type="button" data-href="#my-list"><span>♡</span>My List</button><button type="button" data-href="#live-tv"><span>▣</span>Live TV</button>';
+  tabs.addEventListener("click",event=>{
+   const button=event.target.closest("button[data-href]");if(!button)return;
+   tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===button));
+   location.hash=button.dataset.href;
+  });
+  document.body.appendChild(tabs);
+  window.addEventListener("hashchange",()=>{
+   const current=location.hash||"#home";
+   tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x.dataset.href===current||(current==="#movies"&&x.dataset.href==="#home")));
+  });
+ }
  function start(){
+  addMobileTabs();
   render();
   ["moviesRow","seriesRow","trendingRow"].forEach(id=>{
    const node=$(id);if(node&&!node.dataset.mlegacyObserver){
