@@ -1,10 +1,25 @@
 const $=id=>document.getElementById(id);
+// Keep damaged or outdated phone storage from stopping the whole YAKAFLIX app.
+const readYakaStorageJSON=(key,fallback)=>{
+  try{
+    const raw=localStorage.getItem(key);
+    if(!raw)return fallback;
+    const value=JSON.parse(raw);
+    return value&&typeof value==="object"?value:fallback;
+  }catch(error){
+    console.warn("YAKAFLIX local data reset for "+key+":",error);
+    try{localStorage.removeItem(key);}catch{}
+    return fallback;
+  }
+};
 const catalogue=[];
 const profiles=["Ash","Guest","Kids"];
 let activeProfile=localStorage.getItem("yaka-profile")||"Ash";
 let selected=null,activeGenre="All",featuredItem=null;
-let saved=JSON.parse(localStorage.getItem("yakaflix-list")||"[]");
-let watched=JSON.parse(localStorage.getItem("yaka-progress")||"{}");
+let saved=readYakaStorageJSON("yakaflix-list",[]);
+if(!Array.isArray(saved))saved=[];
+let watched=readYakaStorageJSON("yaka-progress",{});
+if(Array.isArray(watched)||!watched||typeof watched!=="object")watched={};
 const yakaConnection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
 const savedDataMode=localStorage.getItem("yaka-data-mode")||"auto";
 // Capability detection stays on this device. We never run background workloads or mining.
@@ -71,7 +86,7 @@ let liveTvChannels=[];
 let ugandaTvChannels=[];
 let internationalTvChannels=[];
 let activeTvFilter="all";
-let liveTvFavorites=(()=>{try{return JSON.parse(localStorage.getItem("yaka-live-favorites")||"[]")}catch{return []}})();
+let liveTvFavorites=readYakaStorageJSON("yaka-live-favorites",[]);if(!Array.isArray(liveTvFavorites))liveTvFavorites=[];
 let currentLiveChannelId="";
 function isUgandanLiveChannel(item){return /uganda|ugandan|local|east africa|\b(bbs tv|bukedde|galaxy tv|salt tv|fort tv|tv west|fufa tv)\b/i.test([item?.category,item?.title,item?.name].filter(Boolean).join(" "));}
 function renderLiveTv(){
