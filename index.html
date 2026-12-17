@@ -54,12 +54,12 @@
   <div class="member-gate-card"><span class="member-gate-mark">Y</span><p class="eyebrow">WELCOME TO YAKAFLIX</p><h1 id="memberGateTitle">Your next favourite story is waiting.</h1><p>Create a free account or sign in to explore movies, series and live TV. YAKAFLIX is for members.</p><div class="member-gate-actions"><button id="memberSignUp" type="button" onclick="if(window.yakaOpenAuth){window.yakaOpenAuth('signup')}else{if(typeof buildAuthDialog==='function')buildAuthDialog();var d=document.getElementById('yakaAuthDialog');if(d){d.hidden=false;document.body.style.overflow='hidden'}}">Create free account</button><button id="memberSignIn" type="button" onclick="if(window.yakaOpenAuth)window.yakaOpenAuth('signin');else{var d=document.getElementById('yakaAuthDialog');if(d){d.hidden=false;document.body.style.overflow='hidden';}}">Sign in</button></div><p id="memberGateStatus" class="catalogue-status" role="status" aria-live="assertive"></p></div>
 </section>
 <main id="appMain">
-<section class="page-view active" id="page-home" data-page="home">
+<section class="page-view active netflix-home" id="page-home" data-page="home">
 <section class="hero">
 <div class="hero-backdrop"></div><div class="hero-vignette"></div>
 <div class="hero-copy">
-<p class="top-ten"><span>Y</span> THE YAKAFLIX PREMIERE</p>
-<p class="series-label" id="heroKicker">TONIGHT'S PICK</p>
+<p class="top-ten"><span>Y</span> YAKAFLIX FEATURED</p>
+<p class="series-label" id="heroKicker">FEATURED TITLE</p>
 <h1 id="heroTitle">Stories worth staying in for.</h1>
 <div class="hero-meta" id="heroMeta"><span>Movies</span><span>Series</span><span>East African stories</span></div>
 <p class="hero-description" id="heroDescription">A hand-picked place to begin. Discover something worth watching.</p>
