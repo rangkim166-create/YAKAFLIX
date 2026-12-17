@@ -1,5 +1,6 @@
-// UG SHACKS series resolver. Uses the documented GET /series/:id route.
-const API_ROOT = "https://movie-api.shacks.tech";
+// UG MOV API series resolver. Uses the documented GET /series/:id route.
+const API_ROOT = "https://movapi.ugbigbrands.com";
+const API_KEY = process.env.UGMOV_API_KEY || "";
 function cleanText(value, max=300) {
   return String(value ?? "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,max);
 }
@@ -92,19 +93,20 @@ module.exports = async function handler(req,res) {
   res.setHeader("Cache-Control","s-maxage=120, stale-while-revalidate=240");
   if(req.method==="OPTIONS")return res.status(204).end();
   if(req.method!=="GET")return res.status(405).json({error:"Method not allowed"});
+  if(!API_KEY)return res.status(503).json({provider:"UG MOV API",count:0,seasons:[],episodes:[],error:"UG MOV API key is not configured on the server."});
   const id=shaId(req.query.id||req.query.series||"");
   if(!id)return res.status(400).json({error:"A valid sha-<digits> series or episode ID is required"});
   try{
     const upstream=await fetch(API_ROOT+"/series/"+id,{
-      headers:{"Accept":"application/json","User-Agent":"YAKAFLIX/1.0"},
+      headers:{"Accept":"application/json","User-Agent":"YAKAFLIX/1.0","x-api-key":API_KEY},
       redirect:"error",
       signal:AbortSignal.timeout(12000)
     });
-    if(!upstream.ok)throw new Error("UG SHACKS returned HTTP "+upstream.status);
+    if(!upstream.ok)throw new Error("UG MOV API returned HTTP "+upstream.status);
     const body=await upstream.text();
     if(body.length>5_000_000)throw new Error("Series response exceeded the size limit");
     let payload;
-    try{payload=JSON.parse(body);}catch{throw new Error("UG SHACKS series route did not return JSON");}
+    try{payload=JSON.parse(body);}catch{throw new Error("UG MOV API series route did not return JSON");}
     const episodes=flatten(payload);
     const seasonsMap=new Map();
     for(const ep of episodes){
@@ -113,8 +115,8 @@ module.exports = async function handler(req,res) {
       seasonsMap.get(number).push(ep);
     }
     const seasons=[...seasonsMap.entries()].sort((a,b)=>a[0]-b[0]).map(([season,items])=>({season,episodes:items}));
-    return res.status(200).json({provider:"UG SHACKS",seriesId:id,count:episodes.length,seasons,episodes,note:"Episode stream and download routes use the provider's documented endpoints."});
+    return res.status(200).json({provider:"UG MOV API",seriesId:id,count:episodes.length,seasons,episodes,note:"Episode stream and download routes use the provider's documented endpoints."});
   }catch(error){
-    return res.status(502).json({provider:"UG SHACKS",seriesId:id,count:0,seasons:[],episodes:[],error:"Could not resolve this series.",detail:String(error?.message||error).slice(0,180)});
+    return res.status(502).json({provider:"UG MOV API",seriesId:id,count:0,seasons:[],episodes:[],error:"Could not resolve this series.",detail:String(error?.message||error).slice(0,180)});
   }
 };
