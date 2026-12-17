@@ -74,7 +74,7 @@ function cardMarkup(item,index,progress){
  const title=escapeHTML(item.title),isTV=item.type==="Live TV";
  const image=String(item.img||"").trim();
  const safeImage=/^https:\/\//i.test(image)?image:"";
- const initials=escapeHTML(String(item.title||"YAKAFLIX").split(/\\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"Y");
+ const initials=escapeHTML(String(item.title||"YAKAFLIX").split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"Y");
  const art=safeImage
   ?(isTV?'<div class="channel-art"><img class="channel-logo" src="'+escapeHTML(safeImage)+'" alt="'+title+'" loading="lazy" decoding="async" fetchpriority="low"></div>':'<img class="poster-image" src="'+escapeHTML(safeImage)+'" alt="'+title+'" loading="lazy" decoding="async" fetchpriority="low">')
   :'<div class="poster-placeholder" aria-label="Artwork unavailable"><span>'+initials+'</span></div>';
@@ -179,8 +179,8 @@ function renderGroupRows(hostId,groups,limit=16){
  host.hidden=!groups.some(group=>group.items.length);
 }
 function normalizeVjName(value){
- const raw=String(value||"").replace(/^\\s*VJ\\s*/i,"").trim();
- return raw?(/\\bVJ\\b/i.test(value)?"VJ "+raw:"VJ "+raw):"";
+ const raw=String(value||"").replace(/^\s*VJ\s*/i,"").trim();
+ return raw?"VJ "+raw:"";
 }
 function groupByVj(items){
  const map=new Map();
@@ -198,7 +198,7 @@ function groupByOrigin(items){
   const raw=[item.country,item.origin,item.region].map(x=>String(x||"").trim()).filter(Boolean);
   const names=[...new Set(raw.flatMap(value=>value.split(/[,;|/]/).map(x=>x.trim()).filter(Boolean)))];
   names.forEach(name=>{
-   if(name.length>45||/^(unknown|n\\/?a|none)$/i.test(name))return;
+   if(name.length>45||/^(unknown|n\/?a|none)$/i.test(name))return;
    if(!map.has(name))map.set(name,[]);
    map.get(name).push(item);
   });
