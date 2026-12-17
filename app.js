@@ -178,10 +178,32 @@ function renderGroupRows(hostId,groups,limit=16){
  });
  host.hidden=!groups.some(group=>group.items.length);
 }
+function normalizeVjName(value){
+ const raw=String(value||"").replace(/^\\s*VJ\\s*/i,"").trim();
+ return raw?(/\\bVJ\\b/i.test(value)?"VJ "+raw:"VJ "+raw):"";
+}
 function groupByVj(items){
  const map=new Map();
- items.forEach(item=>{const name=String(item.cast||"").trim();if(!name)return;if(!map.has(name))map.set(name,[]);map.get(name).push(item);});
- return [...map.entries()].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).map(([name,items])=>({label:"VJ "+name,items}));
+ items.forEach(item=>{
+  const name=normalizeVjName(item.cast||item.vj);
+  if(!name)return;
+  if(!map.has(name))map.set(name,[]);
+  map.get(name).push(item);
+ });
+ return [...map.entries()].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).map(([label,items])=>({label,items}));
+}
+function groupByOrigin(items){
+ const map=new Map();
+ items.forEach(item=>{
+  const raw=[item.country,item.origin,item.region].map(x=>String(x||"").trim()).filter(Boolean);
+  const names=[...new Set(raw.flatMap(value=>value.split(/[,;|/]/).map(x=>x.trim()).filter(Boolean)))];
+  names.forEach(name=>{
+   if(name.length>45||/^(unknown|n\\/?a|none)$/i.test(name))return;
+   if(!map.has(name))map.set(name,[]);
+   map.get(name).push(item);
+  });
+ });
+ return [...map.entries()].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).map(([label,items])=>({label,items}));
 }
 function groupByCategory(items){
  const map=new Map();
@@ -195,7 +217,7 @@ function groupByCategory(items){
  return [...map.entries()].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).map(([label,items])=>({label,items}));
 }
 function renderDiscoveryRows(){
- renderGroupRows("vjRows",groupByVj(cataloguePool().filter(x=>x.type!=="Live TV")));
+ renderGroupRows("vjRows",groupByVj(cataloguePool().filter(x=>x.type!=="Live TV")));\n renderGroupRows("originRows",groupByOrigin(cataloguePool().filter(x=>x.type!=="Live TV")));
  renderGroupRows("movieCategoryRows",groupByCategory(cataloguePool("Movie")));
  renderGroupRows("seriesCategoryRows",groupByCategory(cataloguePool("Series")));
  const animationRe=/cartoon|animation|animated|anime/i;
@@ -1151,11 +1173,11 @@ async function loadUGShacksCatalogue(){
       const isSeries=row.type==="Series";
       const title=isSeries?(row.seriesTitle||row.title):row.title;
       return {
-        id:row.id,title,year:"",genre:row.category||"UG SHACKS",type:row.type||"Movie",
+        id:row.id,title,year:"",genre:row.category||"UG SHACKS",country:row.country||row.origin||"",region:row.region||"",language:row.language||"",type:row.type||"Movie",
         desc:row.description||"A title in the YAKAFLIX collection.",
         img:row.poster||row.image||row.imageUrl||row.image_url||row.posterUrl||row.poster_url||row.thumbnail||row.thumbnail_url||row.cover||row.cover_url||"",
         group:(()=>{const regional=/(^|[^a-z])(uganda|ugandan|east africa(n)?|kenya|kenyan|tanzania|tanzanian|rwanda|rwandan|burundi|ethiopia|kampala|luganda|swahili)([^a-z]|$)/i.test([row.country,row.category,row.description,row.title,row.language].join(" "));return isSeries?(regional?["trending","series","africa"]:["trending","series"]):(regional?["trending","movies","africa"]:["trending","movies"]);})(),
-        duration:row.duration||"",cast:row.vj||"",translationLabel:row.vj?"VJ TRANSLATED":"NOT TRANSLATED",isFree:false,source:"UG SHACKS",
+        duration:row.duration||"",cast:row.vj||"",vj:row.vj||"",translationLabel:row.vj?"VJ TRANSLATED":"NOT TRANSLATED",isFree:false,source:"UG SHACKS",
         addedAt:row.addedAt||row.createdAt||row.timestamp||"",releaseDate:row.releaseDate||"",isComingSoon:row.isComingSoon===true,
         streamUrl:row.streamUrl,downloadUrl:"https://movie-api.shacks.tech/download/"+row.providerId,
         providerId:row.providerId,seriesCode:isSeries?row.seriesCode:"",seriesTitle:title,
@@ -1214,7 +1236,7 @@ async function loadPearlStreamCatalogue(){
      title,year:String(row.year||""),genre,type:isLive?"Live TV":(isSeries?"Series":"Movie"),
      desc:row.description||"A title in the YAKAFLIX collection.",
      img:row.poster||"",group:isLive?["live-tv","pearlstream"]:["trending",isSeries?"series":"movies","pearlstream"],
-     duration:row.duration||"",cast:row.vj||"",translationLabel:row.vj?"VJ TRANSLATED":"NOT TRANSLATED",
+     duration:row.duration||"",cast:row.vj||"",vj:row.vj||"",country:row.country||row.origin||"",region:row.region||"",language:row.language||"",translationLabel:row.vj?"VJ TRANSLATED":"NOT TRANSLATED",
      isFree:true,comingSoon,isComingSoon:comingSoon,releaseDate:row.releaseDate||"",sourceKind:isLive?"live":(isSeries?"series":"movies"),source:"Pearl Stream Uganda",
      enabled:isLive&&!!streamUrl,playingurl:isLive?streamUrl:"",streamUrl:streamUrl||(row.playbackStatus==="http-media-needs-proxy"&&row.providerId?"/api/pearlstream-media?id="+encodeURIComponent(row.providerId)+"&category="+encodeURIComponent(providerCategory):""),downloadUrl:"",providerId:row.providerId||"",
      quality:row.quality||"",size:row.size||"",accessLabel:comingSoon?"FREE · COMING SOON":"FREE"};
