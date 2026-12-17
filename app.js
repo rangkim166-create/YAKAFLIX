@@ -931,7 +931,7 @@ $("modalPlay").onclick=async()=>{
  const item=selected;
  if(!item)return;
  if(item.comingSoon){$("modalPlaybackNote").textContent="This title has not been released yet.";return;}
- if(item.source!=="PearlPix"&&item.source!=="UG SHACKS"&&item.source!=="Pearl Stream Uganda"){playTitle(item);return;}
+ if(item.source!=="PearlPix"&&item.source!=="UG SHACKS"&&item.source!=="Pearl Stream Uganda"&&item.source!=="MlegacyTV"){playTitle(item);return;}
  if(item.source==="Pearl Stream Uganda"&&item.accessLabel!=="FREE"&&item.accessLabel!=="FREE · COMING SOON"){
   $("modalPlaybackNote").textContent="YAKAFLIX could not confirm free access for this title.";return;
  }
@@ -1154,6 +1154,19 @@ async function resolveUGShacksPlayback(item){
  // Keep media on the YAKAFLIX origin. The server proxy forwards Range requests,
  // so browser playback and seeking do not depend on third-party CORS headers.
  return {...item,streamUrl:"/api/ugshacks-playback?id="+encodeURIComponent(providerId),streamType:"",downloadUrl:""};
+}
+
+async function resolveMlegacyMovie(item){
+ const providerId=String(item?.providerId||"").trim();
+ if(!/^[a-zA-Z0-9_-]+$/.test(providerId))throw new Error("MlegacyTV did not provide a valid movie ID.");
+ const response=await fetch("/api/mlegacy?resource=movie-stream&id="+encodeURIComponent(providerId),{headers:{Accept:"application/json"}});
+ const payload=await response.json();
+ if(!response.ok)throw new Error(payload.error||"MlegacyTV could not prepare this movie ("+response.status+").");
+ const streamUrl=String(payload.stream_url||payload.streamUrl||payload.url||"").trim();
+ const embedUrl=String(payload.embed_url||payload.embedUrl||"").trim();
+ if(streamUrl&&/^https:\/\//i.test(streamUrl))return {...item,streamUrl,streamType:"",embedUrl};
+ if(embedUrl&&/^https:\/\//i.test(embedUrl))return {...item,streamUrl:embedUrl,streamType:"embed"};
+ throw new Error("MlegacyTV returned no playable stream for this title. Check the service access plan or stream endpoint.");
 }
 
 async function resolvePearlStreamMovie(item){
