@@ -1408,8 +1408,8 @@ async function initYakaSupabase(){
   }
 }
 initYakaSupabase();
-// Active movie catalogue: Pearl Stream Uganda only.
-// UG SHACKS movie loader is intentionally parked until the owner supplies the replacement app/API.
+// Active movie and series catalogue: MlegacyTV API discovered inside the supplied APK.
+// SHACKS Live TV remains separate; legacy movie-provider loaders are not started.
 loadPearlStreamCatalogue();
 
 
