@@ -445,3 +445,17 @@ footer{padding:34px 4%;border-top:1px solid #292929}
     flex-basis:184px;width:184px;
   }
 }
+
+
+/* MlegacyTV-inspired discovery structure with YAKAFLIX / Netflix colour system. */
+.mlegacy-chip-row{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.mlegacy-chip-row .genre-chip{min-width:58px;text-align:center;background:#202020;border-color:#454545;color:#f5f5f5}
+.mlegacy-chip-row .genre-chip:hover,.mlegacy-chip-row .genre-chip:focus-visible{background:var(--yaka-red);border-color:var(--yaka-red);color:#fff}
+.home-vj-section .dynamic-rows{display:grid;gap:16px}
+.home-vj-section .discovery-section{padding:0;margin:0}
+.home-vj-section .discovery-section .row-title{margin-bottom:8px}
+.home-vj-section .discovery-section .row-title h2{font-size:15px;color:#eee}
+.home-vj-section .poster-card{flex-basis:148px}
+.mlegacy-years-section{margin-top:2px}
+.mlegacy-years-section .row-hint{opacity:1}
+@media(max-width:760px){.home-vj-section .poster-card{flex-basis:126px}.mlegacy-chip-row{gap:7px}.mlegacy-chip-row .genre-chip{padding:8px 13px}}
