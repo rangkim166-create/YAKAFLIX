@@ -1240,60 +1240,55 @@ async function loadUGShacksCatalogue(){
 
 async function loadPearlStreamCatalogue(){
  const status=$("pearlStreamStatus");
- const categories=["Trending Movies","Animation","Horror","Sci-Fi","Mini Series","News","Premium Comedy","Premium Love Story Movies","Premium action movies","Premium series","Premium serries"];
- let loaded=0,added=0,failed=0;
+ const pageSize=100, maxPages=100;
  const seen=new Set(catalogue.map(item=>String(item.id||item.title).toLowerCase()));
- if(status)status.textContent="Loading free movies…";
- const loadCategory=async providerCategory=>{
-  try{
-   const response=await fetch("/api/pearlstream?category="+encodeURIComponent(providerCategory)+"&limit=1200",{headers:{Accept:"application/json"}});
+ let totalMovies=0,totalSeries=0,loaded=0;
+ if(status)status.textContent="Connecting to MlegacyTV catalogue…";
+ const loadResource=async(resource,type)=>{
+  let page=1,totalPages=1,added=0;
+  do{
+   const response=await fetch("/api/mlegacy?resource="+resource+"&page="+page+"&per_page="+pageSize,{headers:{Accept:"application/json"}});
    const payload=await response.json();
-   if(!response.ok)throw new Error(payload.error||"HTTP "+response.status);
-   const mapped=(Array.isArray(payload.titles)?payload.titles:[]).filter(row=>row&&row.isFree===true).map(row=>{
-    const isSeries=row.type==="Series",title=String(row.title||"").trim(),streamUrl=String(row.streamUrl||"").trim();
-    if(!title)return null;
-    const isLive=!isSeries&&/^news$/i.test(providerCategory)&&/\.m3u8(?:$|[?#])/i.test(streamUrl);
-    const isUgandaTv=isLive&&/\b(bbs tv|bukedde|galaxy tv|salt tv|fort tv|tv west|fufa tv)\b/i.test(title);
-    const genre=isLive?(isUgandaTv?"Ugandan TV":"International & News"):String(row.category||providerCategory);
-    const comingSoon=row.comingSoon===true;
-    return {id:String(row.id||("pearlstream-"+title.toLowerCase().replace(/[^a-z0-9]+/g,"-"))),
-     title,year:String(row.year||""),genre,type:isLive?"Live TV":(isSeries?"Series":"Movie"),
-     desc:row.description||"A title in the YAKAFLIX collection.",
-     img:row.poster||"",group:isLive?["live-tv","pearlstream"]:["trending",isSeries?"series":"movies","pearlstream"],
-     duration:row.duration||"",cast:row.vj||"",vj:row.vj||"",country:row.country||row.origin||"",region:row.region||"",language:row.language||"",translationLabel:row.vj?"VJ TRANSLATED":"NOT TRANSLATED",
-     isFree:true,comingSoon,isComingSoon:comingSoon,releaseDate:row.releaseDate||"",sourceKind:isLive?"live":(isSeries?"series":"movies"),source:"Pearl Stream Uganda",
-     enabled:isLive&&!!streamUrl,playingurl:isLive?streamUrl:"",streamUrl:streamUrl||(row.playbackStatus==="http-media-needs-proxy"&&row.providerId?"/api/pearlstream-media?id="+encodeURIComponent(row.providerId)+"&category="+encodeURIComponent(providerCategory):""),downloadUrl:"",providerId:row.providerId||"",
-     quality:row.quality||"",size:row.size||"",accessLabel:comingSoon?"FREE · COMING SOON":"FREE"};
-   }).filter(Boolean);
-   mapped.forEach(item=>{const key=String(item.id||item.title).toLowerCase();if(!seen.has(key)){catalogue.push(item);seen.add(key);added++;}});
-   // Paint each category as soon as it arrives instead of waiting for all six.
-   if(mapped.length)renderRows();
-   const pearlLive=mapped.filter(item=>item.type==="Live TV"&&item.enabled&&item.playingurl);
-   if(pearlLive.length){
-    liveTvChannels=[...liveTvChannels.filter(item=>item.source!=="Pearl Stream Uganda"),...pearlLive];
-    ugandaTvChannels=liveTvChannels.filter(isUgandanLiveChannel);
-    internationalTvChannels=liveTvChannels.filter(item=>!isUgandanLiveChannel(item));
-    renderLiveTv();renderUgandaTv();renderInternationalTv();
+   if(!response.ok)throw new Error(payload.error||"MlegacyTV returned HTTP "+response.status);
+   const rows=Array.isArray(payload.data)?payload.data:[];
+   const pagination=payload.pagination||{};
+   totalPages=Math.max(1,Math.min(maxPages,Number(pagination.total_pages)||Math.ceil((Number(pagination.total)||rows.length)/pageSize)||1));
+   for(const row of rows){
+    const title=String(row.title||row.name||"").trim(),id=String(row.id??"").trim();
+    if(!title||!id)continue;
+    const key="mlegacy-"+type+"-"+id;
+    if(seen.has(key.toLowerCase()))continue;
+    seen.add(key.toLowerCase());
+    const date=String(row.release_date||row.year||"");
+    const genres=Array.isArray(row.genres)?row.genres.join(", "):String(row.genres||"");
+    const item={id:key,providerId:id,title,year:date.slice(0,4),releaseDate:date,genre:genres,type:type==="series"?"Series":"Movie",
+     desc:String(row.overview||row.description||""),img:String(row.poster_url||row.poster||""),backdrop:String(row.backdrop_url||""),
+     logo:String(row.logo_url||""),group:["trending",type==="series"?"series":"movies","mlegacy"],duration:row.duration_mins?String(row.duration_mins)+" min":"",
+     cast:Array.isArray(row.cast)?row.cast.join(", "):String(row.cast||""),vj:String(row.vj||""),country:String(row.origin_country||row.country||""),
+     language:String(row.language||""),translationLabel:row.vj?"VJ TRANSLATED":"NOT TRANSLATED",
+     source:"MlegacyTV",sourceKind:type,streamUrl:"",downloadUrl:"",accessLabel:"AVAILABLE",isFree:false,
+     comingSoon:/upcoming|coming soon/i.test(String(row.status||"")),quality:""};
+    catalogue.push(item);added++;loaded++;
    }
-   // Avoid rebuilding every shelf once per category. The first shelf is
-   // rendered immediately; remaining categories are batched below.
-  }catch(error){failed++;console.warn("YAKAFLIX category "+providerCategory+":",error);}
-  finally{
-   loaded++;
-   if(status)status.textContent=added+" YAKAFLIX titles ready · "+loaded+"/"+categories.length+" categories"+(failed?" · "+failed+" unavailable":"");
-  }
+   if(type==="movie")totalMovies=Number(pagination.total)||Math.max(totalMovies,loaded);
+   else totalSeries=Number(pagination.total)||Math.max(totalSeries,loaded);
+   if(rows.length)renderRows();
+   if(status)status.textContent="MlegacyTV: "+loaded+" titles loaded · "+resource+" page "+page+"/"+totalPages;
+   page++;
+   if(!rows.length)break;
+  }while(page<=totalPages);
+  return added;
  };
- // Start with the main movie shelf; add other categories as soon as each responds.
- await loadCategory(categories[0]);
- renderRows(); // Show the first posters as soon as the lead category arrives.
- // Keep provider load controlled: fetch the remaining shelves in small waves
- // so one slow category does not create eleven simultaneous requests.
- const remaining=categories.slice(1);
- for(let i=0;i<remaining.length;i+=3){
-  await Promise.all(remaining.slice(i,i+3).map(loadCategory));
+ try{
+  const movieAdded=await loadResource("movies","movie");
+  const seriesAdded=await loadResource("series","series");
+  renderRows();
+  if(status)status.textContent="MlegacyTV connected · "+(totalMovies||movieAdded)+" movies · "+(totalSeries||seriesAdded)+" series · "+loaded+" titles loaded";
+ }catch(error){
+  console.error("MlegacyTV catalogue:",error);
+  if(status)status.textContent="MlegacyTV catalogue unavailable · "+error.message;
+  toast("MlegacyTV catalogue could not load");
  }
- renderRows(); // One batched refresh for the remaining categories.
- if(status)status.textContent=added+" YAKAFLIX titles ready · "+(categories.length-failed)+"/"+categories.length+" categories ready";
 }
 function renderPearlStreamRows(){
  const section=$("pearlStreamSection"),host=$("pearlStreamRows");
