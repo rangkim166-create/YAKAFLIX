@@ -1252,8 +1252,11 @@ async function initYakaSupabase(){
   const supportNotice=$("supportNotice");
   const signInButton=$("memberSignIn");
   const signUpButton=$("memberSignUp");
-  const authDialog=$("yakaAuthDialog");
+  let authDialog=$("yakaAuthDialog");
   const openMemberAuth=(signup)=>{
+    // Recreate the dialog on demand if a delayed/failed initialisation left it absent.
+    if(!authDialog){buildAuthDialog();authDialog=$("yakaAuthDialog");}
+    if(!authDialog){toast("Sign-in window could not be opened. Please refresh YAKAFLIX.");return;}
     authDialog.hidden=false;
     if(signup){
       const sw=$("yakaAuthSwitch");
@@ -1269,6 +1272,8 @@ async function initYakaSupabase(){
     if(signInButton)signInButton.disabled=false;
     if(signUpButton)signUpButton.disabled=false;
   };
+  // Expose one stable entry point for the welcome screen's direct tap handlers.
+  window.yakaOpenAuth=(mode)=>openMemberAuth(mode==="signup");
   if(supportAck)supportAck.addEventListener("click",acknowledgeSupport);
   if(signInButton)signInButton.onclick=()=>openMemberAuth(false);
   if(signUpButton)signUpButton.onclick=()=>openMemberAuth(true);
