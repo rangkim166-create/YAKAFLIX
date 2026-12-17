@@ -33,7 +33,24 @@ module.exports = async function handler(req, res) {
       return res.status(upstream.status === 401 || upstream.status === 403 ? 502 : upstream.status).json({ error: message || "MlegacyTV could not prepare playback." });
     }
     const streamUrl = typeof data.stream_url === "string" ? data.stream_url : "";
-    const embedUrl = typeof data.embed_url === "string" ? data.embed_url : "";
+    let embedUrl = typeof data.embed_url === "string" ? data.embed_url : "";
+    if (!streamUrl && embedUrl) {
+      const tokenUrl = API_ROOT + "/embed/token?" + new URLSearchParams({
+        content_id: id,
+        content_type: kind === "movie" ? "movie" : "tv"
+      });
+      const tokenResponse = await fetch(tokenUrl, {
+        method: "POST",
+        headers: { Accept: "application/json", Authorization: "Bearer " + key },
+        redirect: "error",
+        signal: AbortSignal.timeout(15000)
+      });
+      const tokenBody = await tokenResponse.text();
+      let tokenData = {};
+      try { tokenData = tokenBody ? JSON.parse(tokenBody) : {}; } catch {}
+      if (tokenResponse.ok) embedUrl = tokenData.embed_url || tokenData.url || embedUrl;
+      else if (/[?&]key=/i.test(embedUrl)) embedUrl = "";
+    }
     const valid = value => {
       try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password ? url.href : ""; }
       catch { return ""; }
