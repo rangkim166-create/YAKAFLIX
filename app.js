@@ -909,9 +909,11 @@ if(!location.hash)history.replaceState(null,"","#home");
 showPage();
 $("tvCategoryTabs").querySelectorAll("[data-tv-filter]").forEach(button=>button.addEventListener("click",()=>{activeTvFilter=button.dataset.tvFilter;$("tvCategoryTabs").querySelectorAll("[data-tv-filter]").forEach(x=>x.classList.toggle("active",x===button));renderLiveTv();}));
 (function removeEscapedNewlineArtifacts(){
- const clean=root=>{const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode()){if(walker.currentNode.nodeValue.trim()==="\\\\n")nodes.push(walker.currentNode);}nodes.forEach(n=>n.remove());};
+ const clean=root=>{const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode()){if(walker.currentNode.nodeValue.trim()==="\\\
+")nodes.push(walker.currentNode);}nodes.forEach(n=>n.remove());};
  clean(document.body);
- new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===Node.TEXT_NODE){if(node.nodeValue.trim()==="\\\\n")node.remove();}else if(node.nodeType===Node.ELEMENT_NODE)clean(node);}))).observe(document.body,{childList:true,subtree:true});
+ new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===Node.TEXT_NODE){if(node.nodeValue.trim()==="\\\
+")node.remove();}else if(node.nodeType===Node.ELEMENT_NODE)clean(node);}))).observe(document.body,{childList:true,subtree:true});
 })();
 $("profileBtn").onclick=()=>{$("profileMenu").hidden=!$("profileMenu").hidden;renderProfiles()};
 $("manageProfiles").onclick=()=>toast("Profile management will be connected to secure user accounts.");
